@@ -72,8 +72,9 @@ IDE を起動後、ターゲットとして Release\_Unicode を選択、ビル�
 #### 機能追加
 
  * プリセットのカラーテーマを追加  
-   「Dracula」「One Dark Pro Darker」「VS Code Dark」「Ayu Dark」「VS2017 Dark」「VS2019 Dark」「GitHub Dark」
-   「Catppuccin Latte」「Catppuccin Mocha」「Kanagawa」「Yozakura」を追加。  
+   「Abyss」「Red」「Tomorrow Night Blue」「Dracula」「Kimbie Dark」「One Dark Pro Darker」「VS Code Dark」「Ayu Dark」
+   「VS2017 Dark」「Tokyo Night Light」「VS2019 Dark」「GitHub Dark」「Catppuccin Latte」「Catppuccin Mocha」「Kanagawa」
+   「Yozakura」を追加。  
 
 #### 仕様変更
 
