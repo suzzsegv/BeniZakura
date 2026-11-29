@@ -395,16 +395,28 @@ namespace BeniZakuraUnitTest
 		}
 
 		/*!
-		 * PresetAddedThemes - 追加したプリセット (Solarized Dark・Solarized Light・One Dark・Tokyo Night) の
-		 * テキストの色が、元にした色設定ファイル (colorSettings/*.col) の値であり、改行記号が非表示であること
+		 * PresetAddedThemes - 色設定ファイル (colorSettings/*.col) から更新・追加したプリセットの
+		 * テキストの色とカーソル行の背景色・カーソル行アンダーラインの「色分け/表示」が元にした色設定ファイルの値であり、
+		 * カーソル位置縦線・TAB 記号・改行記号・指定桁縦線が非表示であること (2026.11.29 Dracula などを追加)
 		 */
 		TEST_METHOD( PresetAddedThemes )
 		{
-			struct { int nTheme; COLORREF colText; COLORREF colBack; } const aExpected[] = {
-				{ COLOR_THEME_SOLARIZED_DARK,	RGB( 0x83,0x94,0x96 ),	RGB( 0x00,0x2b,0x36 ) },
-				{ COLOR_THEME_SOLARIZED_LIGHT,	RGB( 0x65,0x7b,0x83 ),	RGB( 0xfd,0xf6,0xe3 ) },
-				{ COLOR_THEME_ONE_DARK,			RGB( 0xab,0xb2,0xbf ),	RGB( 0x23,0x27,0x2e ) },
-				{ COLOR_THEME_TOKYO_NIGHT,		RGB( 0xa9,0xb1,0xd6 ),	RGB( 0x1a,0x1b,0x26 ) },
+			struct { int nTheme; COLORREF colText; COLORREF colBack; bool bCaretLineBg; bool bUnderLine; } const aExpected[] = {
+				{ COLOR_THEME_SOLARIZED_DARK,		RGB( 0x83,0x94,0x96 ),	RGB( 0x00,0x2b,0x36 ),	true,	false },
+				{ COLOR_THEME_SOLARIZED_LIGHT,		RGB( 0x65,0x7b,0x83 ),	RGB( 0xfd,0xf6,0xe3 ),	true,	false },
+				{ COLOR_THEME_DRACULA,				RGB( 0xf8,0xf8,0xf2 ),	RGB( 0x28,0x2a,0x36 ),	false,	true },
+				{ COLOR_THEME_ONE_DARK,				RGB( 0xab,0xb2,0xbf ),	RGB( 0x28,0x2c,0x34 ),	true,	false },
+				{ COLOR_THEME_ONE_DARK_PRO_DARKER,	RGB( 0xab,0xb2,0xbf ),	RGB( 0x23,0x27,0x2e ),	true,	false },
+				{ COLOR_THEME_VSCODE_DARK,			RGB( 0xbb,0xbe,0xbf ),	RGB( 0x12,0x13,0x14 ),	true,	false },
+				{ COLOR_THEME_AYU_DARK,				RGB( 0xbf,0xbd,0xb6 ),	RGB( 0x10,0x14,0x1c ),	true,	false },
+				{ COLOR_THEME_VS2017DARK,			RGB( 0xda,0xda,0xda ),	RGB( 0x1e,0x1e,0x1e ),	false,	false },
+				{ COLOR_THEME_TOKYO_NIGHT,			RGB( 0xa9,0xb1,0xd6 ),	RGB( 0x1a,0x1b,0x26 ),	true,	false },
+				{ COLOR_THEME_VS2019DARK,			RGB( 0xd4,0xd4,0xd4 ),	RGB( 0x1e,0x1e,0x1e ),	false,	false },
+				{ COLOR_THEME_GITHUB_DARK,			RGB( 0xe1,0xe4,0xe8 ),	RGB( 0x24,0x29,0x2e ),	true,	false },
+				{ COLOR_THEME_CATPPUCCIN_LATTE,		RGB( 0x4c,0x4f,0x69 ),	RGB( 0xef,0xf1,0xf5 ),	true,	false },
+				{ COLOR_THEME_CATPPUCCIN_MOCHA,		RGB( 0xcd,0xd6,0xf4 ),	RGB( 0x1e,0x1e,0x2e ),	true,	false },
+				{ COLOR_THEME_KANAGAWA,				RGB( 0xdc,0xd7,0xba ),	RGB( 0x1f,0x1f,0x28 ),	true,	false },
+				{ COLOR_THEME_YOZAKURA,				RGB( 0xa5,0xa6,0xa7 ),	RGB( 0x27,0x25,0x34 ),	true,	true },
 			};
 			for( const auto& e : aExpected ){
 				ColorInfo arr[COLORIDX_LAST];
@@ -413,7 +425,20 @@ namespace BeniZakuraUnitTest
 				Assert::AreEqual( (unsigned long)e.colText, (unsigned long)arr[COLORIDX_TEXT].m_colTEXT, strTheme.c_str() );
 				Assert::AreEqual( (unsigned long)e.colBack, (unsigned long)arr[COLORIDX_TEXT].m_colBACK, strTheme.c_str() );
 				Assert::IsTrue( IsColorThemePreset( e.nTheme ), strTheme.c_str() );
+				Assert::AreEqual( e.bCaretLineBg, arr[COLORIDX_CARETLINEBG].m_bDisp, strTheme.c_str() );
+				Assert::AreEqual( e.bUnderLine, arr[COLORIDX_UNDERLINE].m_bDisp, strTheme.c_str() );
+				Assert::IsFalse( arr[COLORIDX_CURSORVLINE].m_bDisp, strTheme.c_str() );
+				Assert::IsFalse( arr[COLORIDX_TAB].m_bDisp, strTheme.c_str() );
 				Assert::IsFalse( arr[COLORIDX_EOL].m_bDisp, strTheme.c_str() );
+				Assert::IsFalse( arr[COLORIDX_VERTLINE].m_bDisp, strTheme.c_str() );
+			}
+
+			// VS2012 Dark・Monokai の TAB 記号は非表示 (2026.11.29)
+			const int anTabHidden[] = { COLOR_THEME_VS2012DARK, COLOR_THEME_MONOKAI };
+			for( int nTheme : anTabHidden ){
+				ColorInfo arr[COLORIDX_LAST];
+				SetPresetColorInfo( arr, nTheme );
+				Assert::IsFalse( arr[COLORIDX_TAB].m_bDisp, ( L"theme " + std::to_wstring( nTheme ) ).c_str() );
 			}
 		}
 
@@ -429,10 +454,21 @@ namespace BeniZakuraUnitTest
 				{ COLOR_THEME_HIDEMARU_BLACK,	L">       ",	true },
 				{ COLOR_THEME_MONOKAI,			L"|       ",	false },
 				{ COLOR_THEME_VS2012DARK,		L"|       ",	false },
-				{ COLOR_THEME_SOLARIZED_DARK,	L"|       ",	false },
-				{ COLOR_THEME_SOLARIZED_LIGHT,	L"|       ",	false },
-				{ COLOR_THEME_ONE_DARK,			L"|       ",	false },
-				{ COLOR_THEME_TOKYO_NIGHT,		L"|       ",	false },
+				{ COLOR_THEME_SOLARIZED_DARK,		L"|       ",	true },		// 2026.11.29 矢印表示を有効に変更
+				{ COLOR_THEME_SOLARIZED_LIGHT,		L"|       ",	true },		// 2026.11.29 矢印表示を有効に変更
+				{ COLOR_THEME_ONE_DARK,				L"|       ",	true },		// 2026.11.29 矢印表示を有効に変更
+				{ COLOR_THEME_TOKYO_NIGHT,			L"|       ",	true },		// 2026.11.29 矢印表示を有効に変更
+				{ COLOR_THEME_DRACULA,				L"|       ",	true },
+				{ COLOR_THEME_ONE_DARK_PRO_DARKER,	L"|       ",	true },
+				{ COLOR_THEME_VSCODE_DARK,			L"|       ",	true },
+				{ COLOR_THEME_AYU_DARK,				L"|       ",	true },
+				{ COLOR_THEME_VS2017DARK,			L"|       ",	true },
+				{ COLOR_THEME_VS2019DARK,			L"|       ",	true },
+				{ COLOR_THEME_GITHUB_DARK,			L"|       ",	true },
+				{ COLOR_THEME_CATPPUCCIN_LATTE,		L"|       ",	true },
+				{ COLOR_THEME_CATPPUCCIN_MOCHA,		L"|       ",	true },
+				{ COLOR_THEME_KANAGAWA,				L"|       ",	true },
+				{ COLOR_THEME_YOZAKURA,				L"|       ",	true },
 			};
 			Assert::AreEqual( (size_t)COLOR_THEME_MAX, _countof(aExpected) );
 			for( const auto& e : aExpected ){
@@ -570,14 +606,19 @@ namespace BeniZakuraUnitTest
 	public:
 		/*!
 		 * SelIndexOrder - 選択肢の表示順 (紅桜、サクラエディタ、秀丸エディタ Black、MIFES Blue、Monokai、
-		 * Solarized Dark、Solarized Light、VS2012 Dark、One Dark、Tokyo Night、カスタム)
+		 * Solarized Dark、Solarized Light、VS2012 Dark、Dracula、One Dark、One Dark Pro Darker、VS Code Dark、
+		 * Ayu Dark、VS2017 Dark、Tokyo Night、VS2019 Dark、GitHub Dark、Catppuccin Latte、Catppuccin Mocha、
+		 * Kanagawa、Yozakura、カスタム)
 		 */
 		TEST_METHOD( SelIndexOrder )
 		{
 			const int expected[COLOR_THEME_SEL_COUNT] = {
 				COLOR_THEME_BENIZAKURA, COLOR_THEME_SAKURA, COLOR_THEME_HIDEMARU_BLACK, COLOR_THEME_MIFES_BLUE,
 				COLOR_THEME_MONOKAI, COLOR_THEME_SOLARIZED_DARK, COLOR_THEME_SOLARIZED_LIGHT, COLOR_THEME_VS2012DARK,
-				COLOR_THEME_ONE_DARK, COLOR_THEME_TOKYO_NIGHT, COLOR_THEME_CUSTOM,
+				COLOR_THEME_DRACULA, COLOR_THEME_ONE_DARK, COLOR_THEME_ONE_DARK_PRO_DARKER, COLOR_THEME_VSCODE_DARK,
+				COLOR_THEME_AYU_DARK, COLOR_THEME_VS2017DARK, COLOR_THEME_TOKYO_NIGHT, COLOR_THEME_VS2019DARK,
+				COLOR_THEME_GITHUB_DARK, COLOR_THEME_CATPPUCCIN_LATTE, COLOR_THEME_CATPPUCCIN_MOCHA, COLOR_THEME_KANAGAWA,
+				COLOR_THEME_YOZAKURA, COLOR_THEME_CUSTOM,
 			};
 			for( int i = 0; i < COLOR_THEME_SEL_COUNT; i++ ){
 				Assert::AreEqual( expected[i], GetColorThemeBySelIndex( i ) );
@@ -601,6 +642,8 @@ namespace BeniZakuraUnitTest
 			Assert::AreEqual( std::wstring( L"Monokai" ), std::wstring( GetColorThemeKeyName( COLOR_THEME_MONOKAI ) ) );
 			Assert::AreEqual( std::wstring( L"Custom" ), std::wstring( GetColorThemeKeyName( COLOR_THEME_CUSTOM ) ) );
 			Assert::AreEqual( std::wstring( L"TokyoNight" ), std::wstring( GetColorThemeKeyName( COLOR_THEME_TOKYO_NIGHT ) ) );
+			Assert::AreEqual( std::wstring( L"OneDarkProDarker" ), std::wstring( GetColorThemeKeyName( COLOR_THEME_ONE_DARK_PRO_DARKER ) ) );	// 2026.11.29
+			Assert::AreEqual( (int)COLOR_THEME_VSCODE_DARK, GetColorThemeFromKeyName( L"VSCodeDark" ) );	// 2026.11.29
 			Assert::AreEqual( (int)COLOR_THEME_VS2012DARK, GetColorThemeFromKeyName( L"vs2012dark" ) );	// 英大文字と小文字を区別しない
 			Assert::AreEqual( (int)COLOR_THEME_BENIZAKURA, GetColorThemeFromKeyName( L"Unknown" ) );
 			Assert::AreEqual( (int)COLOR_THEME_BENIZAKURA, GetColorThemeFromKeyName( NULL ) );

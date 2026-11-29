@@ -69,7 +69,21 @@ IDE を起動後、ターゲットとして Release\_Unicode を選択、ビル�
 
 ### 未リリース
 
+#### 機能追加
+
+ * プリセットのカラーテーマを追加  
+   「Dracula」「One Dark Pro Darker」「VS Code Dark」「Ayu Dark」「VS2017 Dark」「VS2019 Dark」「GitHub Dark」
+   「Catppuccin Latte」「Catppuccin Mocha」「Kanagawa」「Yozakura」を追加。  
+
 #### 仕様変更
+
+ * プリセットのカラーテーマ「Solarized Dark」「Solarized Light」「One Dark」「Tokyo Night」の配色を変更  
+   元にした VS Code のテーマの色に合わせて配色を見直した。  
+    - TAB 記号表示を矢印に変更。  
+    - カーソル位置縦線・TAB 記号・改行記号・指定桁縦線を非表示に変更。
+      カーソル行の背景色・カーソル行アンダーラインは、元にした VS Code のテーマでカーソル行の背景・枠線を表示する場合に表示。  
+
+ * プリセットのカラーテーマ「VS2012 Dark」「Monokai」で、TAB 記号を表示しないように変更  
 
  * ライトモードでも、一覧（シンボル検索、履歴とお気に入りの管理など）をダークモードと同じ方法で表示するように変更  
    エクスプローラーと同じ系統の表示（項目のない部分の列の境目の縦線、選択の表示など）にした。  
