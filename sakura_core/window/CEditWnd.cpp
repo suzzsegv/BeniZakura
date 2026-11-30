@@ -201,6 +201,7 @@ CEditWnd::CEditWnd()
 , m_pszLastCaption( NULL )
 , m_nCurrentFocus( 0 )
 , m_bIsActiveApp( false )
+, m_bFileNameNotified( false )	// 2026.11.30
 , m_IconClicked(icNone) //by 鬼(2)
 , m_cToolbar(this)			// warning C4355: 'this' : ベース メンバー初期化子リストで使用されました。
 , m_cStatusBar(this)		// warning C4355: 'this' : ベース メンバー初期化子リストで使用されました。
@@ -304,7 +305,16 @@ void CEditWnd::UpdateCaption()
 	);
 
 	//キャプション更新
-	::SetWindowText( this->GetHwnd(), to_wchar(pszCap) );
+	// 2026.11.30 タイトルが変わっていないときは設定しない
+	// (描画のたびに呼ばれるため。設定するとタスクバーの更新などで Explorer の処理も発生する)
+	WCHAR szCurCap[1024];
+	::GetWindowText( this->GetHwnd(), szCurCap, _countof( szCurCap ) );
+	if( 0 != wcscmp( szCurCap, pszCap ) ){
+		::SetWindowText( this->GetHwnd(), to_wchar(pszCap) );
+	}
+	else{
+		::KillTimer( GetHwnd(), IDT_CAPTION );	// 遅延中の古いタイトル (WM_SETTEXT 参照) があれば破棄する
+	}
 
 	//@@@ From Here 2003.06.13 MIK
 	//タブウインドウのファイル名を通知
@@ -3751,6 +3761,7 @@ void CEditWnd::SendStatusMessage( const WCHAR* msg )
 	@author MIK
 	@date 2003.05.31 新規作成
 	@date 2006.01.28 ryoji ファイル名、Grepモードパラメータを追加
+	@date 2026.11.30 タブの名前・ファイル名・Grepモードが変わっていないときは通知しないように変更
 */
 void CEditWnd::ChangeFileNameNotify( const WCHAR* pszTabCaption, const WCHAR* _pszFilePath, bool bIsGrep )
 {
@@ -3767,6 +3778,17 @@ void CEditWnd::ChangeFileNameNotify( const WCHAR* pszTabCaption, const WCHAR* _p
 	if( -1 != nIndex )
 	{
 		p = cRecentEditNode.GetItem( nIndex );
+		// 2026.11.30 変わっていないときは、全ウィンドウへの通知を省く
+		// (UpdateCaption() は描画のたびに呼ばれ、そのたびにグループ内の全ウィンドウがタブを更新していたため)
+		// 最初の 1 回は、他のウィンドウのタブを仮の名前「(無題)」から更新するため、必ず通知する
+		if( p && m_bFileNameNotified
+			&& 0 == wcsncmp( p->m_szTabCaption, pszTabCaption, _countof( p->m_szTabCaption ) - 1 )
+			&& 0 == wcsncmp( p->m_szFilePath, pszFilePath, _countof2( p->m_szFilePath ) - 1 )
+			&& p->m_bIsGrep == bIsGrep )
+		{
+			cRecentEditNode.Terminate();
+			return;
+		}
 		if( p )
 		{
 			int	size = _countof( p->m_szTabCaption ) - 1;
@@ -3784,6 +3806,7 @@ void CEditWnd::ChangeFileNameNotify( const WCHAR* pszTabCaption, const WCHAR* _p
 	cRecentEditNode.Terminate();
 
 	//ファイル名変更通知をブロードキャストする。
+	m_bFileNameNotified = true;	// 2026.11.30
 	int nGroup = CAppNodeManager::getInstance()->GetEditNode( GetHwnd() )->GetGroup();
 	CAppNodeGroupHandle(nGroup).PostMessageToAllEditors(
 		MYWM_TAB_WINDOW_NOTIFY,

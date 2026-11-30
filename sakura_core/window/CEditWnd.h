@@ -385,6 +385,7 @@ private:
 
 	//状態
 	bool			m_bIsActiveApp;		//!< 自アプリがアクティブかどうか	// 2007.03.08 ryoji
+	bool			m_bFileNameNotified;	//!< ファイル名変更通知 (ChangeFileNameNotify) を 1 回以上行ったか	// 2026.11.30
 	LPWSTR			m_pszLastCaption;
 	LPWSTR			m_pszMenubarMessage; //!< メニューバー右端に表示するメッセージ
 public:
