@@ -56,7 +56,13 @@ int WINAPI wWinMain(
 		CCurrentDirectoryBackupPoint dirBack;
 		ChangeCurrentDirectoryToExeDir();
 
-		setlocale( LC_ALL, "Japanese" ); //2007.08.16 kobake 追加
+		// 2026.11.30 ".932" (ユーザーの既定のロケール + コードページ 932) を先に試す
+		// "Japanese" のように名前で指定すると、ランタイムがシステムのロケールの一覧を調べるため、起動のたびに数ミリ秒かかる。
+		// 日本語の環境では ".932" も "Japanese" と同じ "Japanese_Japan.932" になる。それ以外の環境では従来通り "Japanese" を指定する
+		const char* pszLocale = setlocale( LC_ALL, ".932" );
+		if( NULL == pszLocale || 0 != strcmp( pszLocale, "Japanese_Japan.932" ) ){
+			setlocale( LC_ALL, "Japanese" ); //2007.08.16 kobake 追加
+		}
 		::OleInitialize( NULL );	// 2009.01.07 ryoji 追加
 	}
 	

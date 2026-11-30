@@ -684,8 +684,10 @@ void CSakuraEnvironment::ResolvePath(WCHAR* pszPath)
 	WCHAR* pSrc = pszPath;
 
 	// ショートカット(.lnk)の解決: pSrc -> szBuf -> pSrc
+	// 2026.11.30 拡張子が .lnk のときだけ解決する
+	// (ResolveShortcutLink() は COM のショートカットのオブジェクトを作ってファイルを読むため、起動のたびに時間がかかっていた)
 	WCHAR szBuf[_MAX_PATH];
-	if( ResolveShortcutLink( NULL, pSrc, szBuf ) ){
+	if( CheckEXT( pSrc, L"lnk" ) && ResolveShortcutLink( NULL, pSrc, szBuf ) ){
 		pSrc = szBuf;
 	}
 

@@ -711,7 +711,9 @@ int skr_towupper( int c )
 	static bool bInit = false;
 	if( !bInit ){
 		int i;
-		_locale_t locale = _create_locale( LC_CTYPE, "English" );
+		// 2026.11.30 "English" -> ".1252"。LC_CTYPE の変換表はコードページだけで決まり、結果は同じ。
+		// 名前で指定すると、ランタイムがシステムのロケールの一覧を調べるため時間がかかる
+		_locale_t locale = _create_locale( LC_CTYPE, ".1252" );
 		for( i = 0; i < 0x80; i++ ) szMap[i] = (wchar_t)my_towupper( i );	// 自前で変換
 		for( ; i < 0xA0; i++ ) szMap[i] = (wchar_t)i;						// 無変換（制御コード部）
 		for( ; i < 255; i++ ) szMap[i] = _towupper_l( (wchar_t)i, locale );	// "English"localeで変換
@@ -730,7 +732,7 @@ int skr_towlower( int c )
 	static bool bInit = false;
 	if( !bInit ){
 		int i;
-		_locale_t locale = _create_locale( LC_CTYPE, "English" );
+		_locale_t locale = _create_locale( LC_CTYPE, ".1252" );	// 2026.11.30 "English" -> ".1252" (skr_towupper() 参照)
 		for( i = 0; i < 0x80; i++ ) szMap[i] = (wchar_t)my_towlower( i );	// 自前で変換
 		for( ; i < 0xA0; i++ ) szMap[i] = (wchar_t)i;						// 無変換（制御コード部）
 		for( ; i < 256; i++ ) szMap[i] = _towlower_l( (wchar_t)i, locale );	// "English"localeで変換
