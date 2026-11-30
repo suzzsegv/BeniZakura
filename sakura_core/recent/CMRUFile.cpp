@@ -16,7 +16,6 @@
 */
 
 #include "StdAfx.h"
-#include <ShlObj.h>
 #include "recent/CMRUFile.h"
 #include "recent/CMRUFolder.h"
 #include "env/CShareData.h"
@@ -227,8 +226,9 @@ void CMRUFile::Add( EditInfo* pEditInfo )
 	cMRUFolder.Add(szFolder);
 
 	m_cRecentFile.AppendItem( &tmpEditInfo );
-	
-	::SHAddToRecentDocs( SHARD_PATH, to_wchar(pEditInfo->m_szPath) );
+
+	// 2026.11.30 Windows の「最近使ったファイル」への登録 (SHAddToRecentDocs) を削除
+	// (ファイルを開くたびに Explorer の処理が発生し、セッションの復元などで起動が遅くなるため)
 }
 
 /*EOF*/
