@@ -62,6 +62,7 @@
 #include "util/module.h"
 #include "util/os.h"		//WM_MOUSEWHEEL,WM_THEMECHANGED
 #include "uiparts/CDarkMode.h"
+#include <dwmapi.h>	// DwmSetWindowAttribute	// 2026.11.30
 #include "util/window.h"
 #include "util/shell.h"
 #include "util/string_ex2.h"
@@ -473,6 +474,33 @@ void CEditWnd::_GetTabGroupInfo(STabGroupInfo* pTabGroupInfo, int& nGroup)
 	pTabGroupInfo->wpTop = wpTop;
 }
 
+/*!
+ * ShowWindowAfterPaint - ウィンドウを表示し、子ウィンドウまで描画してから画面に見えるようにする
+ *
+ * DWM のクローク (DWMWA_CLOAK) で画面に見えないようにした状態で表示し、子ウィンドウ (ビューなど) まで描画してから、
+ * クロークを解除する。描画されていない部分 (白) が一瞬見えるのを防ぐ。
+ * 最大化で表示するとウィンドウがすぐ手前に出るため、「背後で描画してから手前に出す」方法では防げないことへの対策。
+ * クロークを使えない場合も、表示と描画は行う。
+ */
+static void ShowWindowAfterPaint(
+	HWND	hwnd,		//!< [in] 表示するウィンドウ
+	int		nCmdShow	//!< [in] ShowWindow() に渡す表示方法
+)
+{
+	BOOL bCloak = TRUE;
+	const bool bCloaked = SUCCEEDED( ::DwmSetWindowAttribute( hwnd, DWMWA_CLOAK, &bCloak, sizeof( bCloak ) ) );
+
+	::ShowWindow( hwnd, nCmdShow );
+	// WS_CLIPCHILDREN のため UpdateWindow() では子ウィンドウが描画されないので、子ウィンドウまで描画する
+	::RedrawWindow( hwnd, NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW | RDW_ALLCHILDREN );
+	::GdiFlush();
+
+	if( bCloaked ){
+		bCloak = FALSE;
+		::DwmSetWindowAttribute( hwnd, DWMWA_CLOAK, &bCloak, sizeof( bCloak ) );
+	}
+}
+
 void CEditWnd::_AdjustInMonitor(const STabGroupInfo& sTabGroupInfo)
 {
 	RECT	rcOrg;
@@ -563,9 +591,9 @@ void CEditWnd::_AdjustInMonitor(const STabGroupInfo& sTabGroupInfo)
 		::SystemParametersInfo( SPI_SETANIMATION, sizeof(ANIMATIONINFO), &ai, 0 );
 
 		// 可視化する（最大化のときは次の ::ShowWindow() で手前に出てしまうので、アニメーション除去効果はあるがクライアント領域のちらつきは抑えきれない）
+		// 2026.11.30 子ウィンドウまで描画してから画面に見えるようにする（最大化のときに、描画されていない部分 (白) が見えていたため）
 		int nCmdShow = ( sTabGroupInfo.wpTop.showCmd == SW_SHOWMAXIMIZED )? SW_SHOWMAXIMIZED: SW_SHOWNOACTIVATE;
-		::ShowWindow( GetHwnd(), nCmdShow );
-		::UpdateWindow( GetHwnd() );	// 画面更新
+		ShowWindowAfterPaint( GetHwnd(), nCmdShow );
 		::BringWindowToTop( GetHwnd() );
 		::ShowWindow( sTabGroupInfo.hwndTop , SW_HIDE );	// 以前の先頭ウィンドウはここで消しておかないと消えるアニメーションが見える場合がある
 
@@ -587,17 +615,18 @@ void CEditWnd::_AdjustInMonitor(const STabGroupInfo& sTabGroupInfo)
 		);
 
 		/* ウィンドウサイズ継承 */
+		// 2026.11.30 子ウィンドウまで描画してから画面に見えるようにする（描画されていない部分 (白) が見えていたため）
 		if( WINSIZEMODE_DEF != m_pShareData->m_Common.m_sWindow.m_eSaveWindowSize &&
 			m_pShareData->m_Common.m_sWindow.m_nWinSizeType == SIZE_MAXIMIZED ){
-			::ShowWindow( GetHwnd(), SW_SHOWMAXIMIZED );
+			ShowWindowAfterPaint( GetHwnd(), SW_SHOWMAXIMIZED );
 		}else
 		// 2004.05.14 Moca ウィンドウサイズを直接指定する場合は、最小化表示を受け入れる
 		if( WINSIZEMODE_SET == m_pShareData->m_Common.m_sWindow.m_eSaveWindowSize &&
 			m_pShareData->m_Common.m_sWindow.m_nWinSizeType == SIZE_MINIMIZED ){
-			::ShowWindow( GetHwnd(), SW_SHOWMINIMIZED );
+			ShowWindowAfterPaint( GetHwnd(), SW_SHOWMINIMIZED );
 		}
 		else{
-			::ShowWindow( GetHwnd(), SW_SHOW );
+			ShowWindowAfterPaint( GetHwnd(), SW_SHOW );
 		}
 	}
 	//To Here @@@ 2003.06.13 MIK
