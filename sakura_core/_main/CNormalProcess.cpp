@@ -142,6 +142,14 @@ bool CNormalProcess::InitializeProcess()
 		return false;	// 2009.06.23 ryoji CEditWnd::Create()失敗のため終了
 	}
 
+	// ウィンドウを作成し、編集ウィンドウの一覧に登録したら、初期化の Mutex を手放す	// 2026.11.30
+	// ファイルの読み込み・アウトライン解析・描画などの残りの初期化を、次に起動したエディタと並行して行い、
+	// セッションの復元などで多数のファイルを開くときの起動を速くする。
+	// (以前は、ファイルの読み込みなどが終わるまで Mutex を持っていた)
+	::ReleaseMutex( hMutex );
+	::CloseHandle( hMutex );
+	hMutex = NULL;
+
 	/* コマンドラインの解析 */	 // 2002/2/8 aroka ここに移動
 	bDebugMode = CCommandLine::getInstance()->IsDebugMode();
 	bGrepMode  = CCommandLine::getInstance()->IsGrepMode();
@@ -184,9 +192,8 @@ bool CNormalProcess::InitializeProcess()
 			}
 			// 2003.06.23 Moca GREP実行前にMutexを開放
 			//	こうしないとGrepが終わるまで新しいウィンドウを開けない
+			// (2026.11.30 Mutex はウィンドウの作成後に手放すように変更した)
 			SetMainWindow( pEditWnd->GetHwnd() );
-			::ReleaseMutex( hMutex );
-			::CloseHandle( hMutex );
 			this->m_pcEditApp->m_pcGrepAgent->DoGrep(
 				&pEditWnd->GetActiveView(),
 				&gi.cmGrepKey,
@@ -232,10 +239,8 @@ bool CNormalProcess::InitializeProcess()
 			GetDllShareData().m_Common.m_sSearch.m_nGrepOutputStyle = gi.nGrepOutputStyle;
 			// 2003.06.23 Moca GREPダイアログ表示前にMutexを開放
 			//	こうしないとGrepが終わるまで新しいウィンドウを開けない
+			// (2026.11.30 Mutex はウィンドウの作成後に手放すように変更した)
 			SetMainWindow( pEditWnd->GetHwnd() );
-			::ReleaseMutex( hMutex );
-			::CloseHandle( hMutex );
-			hMutex = NULL;
 			
 			//	Oct. 9, 2003 genta コマンドラインからGERPダイアログを表示させた場合に
 			//	引数の設定がBOXに反映されない
@@ -372,10 +377,7 @@ bool CNormalProcess::InitializeProcess()
 	//再描画
 	::InvalidateRect( pEditWnd->GetHwnd(), NULL, TRUE );
 
-	if( hMutex ){
-		::ReleaseMutex( hMutex );
-		::CloseHandle( hMutex );
-	}
+	// (2026.11.30 初期化の Mutex は、ここではなくウィンドウの作成後に手放すように変更した)
 
 	// 2006.09.03 ryoji オープン後自動実行マクロを実行する
 	if( !( bDebugMode || bGrepMode ) )

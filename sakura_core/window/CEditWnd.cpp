@@ -1583,7 +1583,7 @@ LRESULT CEditWnd::DispatchEvent(
 							GetHwnd(),
 							sLoadInfo,
 							NULL,
-							true
+							OPEN_WAIT_READY
 						);
 					}
 				}
@@ -2108,7 +2108,7 @@ void CEditWnd::OnCommand( WORD wNotifyCode, WORD wID , HWND hwndCtl )
 				cDocOp.FileLoad( &sLoadInfo );
 				for( size_t f = 1; f < files.size(); f++ ){
 					sLoadInfo.cFilePath = files[f].c_str();
-					CEditorManager::OpenNewEditor( G_AppInstance(), GetHwnd(), sLoadInfo, NULL, true );
+					CEditorManager::OpenNewEditor( G_AppInstance(), GetHwnd(), sLoadInfo, NULL, OPEN_WAIT_READY );
 				}
 			}
 		}

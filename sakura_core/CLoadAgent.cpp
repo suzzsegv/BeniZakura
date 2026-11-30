@@ -67,7 +67,7 @@ ECallbackResult CLoadAgent::OnCheckLoad(SLoadInfo* pLoadInfo)
 					CEditWnd::getInstance()->GetHwnd(),
 					sFilesLoadInfo,
 					NULL,
-					true
+					OPEN_WAIT_READY
 				);
 			}
 		}

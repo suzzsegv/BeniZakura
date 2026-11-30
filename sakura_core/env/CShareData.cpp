@@ -821,7 +821,7 @@ bool CShareData::OpenDebugWindow( HWND hwnd, bool bAllwaysActive )
 		// CODE_UNICODE->CODE_NONE	2010.05.11 Moca デフォルト文字コードで設定できるように無指定に変更
 		sLoadInfo.eCharCode = CODE_NONE;
 		sLoadInfo.bViewMode = false;
-		ret = CEditorManager::OpenNewEditor( NULL, hwnd, sLoadInfo, L"-DEBUGMODE", true );
+		ret = CEditorManager::OpenNewEditor( NULL, hwnd, sLoadInfo, L"-DEBUGMODE", OPEN_WAIT_READY );
 		//	2001/06/23 N.Nakatani 窓が出るまでウエイトをかけるように修正
 		//アウトプットウインドウが出来るまで5秒ぐらい待つ。
 		//	Jun. 25, 2001 genta OpenNewEditorの同期機能を利用するように変更

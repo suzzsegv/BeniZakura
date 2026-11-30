@@ -131,7 +131,7 @@ bool CEditView::TagJumpSub(
 			this->GetHwnd(),
 			&inf,
 			false,	/* ビューモードか */
-			true	//	同期モードで開く
+			OPEN_WAIT_READY	//	同期モードで開く
 		);
 
 		if( ! bSuccess )	//	ファイルが開けなかった
@@ -231,7 +231,7 @@ open_c:;
 			this->GetHwnd(),
 			sLoadInfo,
 			NULL,
-			true
+			OPEN_WAIT_READY
 		);
 		/* ファイルを開いているか */
 		if( CShareData::getInstance()->IsPathOpened( szPath, &hwndOwner ) ){

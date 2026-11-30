@@ -140,7 +140,7 @@ void SessionStore::restore(CEditWnd* pEditWnd, EditInfo* pEditInfo)
 			wcscpy_s(resoreFileInfo.m_szPath, _MAX_PATH, fullPathFileName);
 			CEditorManager::OpenNewEditor2(
 										CProcess::getInstance()->GetProcessInstance(), pEditWnd->GetHwnd(),
-										&resoreFileInfo, false, true, false
+										&resoreFileInfo, false, OPEN_WAIT_REGISTERED, false
 										);
 		}
 		succeeded = fileOneRecordRead(fullPathFileName);

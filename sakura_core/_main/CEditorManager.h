@@ -27,6 +27,13 @@ struct SLoadInfo;
 struct EditInfo;
 class CDlgGrep;
 
+//! 新規編集ウィンドウの起動で、起動先のエディタをどこまで待つか	// 2026.11.30
+enum EOpenNewEditorWait {
+	OPEN_WAIT_NONE,			//!< 待たない (タブをまとめて表示する場合は、タイトルバーをアクティブに保つため、起動先が立ち上がるまで少し待つ)
+	OPEN_WAIT_REGISTERED,	//!< 起動先のウィンドウが編集ウィンドウの一覧に登録されるまで待つ (起動先の初期化の残りは待たない)
+	OPEN_WAIT_READY,		//!< 起動先の初期化が終わり、入力待ちになるまで待つ
+};
+
 //!	編集ウィンドウの管理
 /*!
 	編集ウィンドウ (エディタプロセス) の起動・終了・切り替えを行う。
@@ -44,7 +51,7 @@ public:
 		HWND				hWndParent,					//!< [in] 親ウィンドウハンドル．エラーメッセージ表示用
 		const SLoadInfo&	sLoadInfo,					//!< [in]
 		const WCHAR*		szCmdLineOption	= NULL,		//!< [in] 追加のコマンドラインオプション
-		bool				sync			= false,	//!< [in] trueなら新規エディタの起動まで待機する
+		EOpenNewEditorWait	eWait			= OPEN_WAIT_NONE,	//!< [in] 新規エディタをどこまで待つか	// 2026.11.30 bool sync から変更
 		const WCHAR*		szCurDir		= NULL,		//!< [in] 新規エディタのカレントディレクトリ
 		bool				bNewWindow		= false		//!< [in] 新規エディタをウインドウで開く
 	);
@@ -53,7 +60,7 @@ public:
 		HWND			hWndParent,
 		const EditInfo*	pfi,
 		bool			bViewMode,
-		bool			sync		= false,
+		EOpenNewEditorWait	eWait	= OPEN_WAIT_NONE,	// 2026.11.30 bool sync から変更
 		bool			bNewWindow	= false
 	);
 	static void DoGrepCreateWindow(HINSTANCE hinst, HWND, CDlgGrep& cDlgGrep);	//!< Grep結果ウィンドウの起動
@@ -68,6 +75,8 @@ public:
 
 private:
 	CEditorManager();	// インスタンスは生成しない
+
+	static bool WaitEditorRegistered( HANDLE hProcess, DWORD dwProcessId, DWORD dwTimeout );	// 2026.11.30
 };
 
 #endif /* _CEDITORMANAGER_H_ */

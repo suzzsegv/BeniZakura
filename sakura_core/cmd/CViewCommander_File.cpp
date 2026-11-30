@@ -63,7 +63,7 @@ void CViewCommander::Command_FILENEW( void )
 	sLoadInfo.cFilePath = L"";
 	sLoadInfo.eCharCode = CODE_NONE;
 	sLoadInfo.bViewMode = false;
-	CEditorManager::OpenNewEditor( G_AppInstance(), m_pCommanderView->GetHwnd(), sLoadInfo, NULL, true, NULL, false );
+	CEditorManager::OpenNewEditor( G_AppInstance(), m_pCommanderView->GetHwnd(), sLoadInfo, NULL, OPEN_WAIT_READY, NULL, false );
 	return;
 }
 
@@ -79,7 +79,7 @@ void CViewCommander::Command_FILENEW_NEWWINDOW( void )
 	sLoadInfo.bViewMode = false;
 	CEditorManager::OpenNewEditor( G_AppInstance(), m_pCommanderView->GetHwnd(), sLoadInfo,
 		NULL,
-		false,
+		OPEN_WAIT_NONE,
 		NULL,
 		true
 		);
@@ -120,7 +120,7 @@ void CViewCommander::Command_FILEOPEN( const WCHAR* filename, ECodeType nCharCod
 				CEditWnd::getInstance()->GetHwnd(),
 				sFilesLoadInfo,
 				NULL,
-				true
+				OPEN_WAIT_READY
 			);
 		}
 	}

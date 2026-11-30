@@ -548,7 +548,7 @@ void CDocFileOperation::FileCloseOpen( const SLoadInfo& _sLoadInfo )
 				CEditWnd::getInstance()->GetHwnd(),
 				sFilesLoadInfo,
 				NULL,
-				true
+				OPEN_WAIT_READY
 			);
 		}
 	}

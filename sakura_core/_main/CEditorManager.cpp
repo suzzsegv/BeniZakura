@@ -86,7 +86,7 @@ void CEditorManager::DoGrepCreateWindow(HINSTANCE hinst, HWND msgParent, CDlgGre
 	sLoadInfo.eCharCode = CODE_NONE;
 	sLoadInfo.bViewMode = false;
 	OpenNewEditor( hinst, msgParent, sLoadInfo, cCmdLine.GetStringPtr(),
-		false, NULL, GetDllShareData().m_Common.m_sTabBar.m_bNewWindow? true : false );
+		OPEN_WAIT_NONE, NULL, GetDllShareData().m_Common.m_sTabBar.m_bNewWindow? true : false );
 }
 
 
@@ -100,13 +100,14 @@ void CEditorManager::DoGrepCreateWindow(HINSTANCE hinst, HWND msgParent, CDlgGre
 	@date 2007.06.26 ryoji 新規編集ウィンドウは hWndParent と同じグループを指定して起動する
 	@date 2008.04.19 ryoji MYWM_FIRST_IDLE 待ちを追加
 	@date 2008.05.05 novice GetModuleHandle(NULL)→NULLに変更
+	@date 2026.11.30 bool sync を待ち方 (EOpenNewEditorWait) に変更し、ウィンドウの登録まで待つ方法を追加
 */
 bool CEditorManager::OpenNewEditor(
 	HINSTANCE			hInstance,			//!< [in] インスタンスID (実は未使用)
 	HWND				hWndParent,			//!< [in] 親ウィンドウハンドル．エラーメッセージ表示用
 	const SLoadInfo&	sLoadInfo,			//!< [in]
 	const WCHAR*		szCmdLineOption,	//!< [in] 追加のコマンドラインオプション
-	bool				sync,				//!< [in] trueなら新規エディタの起動まで待機する
+	EOpenNewEditorWait	eWait,				//!< [in] 新規エディタをどこまで待つか
 	const WCHAR*		szCurDir,			//!< [in] 新規エディタのカレントディレクトリ
 	bool				bNewWindow			//!< [in] 新規エディタを新しいウインドウで開く
 )
@@ -184,7 +185,7 @@ bool CEditorManager::OpenNewEditor(
 			// 出力
 			output.WriteString(to_wchar(szCmdLineOption));
 			output.Close();
-			sync = true;
+			eWait = OPEN_WAIT_READY;	// レスポンスファイルを読み終わるまで削除しないため
 			cCmdLineBuf.AppendF(L" -@=\"%ts\"", szResponseFile);
 		}else{
 			cCmdLineBuf.AppendF(L" %ts", szCmdLineOption);
@@ -249,10 +250,23 @@ bool CEditorManager::OpenNewEditor(
 	}
 
 	bool bRet = true;
-	if( sync ){
+	bool bWaitFirstIdle = false;	// MYWM_FIRST_IDLE を待つか
+	if( eWait == OPEN_WAIT_READY ){
 		//	起動したプロセスが完全に立ち上がるまで一定時間待つ．
 		int nResult = WaitForInputIdle( p.hProcess, 60 * 1000 );	//	最大60秒間待つ
 		if( nResult != 0 ){
+			ErrorMessage(
+				hWndParent,
+				L"\'%ts\'\nプロセスの起動に失敗しました。",
+				szEXE
+			);
+			bRet = false;
+		}
+		bWaitFirstIdle = true;
+	}
+	else if( eWait == OPEN_WAIT_REGISTERED ){	// 2026.11.30
+		// 起動したプロセスのウィンドウが編集ウィンドウの一覧に登録されるまで待つ (初期化の残りは待たない)
+		if( !WaitEditorRegistered( p.hProcess, p.dwProcessId, 60 * 1000 ) ){	//	最大60秒間待つ
 			ErrorMessage(
 				hWndParent,
 				L"\'%ts\'\nプロセスの起動に失敗しました。",
@@ -265,14 +279,14 @@ bool CEditorManager::OpenNewEditor(
 		// タブまとめ時は起動したプロセスが立ち上がるまでしばらくタイトルバーをアクティブに保つ	// 2007.02.03 ryoji
 		if( pShareData->m_Common.m_sTabBar.m_bDispTabWnd && !pShareData->m_Common.m_sTabBar.m_bDispTabWndMultiWin ){
 			WaitForInputIdle( p.hProcess, 3000 );
-			sync = true;
+			bWaitFirstIdle = true;
 		}
 	}
 
 	// MYWM_FIRST_IDLE が届くまでちょっとだけ余分に待つ	// 2008.04.19 ryoji
 	// Note. 起動先プロセスが初期化処理中に COM 関数（SHGetFileInfo API なども含む）を実行すると、
 	//       その時点で COM の同期機構が動いて WaitForInputIdle は終了してしまう可能性がある（らしい）。
-	if( sync && bRet )
+	if( bWaitFirstIdle && bRet )
 	{
 		int i;
 		for( i = 0; i < 200; i++ ){
@@ -303,17 +317,71 @@ bool CEditorManager::OpenNewEditor(
 }
 
 
+/*!
+ * CEditorManager::WaitEditorRegistered - 起動したエディタのウィンドウが編集ウィンドウの一覧に登録されるまで待つ
+ *
+ * 共有メモリの編集ウィンドウの一覧に、起動したプロセスのウィンドウが現れるか、起動したプロセスが終了するまで待つ。
+ * 起動したプロセスが終了するのは、指定したファイルがすでに開かれていた場合など。
+ * 起動先がウィンドウを登録すると自ウィンドウに通知 (MYWM_TAB_WINDOW_NOTIFY) がポストされるので、
+ * メッセージが届いたときにも一覧を調べ直す。待っている間に他のスレッドから送られた (SendMessage) メッセージは処理する。
+ * ポストされたメッセージは取り出さず、キューに残す。
+ *
+ *	@return	true: 登録された、または起動したプロセスが終了した / false: 時間内に登録されなかった
+ */
+bool CEditorManager::WaitEditorRegistered(
+	HANDLE	hProcess,		//!< [in] 起動したプロセスのハンドル
+	DWORD	dwProcessId,	//!< [in] 起動したプロセスの ID
+	DWORD	dwTimeout		//!< [in] 待つ最大の時間 (ミリ秒)
+)
+{
+	DLLSHAREDATA* pShareData = CShareData::getInstance()->GetShareData();
+	const DWORD dwStart = ::GetTickCount();
+	for(;;){
+		// 編集ウィンドウの一覧に、起動したプロセスのウィンドウがあるか
+		for( int i = 0; i < pShareData->m_sNodes.m_nEditArrNum && i < MAX_EDITWINDOWS; i++ ){
+			DWORD dwPid = 0;
+			::GetWindowThreadProcessId( pShareData->m_sNodes.m_pEditArr[i].m_hWnd, &dwPid );
+			if( dwPid == dwProcessId ){
+				return true;
+			}
+		}
+
+		const DWORD dwElapsed = ::GetTickCount() - dwStart;
+		if( dwElapsed >= dwTimeout ){
+			return false;
+		}
+
+		// 起動したプロセスの終了か、メッセージが届くのを待つ (届かなくても 10 ミリ秒ごとに一覧を調べ直す)
+		DWORD dwWait = dwTimeout - dwElapsed;
+		if( dwWait > 10 ){
+			dwWait = 10;
+		}
+		const DWORD dwRet = ::MsgWaitForMultipleObjects( 1, &hProcess, FALSE, dwWait, QS_SENDMESSAGE | QS_POSTMESSAGE );
+		if( dwRet == WAIT_OBJECT_0 ){
+			return true;	// 起動したプロセスが終了した
+		}
+		if( dwRet == WAIT_OBJECT_0 + 1 ){
+			// 送られたメッセージを処理する。ポストされたメッセージは取り出さず、
+			// 確認済みにして、次の MsgWaitForMultipleObjects がすぐに戻らないようにする
+			MSG msg;
+			::PeekMessage( &msg, NULL, 0, 0, PM_NOREMOVE );
+		}
+	}
+}
+
+
 /*!	新規編集ウィンドウの追加 ver 2:
 
 	@date Oct. 24, 2000 genta create.
 	@date Feb. 25, 2012 novice -CODE/-RはOpenNewEditor側で処理するので削除
+	@date 2026.11.30 bool sync を待ち方 (EOpenNewEditorWait) に変更
 */
 bool CEditorManager::OpenNewEditor2(
 	HINSTANCE		hInstance,
 	HWND			hWndParent,
 	const EditInfo*	pfi,
 	bool			bViewMode,
-	bool			sync,
+	EOpenNewEditorWait	eWait,		//!< [in] 新規エディタをどこまで待つか
 	bool			bNewWindow			//!< [in] 新規エディタを新しいウインドウで開く
 )
 {
@@ -340,7 +408,7 @@ bool CEditorManager::OpenNewEditor2(
 	sLoadInfo.cFilePath = pfi ? pfi->m_szPath : L"";
 	sLoadInfo.eCharCode = pfi ? pfi->m_nCharCode : CODE_NONE;
 	sLoadInfo.bViewMode = bViewMode;
-	return OpenNewEditor( hInstance, hWndParent, sLoadInfo, cCmdLine.c_str(), sync, NULL, bNewWindow );
+	return OpenNewEditor( hInstance, hWndParent, sLoadInfo, cCmdLine.c_str(), eWait, NULL, bNewWindow );
 }
 //	To Here Oct. 24, 2000 genta
 
