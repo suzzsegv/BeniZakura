@@ -42,7 +42,24 @@
 CNormalProcess::CNormalProcess( HINSTANCE hInstance, LPCWSTR lpCmdLine )
 : m_pcEditApp( NULL )
 , CProcess( hInstance, lpCmdLine )
+, m_hInitializeMutex( NULL )	// 2026.11.30
 {
+}
+
+/*!
+ * CNormalProcess::ReleaseInitializeMutex - プロセスの初期化の Mutex を手放す
+ *
+ * 初期化の Mutex は、複数のエディタが同時に起動したときに、初期化を 1 つずつ行うためのもの。
+ * 編集ウィンドウを作成して一覧に登録した時点 (CEditWnd::Create()) で手放し、残りの初期化を次のエディタと並行して行う。
+ * すでに手放している場合は何もしない。
+ */
+void CNormalProcess::ReleaseInitializeMutex()
+{
+	if( NULL != m_hInitializeMutex ){
+		::ReleaseMutex( m_hInitializeMutex );
+		::CloseHandle( m_hInitializeMutex );
+		m_hInitializeMutex = NULL;
+	}
 }
 
 CNormalProcess::~CNormalProcess()
@@ -72,8 +89,8 @@ bool CNormalProcess::InitializeProcess()
 	MY_RUNNINGTIMER( cRunningTimer, "NormalProcess::Init" );
 
 	/* プロセス初期化の目印 */
-	HANDLE	hMutex = _GetInitializeMutex();	// 2002/2/8 aroka 込み入っていたので分離
-	if( NULL == hMutex ){
+	m_hInitializeMutex = _GetInitializeMutex();	// 2002/2/8 aroka 込み入っていたので分離	// 2026.11.30 メンバーに保持
+	if( NULL == m_hInitializeMutex ){
 		return false;
 	}
 
@@ -121,8 +138,7 @@ bool CNormalProcess::InitializeProcess()
 			//	To Here Oct. 19, 2001 genta
 			/* アクティブにする */
 			ActivateFrameWindow( hwndOwner );
-			::ReleaseMutex( hMutex );
-			::CloseHandle( hMutex );
+			ReleaseInitializeMutex();
 			return false;
 		}
 	}
@@ -137,18 +153,15 @@ bool CNormalProcess::InitializeProcess()
 	m_pcEditApp = new CEditApp(GetProcessInstance(), nGroupId);
 	CEditWnd* pEditWnd = m_pcEditApp->GetWindow();
 	if( NULL == pEditWnd->GetHwnd() ){
-		::ReleaseMutex( hMutex );
-		::CloseHandle( hMutex );
+		ReleaseInitializeMutex();
 		return false;	// 2009.06.23 ryoji CEditWnd::Create()失敗のため終了
 	}
 
-	// ウィンドウを作成し、編集ウィンドウの一覧に登録したら、初期化の Mutex を手放す	// 2026.11.30
-	// ファイルの読み込み・アウトライン解析・描画などの残りの初期化を、次に起動したエディタと並行して行い、
-	// セッションの復元などで多数のファイルを開くときの起動を速くする。
-	// (以前は、ファイルの読み込みなどが終わるまで Mutex を持っていた)
-	::ReleaseMutex( hMutex );
-	::CloseHandle( hMutex );
-	hMutex = NULL;
+	// 初期化の Mutex は、CEditWnd::Create() の中で、編集ウィンドウを一覧に登録した直後に手放している	// 2026.11.30
+	// (ウィンドウの作成・表示、ファイルの読み込みなどの残りの初期化を、次に起動したエディタと並行して行い、
+	//  セッションの復元などで多数のファイルを開くときの起動を速くする)
+	// 登録の前に失敗した場合などに備えて、ここでも手放す (手放し済みなら何もしない)
+	ReleaseInitializeMutex();
 
 	/* コマンドラインの解析 */	 // 2002/2/8 aroka ここに移動
 	bDebugMode = CCommandLine::getInstance()->IsDebugMode();

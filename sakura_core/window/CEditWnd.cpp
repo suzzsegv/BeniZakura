@@ -57,6 +57,7 @@
 #include "charset/CCodeFactory.h"
 #include "charset/CCodeBase.h"
 #include "CEditApp.h"
+#include "_main/CProcess.h"	// 2026.11.30 ReleaseInitializeMutex
 #include "recent/CMRUFile.h"
 #include "recent/CMRUFolder.h"
 #include "util/module.h"
@@ -680,6 +681,10 @@ HWND CEditWnd::Create(
 		m_hWnd = hWnd = NULL;
 		return hWnd;
 	}
+
+	// 編集ウィンドウを一覧に登録したら、プロセスの初期化の Mutex を手放す	// 2026.11.30
+	// 残りのウィンドウの作成・表示を、次に起動したエディタと並行して行えるようにする
+	CProcess::getInstance()->ReleaseInitializeMutex();
 
 	//コモンコントロール初期化
 	MyInitCommonControls();

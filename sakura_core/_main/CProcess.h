@@ -46,6 +46,7 @@ public:
 	CShareData&		GetShareData()   { return m_cShareData; }
 	DLLSHAREDATA&	GetDllShareData(){ return *m_cShareData.GetShareData(); }
 	HWND			GetMainWindow() const{ return m_hWnd; }
+	virtual void	ReleaseInitializeMutex(){}	//!< プロセスの初期化の Mutex を手放す (エディタプロセス以外は何もしない)	// 2026.11.30
 
 private:
 	HINSTANCE	m_hInstance;

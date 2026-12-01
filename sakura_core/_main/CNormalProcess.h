@@ -44,9 +44,12 @@ protected:
 protected:
 	//実装補助
 	HANDLE _GetInitializeMutex() const; // 2002/2/8 aroka
+public:
+	virtual void ReleaseInitializeMutex();	// 2026.11.30
 
 private:
 	CEditApp*	m_pcEditApp;	//2007.10.23 kobake
+	HANDLE		m_hInitializeMutex;	//!< プロセスの初期化の Mutex (手放したら NULL)	// 2026.11.30
 };
 
 
