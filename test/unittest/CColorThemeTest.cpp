@@ -448,7 +448,47 @@ namespace BeniZakuraUnitTest
 		}
 
 		/*!
-		 * PresetView - プリセットの色以外の表示の設定の初期値 (TAB 表示はテーマごと、カーソル形状は紅桜のみ MS-DOS 風)
+		 * PresetKaneko - Kaneko のプリセットのテキストの色・ルーラーの色と、テーマが決める 5 項目の「色分け/表示」が、
+		 * 元にした色設定ファイル (colorSettings/Kaneko.col) の値であること (2026.12.02)
+		 */
+		TEST_METHOD( PresetKaneko )
+		{
+			ColorInfo arr[COLORIDX_LAST];
+			SetPresetColorInfo( arr, COLOR_THEME_KANEKO );
+			Assert::IsTrue( IsColorThemePreset( COLOR_THEME_KANEKO ) );
+			Assert::AreEqual( (unsigned long)RGB( 0xff,0xff,0xff ), (unsigned long)arr[COLORIDX_TEXT].m_colTEXT );
+			Assert::AreEqual( (unsigned long)RGB( 0x00,0x00,0x00 ), (unsigned long)arr[COLORIDX_TEXT].m_colBACK );
+			Assert::AreEqual( (unsigned long)RGB( 0x00,0x50,0x00 ), (unsigned long)arr[COLORIDX_RULER].m_colBACK );
+			Assert::IsFalse( arr[COLORIDX_CARETLINEBG].m_bDisp );
+			Assert::IsTrue( arr[COLORIDX_UNDERLINE].m_bDisp );
+			Assert::IsFalse( arr[COLORIDX_CURSORVLINE].m_bDisp );
+			Assert::IsTrue( arr[COLORIDX_TAB].m_bDisp );
+			Assert::IsTrue( arr[COLORIDX_EOL].m_bDisp );
+			Assert::AreEqual( std::wstring( L"Kaneko" ), std::wstring( GetColorThemeDispName( COLOR_THEME_KANEKO ) ) );
+		}
+
+		/*!
+		 * PresetPoimandres - Poimandres のプリセットのテキストの色・ルーラーの色と、テーマが決める 5 項目の「色分け/表示」が、
+		 * 元にした色設定ファイル (colorSettings/Poimandres.col) の値であること (2026.12.02)
+		 */
+		TEST_METHOD( PresetPoimandres )
+		{
+			ColorInfo arr[COLORIDX_LAST];
+			SetPresetColorInfo( arr, COLOR_THEME_POIMANDRES );
+			Assert::IsTrue( IsColorThemePreset( COLOR_THEME_POIMANDRES ) );
+			Assert::AreEqual( (unsigned long)RGB( 0xe4,0xf0,0xfb ), (unsigned long)arr[COLORIDX_TEXT].m_colTEXT );
+			Assert::AreEqual( (unsigned long)RGB( 0x1b,0x1e,0x28 ), (unsigned long)arr[COLORIDX_TEXT].m_colBACK );
+			Assert::AreEqual( (unsigned long)RGB( 0x26,0x29,0x34 ), (unsigned long)arr[COLORIDX_RULER].m_colBACK );
+			Assert::IsTrue( arr[COLORIDX_CARETLINEBG].m_bDisp );
+			Assert::IsFalse( arr[COLORIDX_UNDERLINE].m_bDisp );
+			Assert::IsFalse( arr[COLORIDX_CURSORVLINE].m_bDisp );
+			Assert::IsFalse( arr[COLORIDX_TAB].m_bDisp );
+			Assert::IsFalse( arr[COLORIDX_EOL].m_bDisp );
+			Assert::AreEqual( std::wstring( L"Poimandres" ), std::wstring( GetColorThemeDispName( COLOR_THEME_POIMANDRES ) ) );
+		}
+
+		/*!
+		 * PresetView - プリセットの色以外の表示の設定の初期値 (TAB 表示はテーマごと、カーソル形状は紅桜と Kaneko のみ MS-DOS 風)
 		 */
 		TEST_METHOD( PresetView )
 		{
@@ -479,6 +519,8 @@ namespace BeniZakuraUnitTest
 				{ COLOR_THEME_KIMBIE_DARK,			L"|       ",	true },
 				{ COLOR_THEME_TOMORROW_NIGHT_BLUE,	L"|       ",	true },
 				{ COLOR_THEME_TOKYO_NIGHT_LIGHT,		L"|       ",	true },
+				{ COLOR_THEME_KANEKO,				L"o.......",	false },	// 2026.12.02
+				{ COLOR_THEME_POIMANDRES,			L"|       ",	true },		// 2026.12.02
 			};
 			Assert::AreEqual( (size_t)COLOR_THEME_MAX, _countof(aExpected) );
 			for( const auto& e : aExpected ){
@@ -488,7 +530,7 @@ namespace BeniZakuraUnitTest
 				const std::wstring strTheme = L"theme " + std::to_wstring( nTheme );
 				Assert::AreEqual( std::wstring( e.pszTab ), std::wstring( view.m_szTabViewString ), strTheme.c_str() );
 				Assert::AreEqual( e.bArrow, view.m_bTabArrow, strTheme.c_str() );
-				Assert::AreEqual( ( nTheme == COLOR_THEME_BENIZAKURA ) ? 1 : 0, view.m_nCaretType, strTheme.c_str() );
+				Assert::AreEqual( ( nTheme == COLOR_THEME_BENIZAKURA || nTheme == COLOR_THEME_KANEKO ) ? 1 : 0, view.m_nCaretType, strTheme.c_str() );	// 2026.12.02 Kaneko を追加
 				Assert::AreEqual( view.m_nCaretType, GetColorThemeCaretType( nTheme, NULL ), strTheme.c_str() );
 			}
 			// 不明なテーマ番号とカスタム (値なし) は紅桜
@@ -618,7 +660,7 @@ namespace BeniZakuraUnitTest
 		 * SelIndexOrder - 選択肢の表示順 (紅桜、サクラエディタ、秀丸エディタ Black、MIFES Blue、Monokai、
 		 * Abyss、Red、Tomorrow Night Blue、Solarized Dark、Solarized Light、VS2012 Dark、Dracula、Kimbie Dark、
 		 * One Dark、One Dark Pro Darker、VS Code Dark、Ayu Dark、VS2017 Dark、Tokyo Night、Tokyo Night Light、
-		 * VS2019 Dark、GitHub Dark、Catppuccin Latte、Catppuccin Mocha、Kanagawa、Yozakura、カスタム)
+		 * VS2019 Dark、GitHub Dark、Catppuccin Latte、Catppuccin Mocha、Poimandres、Kanagawa、Yozakura、Kaneko、カスタム)
 		 */
 		TEST_METHOD( SelIndexOrder )
 		{
@@ -629,8 +671,8 @@ namespace BeniZakuraUnitTest
 				COLOR_THEME_DRACULA, COLOR_THEME_KIMBIE_DARK, COLOR_THEME_ONE_DARK, COLOR_THEME_ONE_DARK_PRO_DARKER,
 				COLOR_THEME_VSCODE_DARK, COLOR_THEME_AYU_DARK, COLOR_THEME_VS2017DARK, COLOR_THEME_TOKYO_NIGHT,
 				COLOR_THEME_TOKYO_NIGHT_LIGHT, COLOR_THEME_VS2019DARK,
-				COLOR_THEME_GITHUB_DARK, COLOR_THEME_CATPPUCCIN_LATTE, COLOR_THEME_CATPPUCCIN_MOCHA, COLOR_THEME_KANAGAWA,
-				COLOR_THEME_YOZAKURA, COLOR_THEME_CUSTOM,
+				COLOR_THEME_GITHUB_DARK, COLOR_THEME_CATPPUCCIN_LATTE, COLOR_THEME_CATPPUCCIN_MOCHA, COLOR_THEME_POIMANDRES,
+				COLOR_THEME_KANAGAWA, COLOR_THEME_YOZAKURA, COLOR_THEME_KANEKO, COLOR_THEME_CUSTOM,
 			};
 			for( int i = 0; i < COLOR_THEME_SEL_COUNT; i++ ){
 				Assert::AreEqual( expected[i], GetColorThemeBySelIndex( i ) );
@@ -658,6 +700,8 @@ namespace BeniZakuraUnitTest
 			Assert::AreEqual( (int)COLOR_THEME_VSCODE_DARK, GetColorThemeFromKeyName( L"VSCodeDark" ) );	// 2026.11.29
 			Assert::AreEqual( std::wstring( L"TomorrowNightBlue" ), std::wstring( GetColorThemeKeyName( COLOR_THEME_TOMORROW_NIGHT_BLUE ) ) );	// 2026.11.29
 			Assert::AreEqual( (int)COLOR_THEME_TOKYO_NIGHT_LIGHT, GetColorThemeFromKeyName( L"TokyoNightLight" ) );	// 2026.11.29
+			Assert::AreEqual( std::wstring( L"Kaneko" ), std::wstring( GetColorThemeKeyName( COLOR_THEME_KANEKO ) ) );	// 2026.12.02
+			Assert::AreEqual( (int)COLOR_THEME_POIMANDRES, GetColorThemeFromKeyName( L"Poimandres" ) );	// 2026.12.02
 			Assert::AreEqual( (int)COLOR_THEME_VS2012DARK, GetColorThemeFromKeyName( L"vs2012dark" ) );	// 英大文字と小文字を区別しない
 			Assert::AreEqual( (int)COLOR_THEME_BENIZAKURA, GetColorThemeFromKeyName( L"Unknown" ) );
 			Assert::AreEqual( (int)COLOR_THEME_BENIZAKURA, GetColorThemeFromKeyName( NULL ) );
