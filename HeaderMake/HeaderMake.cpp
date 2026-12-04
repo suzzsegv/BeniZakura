@@ -1,8 +1,8 @@
 /*!	@file
 
 	@author Project Sakura-Editor
-	@date 2007.09.30 kobake ì¬
-	@date 2009.07.06 rastiv #pragma once ‚ğœ‹‚µ‚Ä #ifndef-#endif •¶‚É•ÏX
+	@date 2007.09.30 kobake ä½œæˆ
+	@date 2009.07.06 rastiv #pragma once ã‚’é™¤å»ã—ã¦ #ifndef-#endif æ–‡ã«å¤‰æ›´
 */
 /*
 	Copyright (C) 2007-2008, kobake
@@ -31,26 +31,28 @@
 */
 
 /*
-	++ ŠT—v ++
+	++ æ¦‚è¦ ++
 
-	enum ‚Æ define ‚Ì2í—Ş‚Ì’è”’è‹`ƒwƒbƒ_‚ğ¶¬‚·‚é‚½‚ß‚Ìƒ‚ƒm
+	enum ã¨ define ã®2ç¨®é¡ã®å®šæ•°å®šç¾©ãƒ˜ãƒƒãƒ€ã‚’ç”Ÿæˆã™ã‚‹ãŸã‚ã®ãƒ¢ãƒ
 
-	enum’è”‚Íƒ\[ƒXƒR[ƒh‚©‚çQÆ‚µA(ƒfƒoƒbƒO‚ª‚µ‚â‚·‚­‚È‚é)
-	define’è”‚ÍƒŠƒ\[ƒX‚©‚çQÆ‚·‚é  (ƒŠƒ\[ƒX“à‚Å‚Íenum’è”‚ğ—˜—p‚Å‚«‚È‚¢)
-
-
-	++ ˆË‘¶ ++
-
-	Visual Studio ‚Ì cl.exe ‚ÉˆË‘¶B
-	cl.exe ‚ÌƒvƒŠƒvƒƒZƒbƒT‹@”\‚ğ—˜—p‚µ‚Ä‚¢‚Ü‚·B
+	enumå®šæ•°ã¯ã‚½ãƒ¼ã‚¹ã‚³ãƒ¼ãƒ‰ã‹ã‚‰å‚ç…§ã—ã€(ãƒ‡ãƒãƒƒã‚°ãŒã—ã‚„ã™ããªã‚‹)
+	defineå®šæ•°ã¯ãƒªã‚½ãƒ¼ã‚¹ã‹ã‚‰å‚ç…§ã™ã‚‹  (ãƒªã‚½ãƒ¼ã‚¹å†…ã§ã¯enumå®šæ•°ã‚’åˆ©ç”¨ã§ããªã„)
 
 
-	++ g—p•û–@ ++
+	++ ä¾å­˜ ++
 
-	usage() ‚ğQÆ
+	Visual Studio ã® cl.exe ã«ä¾å­˜ã€‚
+	cl.exe ã®ãƒ—ãƒªãƒ—ãƒ­ã‚»ãƒƒã‚µæ©Ÿèƒ½ã‚’åˆ©ç”¨ã—ã¦ã„ã¾ã™ã€‚
+
+
+	++ ä½¿ç”¨æ–¹æ³• ++
+
+	usage() ã‚’å‚ç…§
 */
 
+#include <windows.h>
 #include <stdio.h>
+#include <stdarg.h>
 #include <string>
 #include <vector>
 #include <time.h>
@@ -60,7 +62,7 @@
 #include <errno.h>
 using namespace std;
 
-#define PREPROCESSOR "cl.exe /EP %s"
+#define PREPROCESSOR "cl.exe /EP /utf-8 %s"
 
 enum EMode{
 	MODE_INVALID,
@@ -69,12 +71,80 @@ enum EMode{
 	MODE_DEFINE,
 };
 
+/*!
+ * ConvertCodePage - æ–‡å­—åˆ—ã®æ–‡å­—ã‚³ãƒ¼ãƒ‰ã‚’å¤‰æ›ã™ã‚‹
+ *
+ * å¤‰æ›å…ƒã®æ–‡å­—ã‚³ãƒ¼ãƒ‰ã‹ã‚‰ã„ã£ãŸã‚“ UTF-16 ã«å¤‰æ›ã—ã€å¤‰æ›å…ˆã®æ–‡å­—ã‚³ãƒ¼ãƒ‰ã«å¤‰æ›ã™ã‚‹ã€‚
+ *
+ *	@return	å¤‰æ›å¾Œã®æ–‡å­—åˆ— (å¤‰æ›ã§ããªã„å ´åˆã¯ã€å¤‰æ›å‰ã®æ–‡å­—åˆ—)
+ */
+static string ConvertCodePage(
+	const char*	pszText,		//!< [in] å¤‰æ›ã™ã‚‹æ–‡å­—åˆ—
+	UINT		nFromCodePage,	//!< [in] å¤‰æ›å…ƒã®æ–‡å­—ã‚³ãƒ¼ãƒ‰
+	UINT		nToCodePage		//!< [in] å¤‰æ›å…ˆã®æ–‡å­—ã‚³ãƒ¼ãƒ‰
+)
+{
+	if( nFromCodePage == nToCodePage ){
+		return pszText;
+	}
+	int nWideLen = ::MultiByteToWideChar( nFromCodePage, 0, pszText, -1, NULL, 0 );
+	if( nWideLen <= 0 ){
+		return pszText;
+	}
+	vector<wchar_t> wide( nWideLen );
+	::MultiByteToWideChar( nFromCodePage, 0, pszText, -1, &wide[0], nWideLen );
+	int nLen = ::WideCharToMultiByte( nToCodePage, 0, &wide[0], -1, NULL, 0, NULL, NULL );
+	if( nLen <= 0 ){
+		return pszText;
+	}
+	vector<char> text( nLen );
+	::WideCharToMultiByte( nToCodePage, 0, &wide[0], -1, &text[0], nLen, NULL, NULL );
+	return &text[0];
+}
+
+/*!
+ * AcpToUtf8 - ANSI ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸ã®æ–‡å­—åˆ— (ã‚³ãƒãƒ³ãƒ‰ãƒ©ã‚¤ãƒ³å¼•æ•°ãªã©) ã‚’ UTF-8 ã«å¤‰æ›ã™ã‚‹
+ *
+ *	@return	UTF-8 ã®æ–‡å­—åˆ—
+ */
+static string AcpToUtf8(
+	const char*	pszText		//!< [in] ANSI ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸ã®æ–‡å­—åˆ—
+)
+{
+	return ConvertCodePage( pszText, CP_ACP, CP_UTF8 );
+}
+
+/*!
+ * PrintMessage - UTF-8 ã®ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’ã€ã‚³ãƒ³ã‚½ãƒ¼ãƒ«ã®æ–‡å­—ã‚³ãƒ¼ãƒ‰ã«å¤‰æ›ã—ã¦æ¨™æº–å‡ºåŠ›ã«å‡ºåŠ›ã™ã‚‹
+ *
+ * ã‚½ãƒ¼ã‚¹ã‚³ãƒ¼ãƒ‰ã¯ UTF-8 (/utf-8 ã§ã‚³ãƒ³ãƒ‘ã‚¤ãƒ«) ã®ãŸã‚ã€æ–‡å­—åˆ—ãƒªãƒ†ãƒ©ãƒ«ã¯ UTF-8 ã«ãªã‚‹ã€‚
+ * ãã®ã¾ã¾å‡ºåŠ›ã™ã‚‹ã¨ã€Shift-JIS ã®ã‚³ãƒ³ã‚½ãƒ¼ãƒ«ã‚„ Visual Studio ã®ãƒ“ãƒ«ãƒ‰ã®å‡ºåŠ›ã§æ–‡å­—åŒ–ã‘ã™ã‚‹ãŸã‚ã€
+ * ã‚³ãƒ³ã‚½ãƒ¼ãƒ«ã®æ–‡å­—ã‚³ãƒ¼ãƒ‰ (ã‚³ãƒ³ã‚½ãƒ¼ãƒ«ãŒãªã„å ´åˆã¯ ANSI ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸) ã«å¤‰æ›ã—ã¦å‡ºåŠ›ã™ã‚‹ã€‚
+ */
+static void PrintMessage(
+	const char*	pszFormat,	//!< [in] æ›¸å¼ (UTF-8ã€‚%s ã«æ¸¡ã™æ–‡å­—åˆ—ã‚‚ UTF-8 ã«ã™ã‚‹)
+	...						//!< [in] æ›¸å¼ã«æ¸¡ã™å€¤
+)
+{
+	char szMessage[1024];
+	va_list args;
+	va_start( args, pszFormat );
+	vsnprintf_s( szMessage, _countof(szMessage), _TRUNCATE, pszFormat, args );
+	va_end( args );
+
+	UINT nCodePage = ::GetConsoleOutputCP();
+	if( 0 == nCodePage ){
+		nCodePage = ::GetACP();
+	}
+	fputs( ConvertCodePage( szMessage, CP_UTF8, nCodePage ).c_str(), stdout );
+}
+
 int usage()
 {
-	printf("HeaderMake -in=<“ü—Íƒtƒ@ƒCƒ‹> -out=<o—Íƒtƒ@ƒCƒ‹> -mode=<ƒ‚[ƒh> [-enum=<enum–¼>]\n");
-	printf("ƒ‚[ƒh\n");
-	printf("  define  c #define ‚É‚æ‚é’è”’è‹`ƒwƒbƒ_‚ğ¶¬\n");
-	printf("  enum    c enum ‚É‚æ‚é’è”’è‹`ƒwƒbƒ_‚ğ¶¬B<enum–¼>‚ğw’è‚·‚ê‚Î‚»‚ê‚ª—ñ‹“Œ^‚Ì–¼‘O‚É‚È‚é\n");
+	PrintMessage("HeaderMake -in=<å…¥åŠ›ãƒ•ã‚¡ã‚¤ãƒ«> -out=<å‡ºåŠ›ãƒ•ã‚¡ã‚¤ãƒ«> -mode=<ãƒ¢ãƒ¼ãƒ‰> [-enum=<enumå>]\n");
+	PrintMessage("ãƒ¢ãƒ¼ãƒ‰\n");
+	PrintMessage("  define  â€¦ #define ã«ã‚ˆã‚‹å®šæ•°å®šç¾©ãƒ˜ãƒƒãƒ€ã‚’ç”Ÿæˆ\n");
+	PrintMessage("  enum    â€¦ enum ã«ã‚ˆã‚‹å®šæ•°å®šç¾©ãƒ˜ãƒƒãƒ€ã‚’ç”Ÿæˆã€‚<enumå>ã‚’æŒ‡å®šã™ã‚Œã°ãã‚ŒãŒåˆ—æŒ™å‹ã®åå‰ã«ãªã‚‹\n");
 	return 1;
 }
 
@@ -83,11 +153,11 @@ inline bool is_token(char c)
 	return __iscsym(c) || c=='-';
 }
 
-//! Œã‚ë‚©‚çŒŸõ‚µAc1 ‚© c2 Aæ‚ÉŒ©‚Â‚©‚Á‚½‚Ù‚¤‚ÌƒAƒhƒŒƒX‚ğ•Ô‚·
+//! å¾Œã‚ã‹ã‚‰æ¤œç´¢ã—ã€c1 ã‹ c2 ã€å…ˆã«è¦‹ã¤ã‹ã£ãŸã»ã†ã®ã‚¢ãƒ‰ãƒ¬ã‚¹ã‚’è¿”ã™
 const char* strrchr2(const char* str, char c1, char c2)
 {
 	const char* p=strchr(str,'\0');
-	//¦while‚ğæs‚·‚é‚ÆAc1,c2‚ª'\0'‚Ì‚Æ‚«‚ÉNULL‚ğ•Ô‚µ‚Ä‚µ‚Ü‚¤‚Ì‚ÅAdo`while‚Æ‚µ‚½B
+	//â€»whileã‚’å…ˆè¡Œã™ã‚‹ã¨ã€c1,c2ãŒ'\0'ã®ã¨ãã«NULLã‚’è¿”ã—ã¦ã—ã¾ã†ã®ã§ã€doï½whileã¨ã—ãŸã€‚
 	do{
 		if(*p==c1 || *p==c2)return p;
 	}while(--p>=str);
@@ -107,7 +177,7 @@ const char* GetFileTitlePointer(const char* fpath)
 
 int main(int argc,char* argv[])
 {
-	//ˆø”‰ğß
+	//å¼•æ•°è§£é‡ˆ
 	const char* in_file  =NULL;
 	const char* out_file =NULL;
 	const char* mode_name=NULL;
@@ -136,87 +206,87 @@ int main(int argc,char* argv[])
 			else enum_name=argv[++i];
 		}
 		else{
-			printf("Error: •s–¾‚Èˆø”[%s]\n",p);
+			PrintMessage("Error: ä¸æ˜ãªå¼•æ•°[%s]\n",AcpToUtf8(p).c_str());
 			return 1;
 		}
 	}
-	if(!in_file)  { printf("Error: “ü—Íƒtƒ@ƒCƒ‹‚ğw’è‚µ‚Ä‚­‚¾‚³‚¢\n\n"); return usage(); }
-	if(!out_file) { printf("Error: o—Íƒtƒ@ƒCƒ‹‚ğw’è‚µ‚Ä‚­‚¾‚³‚¢\n\n"); return usage(); }
-	if(!mode_name){ printf("Error: ƒ‚[ƒh‚ğw’è‚µ‚Ä‚­‚¾‚³‚¢\n\n");       return usage(); }
+	if(!in_file)  { PrintMessage("Error: å…¥åŠ›ãƒ•ã‚¡ã‚¤ãƒ«ã‚’æŒ‡å®šã—ã¦ãã ã•ã„\n\n"); return usage(); }
+	if(!out_file) { PrintMessage("Error: å‡ºåŠ›ãƒ•ã‚¡ã‚¤ãƒ«ã‚’æŒ‡å®šã—ã¦ãã ã•ã„\n\n"); return usage(); }
+	if(!mode_name){ PrintMessage("Error: ãƒ¢ãƒ¼ãƒ‰ã‚’æŒ‡å®šã—ã¦ãã ã•ã„\n\n");       return usage(); }
 
 
-	//ƒ‚[ƒh‰ğß
+	//ãƒ¢ãƒ¼ãƒ‰è§£é‡ˆ
 	EMode mode=MODE_INVALID;
 	if(_stricmp(mode_name,"DEFINE")==0)mode=MODE_DEFINE;
 	else if(_stricmp(mode_name,"ENUM")==0)mode=MODE_ENUM;
 	else{
-		printf("Error: •s–¾‚Èƒ‚[ƒh[%s]‚Å‚·\n",mode_name);
+		PrintMessage("Error: ä¸æ˜ãªãƒ¢ãƒ¼ãƒ‰[%s]ã§ã™\n",AcpToUtf8(mode_name).c_str());
 		return 2;
 	}
 
 
-	//ƒtƒ@ƒCƒ‹XV”äŠr (‚È‚ñ‚©AVS‚ÌƒJƒXƒ^ƒ€ƒrƒ‹ƒh‚ª‚¤‚Ü‚­‚¢‚©‚È‚¢‚Ì‚ÅA‚±‚±‚Å”»’è(Š¾) )
+	//ãƒ•ã‚¡ã‚¤ãƒ«æ›´æ–°æ™‚åˆ»æ¯”è¼ƒ (ãªã‚“ã‹ã€VSã®ã‚«ã‚¹ã‚¿ãƒ ãƒ“ãƒ«ãƒ‰ãŒã†ã¾ãã„ã‹ãªã„ã®ã§ã€ã“ã“ã§åˆ¤å®š(æ±—) )
 	struct _stat in_stat;
 	struct _stat out_stat;
 	if(-1==_stat(in_file, &in_stat ))goto next;
 	if(-1==_stat(out_file,&out_stat))goto next;
-	//“ü—Íƒtƒ@ƒCƒ‹‚ªV‚µ‚¯‚ê‚Îˆ—‚ğ‘±s‚·‚é
+	//å…¥åŠ›ãƒ•ã‚¡ã‚¤ãƒ«ãŒæ–°ã—ã‘ã‚Œã°å‡¦ç†ã‚’ç¶šè¡Œã™ã‚‹
 	if(in_stat.st_mtime>out_stat.st_mtime)goto next;
-	else{ printf("o—Íƒtƒ@ƒCƒ‹‚ÍÅV‚Å‚·\n"); return 0; }
+	else{ PrintMessage("å‡ºåŠ›ãƒ•ã‚¡ã‚¤ãƒ«ã¯æœ€æ–°ã§ã™\n"); return 0; }
 
 
 next:
-	//ƒtƒ@ƒCƒ‹ƒI[ƒvƒ“
+	//ãƒ•ã‚¡ã‚¤ãƒ«ã‚ªãƒ¼ãƒ—ãƒ³
 	char in_file2[_MAX_PATH];
 	sprintf_s(in_file2,_countof(in_file2),PREPROCESSOR,in_file);
-	FILE* in=_popen(in_file2,"rt");               if(!in ){ printf("Error: “ü—Íƒtƒ@ƒCƒ‹‚ğŠJ‚¯‚Ü‚¹‚ñ\n"); return 1; } //¦ƒvƒŠƒvƒƒZƒXÏ‚İƒXƒgƒŠ[ƒ€
-	FILE* out=NULL; fopen_s(&out,out_file,"wt");  if(!out){ printf("Error: o—Íƒtƒ@ƒCƒ‹‚ğŠJ‚¯‚Ü‚¹‚ñ\n"); return 1; }
+	FILE* in=_popen(in_file2,"rt");               if(!in ){ PrintMessage("Error: å…¥åŠ›ãƒ•ã‚¡ã‚¤ãƒ«ã‚’é–‹ã‘ã¾ã›ã‚“\n"); return 1; } //â€»ãƒ—ãƒªãƒ—ãƒ­ã‚»ã‚¹æ¸ˆã¿ã‚¹ãƒˆãƒªãƒ¼ãƒ 
+	FILE* out=NULL; fopen_s(&out,out_file,"wt");  if(!out){ PrintMessage("Error: å‡ºåŠ›ãƒ•ã‚¡ã‚¤ãƒ«ã‚’é–‹ã‘ã¾ã›ã‚“\n"); return 1; }
 
 
 
-	//ˆ—
+	//å‡¦ç†
 
 	if(mode==MODE_DEFINE){
 		fprintf(out,
 			"#ifndef SAKURA_HEADERMAKE_98B26AB2_D5C9_4884_8D15_D1F3A2936253_H_\n"
 			"#define SAKURA_HEADERMAKE_98B26AB2_D5C9_4884_8D15_D1F3A2936253_H_\n"
 			"\n"
-		);	// ƒCƒ“ƒNƒ‹[ƒhƒK[ƒh‚ğ‘}“üidefine —pj
+		);	// ã‚¤ãƒ³ã‚¯ãƒ«ãƒ¼ãƒ‰ã‚¬ãƒ¼ãƒ‰ã‚’æŒ¿å…¥ï¼ˆdefine ç”¨ï¼‰
 	}else if(mode==MODE_ENUM){
 		fprintf(out,
 			"#ifndef SAKURA_HEADERMAKE_2034D8F5_AE65_408D_9F53_D3DEA240C67BI_H_\n"
 			"#define SAKURA_HEADERMAKE_2034D8F5_AE65_408D_9F53_D3DEA240C67BI_H_\n"
 			"\n"
-		);	// ƒCƒ“ƒNƒ‹[ƒhƒK[ƒh‚ğ‘}“üienum —pj
+		);	// ã‚¤ãƒ³ã‚¯ãƒ«ãƒ¼ãƒ‰ã‚¬ãƒ¼ãƒ‰ã‚’æŒ¿å…¥ï¼ˆenum ç”¨ï¼‰
 	}else{
-		; // ‰½‚ào—Í‚µ‚È‚¢
+		; // ä½•ã‚‚å‡ºåŠ›ã—ãªã„
 	}
 
 	char line[1024];
 	fprintf(out,
-		"//‚±‚Ìƒtƒ@ƒCƒ‹‚Í HeaderMake ‚É‚æ‚è %s ‚©‚ç¶¬‚³‚ê‚½ƒtƒ@ƒCƒ‹‚Å‚·B\n"
-		"//’¼Ú•ÒW‚µ‚È‚¢‚Å‚­‚¾‚³‚¢B\n\n",
+		"//ã“ã®ãƒ•ã‚¡ã‚¤ãƒ«ã¯ HeaderMake ã«ã‚ˆã‚Š %s ã‹ã‚‰ç”Ÿæˆã•ã‚ŒãŸãƒ•ã‚¡ã‚¤ãƒ«ã§ã™ã€‚\n"
+		"//ç›´æ¥ç·¨é›†ã—ãªã„ã§ãã ã•ã„ã€‚\n\n",
 		GetFileTitlePointer(in_file)
 	);
-	if(mode==MODE_ENUM)fprintf(out,"enum %s{\n",enum_name); //enumŠJn
+	if(mode==MODE_ENUM)fprintf(out,"enum %s{\n",enum_name); //enumé–‹å§‹
 	while(NULL!=fgets(line,_countof(line),in))
 	{
-		// #–³‹(for MinGW)
+		// #ç„¡è¦–(for MinGW)
 		if('#' == line[0]){
 			continue;
 		}
 
-		//‰üsœ‹
+		//æ”¹è¡Œé™¤å»
 		{
 			char* p=strrchr(line,'\n');
 			if(p && *(p+1)=='\0')*p='\0';
 		}
 
-		//ƒg[ƒNƒ“’ŠoŠJn
+		//ãƒˆãƒ¼ã‚¯ãƒ³æŠ½å‡ºé–‹å§‹
 		const char* p=line;
 		const char* q;
 
-		//ID•¶š—ñ -> id
+		//IDæ–‡å­—åˆ— -> id
 		char id[256];
 		while(*p && !is_token(*p))p++;
 		q=p;
@@ -225,7 +295,7 @@ next:
 		id[q-p]='\0';
 		p=q;
 
-		//’l -> value
+		//å€¤ -> value
 		char value[256];
 		while(*p && !is_token(*p))p++;
 		q=p;
@@ -234,7 +304,7 @@ next:
 		value[q-p]='\0';
 		p=q;
 
-		//o—Í
+		//å‡ºåŠ›
 		if(*id && *value){
 			if(mode==MODE_ENUM){
 				fprintf(out,"\t%s = %s,\n",id,value);
@@ -242,7 +312,7 @@ next:
 			else if(mode==MODE_DEFINE){
 				fprintf(out,"#define %s %s\n",id,value);
 			}else{
-				; // mode ‚ª•s³‚Ìê‡‚Í‰½‚ào—Í‚µ‚È‚¢
+				; // mode ãŒä¸æ­£ã®å ´åˆã¯ä½•ã‚‚å‡ºåŠ›ã—ãªã„
 			}
 		}
 	}
@@ -252,20 +322,20 @@ next:
 			"\n"
 			"#endif /* SAKURA_HEADERMAKE_98B26AB2_D5C9_4884_8D15_D1F3A2936253_H_ */\n"
 			"/*[EOF]*/\n"
-		);	// ƒCƒ“ƒNƒ‹[ƒhƒK[ƒhI—¹idefine —pj
+		);	// ã‚¤ãƒ³ã‚¯ãƒ«ãƒ¼ãƒ‰ã‚¬ãƒ¼ãƒ‰çµ‚äº†ï¼ˆdefine ç”¨ï¼‰
 	}else if(mode==MODE_ENUM){
 		fprintf(out,
 			"};\n"
 			"\n"
 			"#endif /* SAKURA_HEADERMAKE_2034D8F5_AE65_408D_9F53_D3DEA240C67BI_H_ */\n"
 			"/*[EOF]*/\n"
-		);	// ƒCƒ“ƒNƒ‹[ƒhƒK[ƒhI—¹ienum —pj
+		);	// ã‚¤ãƒ³ã‚¯ãƒ«ãƒ¼ãƒ‰ã‚¬ãƒ¼ãƒ‰çµ‚äº†ï¼ˆenum ç”¨ï¼‰
 	}else{
-		; // ‰½‚ào—Í‚µ‚È‚¢
+		; // ä½•ã‚‚å‡ºåŠ›ã—ãªã„
 	}
 
 
-	//Œãn––
+	//å¾Œå§‹æœ«
 	fclose(out);
 	fclose(in);
 	return 0;
