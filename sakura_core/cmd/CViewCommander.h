@@ -332,6 +332,7 @@ public:
 	void Command_ShowTabChar(void);
 	void Command_ShowEolChar(void);
 	void Command_ShowTabEolCharCycle(void);
+	void Command_ShowLineNumber(void);
 
 private:
 	void CViewCommander::SetTabWidth(int tabWidth);

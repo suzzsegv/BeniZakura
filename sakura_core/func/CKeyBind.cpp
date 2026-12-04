@@ -630,7 +630,7 @@ const KeyData BenizakuraDefaultKeyBindTable[] = {
 	{ 0x00bc,	L",",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
 	{ 0x00be,	L".",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
 	{ 0x00bf,	L"/",			F_0,				F_0,				F_SHOW_TAB_EOL_CHAR_CYCLE,	F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00e2,	L"_",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
+	{ 0x00e2,	L"_",			F_0,				F_0,				F_SHOW_LINE_NUMBER,			F_0,				F_0,					F_0,				F_0,					F_0				},
 	{ 0x00df,	L"_(PC-98)",		F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
 	{ VK_APPS,	L"アプリキー",	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
 

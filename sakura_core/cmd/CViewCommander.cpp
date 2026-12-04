@@ -507,6 +507,9 @@ BOOL CViewCommander::HandleCommand(
 	case F_SHOW_TAB_EOL_CHAR_CYCLE:
 		Command_ShowTabEolCharCycle();
 		break;
+	case F_SHOW_LINE_NUMBER:
+		Command_ShowLineNumber();
+		break;
 
 	case F_TAB_WIDTH_2:
 		Command_TabWidth2();

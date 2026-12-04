@@ -544,6 +544,18 @@ void CViewCommander::Command_ShowTabEolCharCycle(void)
 
 
 /*!
+ * CViewCommander::Command_ShowLineNumber - 行番号の表示／非表示を切り替える
+ *
+ * 現在の文書のタイプ別設定の、行番号の「色分け/表示」を反転し、全エディタに反映する。
+ */
+void CViewCommander::Command_ShowLineNumber(void)
+{
+	ToggleColoring(COLORIDX_GYOU);
+}
+
+
+
+/*!
 	TAB 記号の幅を設定する.
 
 	タイプ別設定の TAB 幅の設定を変更後、全エディタにメッセージを
