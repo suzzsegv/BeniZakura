@@ -28,6 +28,7 @@
 #include "util/shell.h"
 #include "CPropertyManager.h"
 #include "util/window.h"
+#include "util/TabEolDispCycle.h"
 
 
 /*! ツールバーの表示/非表示
@@ -499,6 +500,45 @@ void CViewCommander::Command_ShowTabChar(void)
 void CViewCommander::Command_ShowEolChar(void)
 {
 	ToggleColoring(COLORIDX_EOL);
+}
+
+
+
+/*!
+ * CViewCommander::Command_ShowTabEolCharCycle - TAB 記号・改行記号の表示を順に切り替える
+ *
+ * TAB のみ表示 → 改行のみ表示 → TAB + 改行を表示 → TAB + 改行を非表示 → TAB のみ表示 … の順に切り替える。
+ * 既存のトグルと同じく、現在の文書のタイプ別設定の「色分け/表示」を変更し、全エディタに 1 回だけ通知する。
+ * 切り替え後の状態は、ステータスバーに表示する。
+ */
+void CViewCommander::Command_ShowTabEolCharCycle(void)
+{
+	CTypeConfig cDocumentType = GetDocument()->m_cDocType.GetDocumentType();
+	STypeConfig& types = CDocTypeManager().GetTypeSetting(cDocumentType);
+
+	bool bTabDisp;
+	bool bEolDisp;
+	GetNextTabEolDisp(
+		types.m_ColorInfoArr[COLORIDX_TAB].m_bDisp ? true : false,
+		types.m_ColorInfoArr[COLORIDX_EOL].m_bDisp ? true : false,
+		&bTabDisp,
+		&bEolDisp
+	);
+	types.m_ColorInfoArr[COLORIDX_TAB].m_bDisp = bTabDisp;
+	types.m_ColorInfoArr[COLORIDX_EOL].m_bDisp = bEolDisp;
+
+	CAppNodeGroupHandle(0).SendMessageToAllEditors(
+		MYWM_CHANGESETTING,
+		(WPARAM)0,
+		(LPARAM)PM_CHANGESETTING_ALL,
+		GetMainWindow()
+	);
+
+	WCHAR szMsg[64];
+	auto_sprintf( szMsg, L"TAB: %ls / 改行: %ls",
+		bTabDisp ? L"表示" : L"非表示",
+		bEolDisp ? L"表示" : L"非表示" );
+	m_pCommanderView->SendStatusMessage( szMsg );
 }
 
 

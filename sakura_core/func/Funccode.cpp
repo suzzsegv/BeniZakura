@@ -387,6 +387,7 @@ const EFunctionCode pnFuncList_Set[] = {	//Oct. 16, 2000 JEPRO 変数名変更(L
 	F_FONT_MINIMIZE		,	/* フォントサイズ最小化 */
 	F_SHOW_TAB_CHAR		,	/* TAB記号の表示(トグル) */
 	F_SHOW_EOL_CHAR		,	/* 改行記号の表示(トグル) */
+	F_SHOW_TAB_EOL_CHAR_CYCLE	,	/* TAB・改行記号の表示／非表示 */
 	F_TAB_WIDTH_2		,	/* TAB 幅 2 */
 	F_TAB_WIDTH_4		,	/* TAB 幅 4 */
 	F_TAB_WIDTH_8		,	/* TAB 幅 8 */

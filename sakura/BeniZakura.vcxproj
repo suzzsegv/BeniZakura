@@ -228,6 +228,7 @@
     <ClInclude Include="..\sakura_core\util\CGitIgnore.h" />
     <ClInclude Include="..\sakura_core\util\CHgIgnore.h" />
     <ClInclude Include="..\sakura_core\util\CVcsIgnore.h" />
+    <ClInclude Include="..\sakura_core\util\TabEolDispCycle.h" />
     <ClInclude Include="..\sakura_core\util\container.h" />
     <ClInclude Include="..\sakura_core\util\design_template.h" />
     <ClInclude Include="..\sakura_core\util\file.h" />
@@ -557,6 +558,9 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\sakura_core\util\CVcsIgnore.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\sakura_core\util\TabEolDispCycle.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\sakura_core\util\file.cpp" />
