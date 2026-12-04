@@ -280,6 +280,16 @@ void CGitIgnoreScope::TakeWarnings(
 {
 }
 
+/*!
+ * CGitIgnoreScope::GetSourceName - 除外指定の種類の名前を返す
+ *
+ *	@return	".gitignore"
+ */
+const wchar_t* CGitIgnoreScope::GetSourceName() const
+{
+	return L".gitignore";
+}
+
 
 // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 //                       CHgIgnoreScope                        //
@@ -437,6 +447,16 @@ void CHgIgnoreScope::TakeWarnings(
 	}
 }
 
+/*!
+ * CHgIgnoreScope::GetSourceName - 除外指定の種類の名前を返す
+ *
+ *	@return	".hgignore"
+ */
+const wchar_t* CHgIgnoreScope::GetSourceName() const
+{
+	return L".hgignore";
+}
+
 
 // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 //                         CVcsIgnore                          //
@@ -488,6 +508,27 @@ bool CVcsIgnore::IsIgnored(
 		}
 	}
 	return false;
+}
+
+/*!
+ * CVcsIgnore::GetIgnoringSourceName - 現在のフォルダの中のファイル・フォルダを除外している除外指定の種類の名前を返す
+ *
+ * IsIgnored() と同じく、追加した順に適用状態を照合し、最初に除外した適用状態の名前を返す。
+ * 残りの適用状態は照合しないため、複数の適用状態で除外される場合は、先に追加したものの名前を返す。
+ *
+ *	@return	除外指定の種類の名前 (例: ".gitignore") / NULL: 除外されていない
+ */
+const wchar_t* CVcsIgnore::GetIgnoringSourceName(
+	const wchar_t*	pszName,		//!< [in] ファイル名・フォルダ名
+	bool			isDirectory		//!< [in] フォルダか
+) const
+{
+	for( size_t i = 0; i < m_scopes.size(); ++i ){
+		if( m_scopes[i]->IsIgnored( pszName, isDirectory ) ){
+			return m_scopes[i]->GetSourceName();
+		}
+	}
+	return NULL;
 }
 
 /*!

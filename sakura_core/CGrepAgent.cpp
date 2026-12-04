@@ -44,6 +44,22 @@ static std::wstring FormatVcsIgnoreWarning(
 	return strResult;
 }
 
+/*!
+ * FormatVcsIgnoredDir - VCS の除外指定で除外したフォルダを、Grep 結果に出力する形式の 1 行にする
+ *
+ * Grep は、除外指定で除外したフォルダの中を検索しない。検索中に除外に気付けるように、
+ * 除外が分かった時点でこの行を Grep 結果に出力する。
+ *
+ *	@return "除外フォルダ: <フルパス> (<除外指定の種類>)" の形式の文字列 (末尾に改行あり)
+ */
+static std::wstring FormatVcsIgnoredDir(
+	const std::wstring&	strDirPath,		//!< [in] 除外したフォルダのフルパス (末尾に '\\' あり)
+	const wchar_t*		pszSourceName	//!< [in] 除外した除外指定の種類 (例: ".gitignore")
+)
+{
+	return L"除外フォルダ: " + strDirPath + L" (" + pszSourceName + L")\r\n";
+}
+
 
 CGrepAgent::CGrepAgent()
 : m_bGrepMode( false )			/* Grepモードか */
@@ -928,14 +944,30 @@ int CGrepAgent::DoGrepTree(
 				0 != ::IsDlgButtonChecked( pcDlgCancel->GetHwnd(), IDC_CHECK_REALTIMEVIEW )
 			);
 
-			if( (w32fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)	//フォルダの場合
+			const bool bSubFolder =
+				(w32fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)	//フォルダの場合
 			 && 0 != wcscmp( w32fd.cFileName, L".bzr")
 			 && 0 != wcscmp( w32fd.cFileName, L".git")
 			 && 0 != wcscmp( w32fd.cFileName, L".hg")
 			 && 0 != wcscmp( w32fd.cFileName, L".svn")
 			 && 0 != wcscmp( w32fd.cFileName, L".")
-			 && 0 != wcscmp( w32fd.cFileName, L"..")
-			 && ! ( pcVcsIgnore != NULL && pcVcsIgnore->IsIgnored( w32fd.cFileName, true ) ) )	// VCS の除外指定で除外されていない場合
+			 && 0 != wcscmp( w32fd.cFileName, L"..");
+			// VCS の除外指定で除外されている場合は、除外した除外指定の種類 (除外されていない場合は NULL)
+			const wchar_t* pszIgnoringSource =
+				( bSubFolder && pcVcsIgnore != NULL ) ? pcVcsIgnore->GetIgnoringSourceName( w32fd.cFileName, true ) : NULL;
+
+			if( pszIgnoringSource != NULL ){
+				// 除外したフォルダには入らず、除外したことを Grep 結果に出力する
+				std::wstring strIgnoredDir = pszPath;
+				strIgnoredDir += w32fd.cFileName;
+				strIgnoredDir += L"\\";
+				const std::wstring strLine = FormatVcsIgnoredDir( strIgnoredDir, pszIgnoringSource );
+				pcViewDst->GetCommander().Command_ADDTAIL( strLine.c_str(), (int)strLine.length() );
+				pcViewDst->GetCommander().Command_GOFILEEND( false );
+				if( !CEditWnd::getInstance()->UpdateTextWrap() )	// 折り返し方法関連の更新
+					CEditWnd::getInstance()->RedrawAllViews( pcViewDst );	//	他のペインの表示を更新
+			}
+			else if( bSubFolder )
 			{
 				//フォルダ名を作成する。
 				// 2010.08.01 キャンセルでメモリーリークしてました

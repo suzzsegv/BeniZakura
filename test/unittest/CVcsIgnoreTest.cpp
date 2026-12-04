@@ -427,5 +427,46 @@ namespace BeniZakuraUnitTest
 				std::wstring( L"g/.gitignore;h/.hgignore;h/b.c;top.o" ),
 				JoinLines( CollectVcsFiles( cDir, L"", true, true ) ) );
 		}
+
+		/*!
+		 * GetIgnoringSourceName - 除外したフォルダの除外指定の種類の名前を返すこと
+		 *
+		 * .gitignore だけ・.hgignore だけ・両方で除外したフォルダと、除外していないフォルダについて確認する。
+		 * 両方で除外した場合は、先に追加した .gitignore の名前を返す。結果が IsIgnored() と一致することも確認する。
+		 */
+		TEST_METHOD( GetIgnoringSourceName )
+		{
+			CTestTempDir cDir;
+			cDir.MakeDir( L".git" );
+			cDir.MakeDir( L".hg" );
+			cDir.MakeFile( L".gitignore", "gdir/\nboth/\n" );
+			cDir.MakeFile( L".hgignore", "syntax: glob\nhdir\nboth\n" );
+			cDir.MakeDir( L"gdir" );
+			cDir.MakeDir( L"hdir" );
+			cDir.MakeDir( L"both" );
+			cDir.MakeDir( L"keep" );
+
+			const std::wstring strRoot = cDir.GetRootPath();
+			CVcsIgnore cVcsIgnore;
+			std::unique_ptr<CVcsIgnoreScope> pcGitScope( new CGitIgnoreScope() );
+			Assert::IsTrue( pcGitScope->Start( strRoot, strRoot + L"\\" ) );
+			cVcsIgnore.AddScope( std::move( pcGitScope ) );
+			std::unique_ptr<CVcsIgnoreScope> pcHgScope( new CHgIgnoreScope() );
+			Assert::IsTrue( pcHgScope->Start( strRoot, strRoot + L"\\" ) );
+			cVcsIgnore.AddScope( std::move( pcHgScope ) );
+
+			Assert::AreEqual( std::wstring( L".gitignore" ), std::wstring( cVcsIgnore.GetIgnoringSourceName( L"gdir", true ) ) );
+			Assert::AreEqual( std::wstring( L".hgignore" ), std::wstring( cVcsIgnore.GetIgnoringSourceName( L"hdir", true ) ) );
+			Assert::AreEqual( std::wstring( L".gitignore" ), std::wstring( cVcsIgnore.GetIgnoringSourceName( L"both", true ) ) );
+			Assert::IsNull( cVcsIgnore.GetIgnoringSourceName( L"keep", true ) );
+
+			const wchar_t* const apszNames[] = { L"gdir", L"hdir", L"both", L"keep" };
+			for( size_t i = 0; i < _countof( apszNames ); ++i ){
+				Assert::AreEqual(
+					cVcsIgnore.IsIgnored( apszNames[i], true ),
+					cVcsIgnore.GetIgnoringSourceName( apszNames[i], true ) != NULL,
+					apszNames[i] );
+			}
+		}
 	};
 }

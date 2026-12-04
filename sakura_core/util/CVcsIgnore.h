@@ -84,6 +84,9 @@ public:
 
 	//! 前回の取り出し以降に記録された警告を取り出す (pWarnings の末尾に追加する)
 	virtual void TakeWarnings( std::vector<SVcsIgnoreWarning>* pWarnings ) = 0;
+
+	//! 除外指定の種類の名前を返す (例: ".gitignore")
+	virtual const wchar_t* GetSourceName() const = 0;
 };
 
 /*!
@@ -104,6 +107,7 @@ public:
 	void EnterDirectory( const std::wstring& strDirPath, const wchar_t* pszName );
 	void LeaveDirectory();
 	void TakeWarnings( std::vector<SVcsIgnoreWarning>* pWarnings );
+	const wchar_t* GetSourceName() const;
 
 private:
 	//! 入ったフォルダごとの状態
@@ -141,6 +145,7 @@ public:
 	void EnterDirectory( const std::wstring& strDirPath, const wchar_t* pszName );
 	void LeaveDirectory();
 	void TakeWarnings( std::vector<SVcsIgnoreWarning>* pWarnings );
+	const wchar_t* GetSourceName() const;
 
 private:
 	CHgIgnoreScope( const CHgIgnoreScope& );
@@ -175,6 +180,7 @@ public:
 	bool IsEmpty() const { return m_scopes.empty(); }			//!< 適用状態が 1 つもないか
 
 	bool IsIgnored( const wchar_t* pszName, bool isDirectory ) const;
+	const wchar_t* GetIgnoringSourceName( const wchar_t* pszName, bool isDirectory ) const;
 	void EnterDirectory( const std::wstring& strDirPath, const wchar_t* pszName );
 	void LeaveDirectory();
 	void TakeWarnings( std::vector<SVcsIgnoreWarning>* pWarnings );
