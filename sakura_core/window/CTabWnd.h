@@ -38,6 +38,8 @@
 #ifndef SAKURA_WINDOW_CTABWND_H_
 #define SAKURA_WINDOW_CTABWND_H_
 
+#include <string>
+#include <vector>
 #include "CWnd.h"
 
 class CGraphics;
@@ -118,6 +120,7 @@ protected:
 	virtual LRESULT OnTimer( HWND, UINT, WPARAM, LPARAM );		/*!< WM_TIMER処理 */
 	virtual LRESULT OnMeasureItem( HWND, UINT, WPARAM, LPARAM );	/*!< WM_MEASUREITEM処理 */
 	virtual LRESULT OnDrawItem( HWND, UINT, WPARAM, LPARAM );		/*!< WM_DRAWITEM処理 */
+	virtual LRESULT OnMenuChar( HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam );	//!< WM_MENUCHAR処理 (タブ一覧メニューの項目を文字キーで選ぶ)
 
 	// 2005.09.01 ryoji ドラッグアンドドロップでタブの順序変更を可能に
 	/* サブクラス化した Tab でのメッセージ処理 */
@@ -198,6 +201,9 @@ private:
 	BOOL		m_bTabSwapped;			//!< ドラッグ中にタブの入れ替えがあったかどうか
 	LONG*		m_nTabBorderArray;		//!< ドラッグ前のタブ境界位置配列
 	LOGFONT		m_lf;					//!< 表示フォントの特性情報
+
+	HMENU		m_tabMenu;				//!< 表示中のタブ一覧メニュー (表示していないときは NULL)
+	std::vector<std::wstring>	m_tabMenuLabels;	//!< 表示中のタブ一覧メニューの項目の名前 (位置の順。セパレータは空)
 };
 
 #endif /* SAKURA_WINDOW_CTABWND_H_ */

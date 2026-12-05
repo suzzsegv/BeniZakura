@@ -54,6 +54,8 @@
 #include "util/module.h"
 #include "util/string_ex2.h"
 #include "uiparts/CDarkMode.h"
+#include "uiparts/DarkPopupMenu.h"
+#include "uiparts/MenuLabel.h"
 #include "sakura_rc.h"
 
 
@@ -103,6 +105,55 @@ static int compTABMENU_DATA( const void *arg1, const void *arg2 )
 	if( 0 == ret )
 		ret = ((TABMENU_DATA*)arg1)->iItem - ((TABMENU_DATA*)arg2)->iItem;
 	return ret;
+}
+
+//! タブ一覧メニューの「すべて表示」の項目の名前
+static const WCHAR TAB_MENU_LABEL_SHOW_ALL[] = L"すべて表示(&A)";
+
+/*!
+ * GetTabMenuSwitchLabel - タブ一覧メニューの、表示を切り替える項目の名前を返す
+ *
+ *	@return 項目の名前
+ */
+static const WCHAR* GetTabMenuSwitchLabel(
+	BOOL	isFullPath		//!< [in] TRUE: パス名一覧を表示中 / FALSE: タブ名一覧を表示中
+)
+{
+	return isFullPath ? L"タブ名一覧に切替える(&W)" : L"パス名一覧に切替える(&W)";
+}
+
+/*!
+ * GetTabMenuLabels - タブ一覧メニューの項目の名前を、位置の順に返す
+ *
+ * 項目の ID から名前を求める (ウィンドウの項目は TABMENU_DATA の名前)。
+ * 項目がオーナードローの場合も、名前を求められる。セパレータと不明な項目は空の文字列にする。
+ */
+static void GetTabMenuLabels(
+	HMENU						menu,			//!< [in] タブ一覧メニュー
+	const TABMENU_DATA*			pData,			//!< [in] ウィンドウの項目の情報
+	int							dataCount,		//!< [in] pData の要素数
+	BOOL						isFullPath,		//!< [in] TRUE: パス名一覧を表示中 / FALSE: タブ名一覧を表示中
+	std::vector<std::wstring>*	pLabels			//!< [out] 項目の名前
+)
+{
+	pLabels->clear();
+	const int itemCount = ::GetMenuItemCount( menu );
+	for( int i = 0; i < itemCount; i++ ){
+		MENUITEMINFO info = { sizeof( info ) };
+		info.fMask = MIIM_FTYPE | MIIM_ID;
+		std::wstring label;
+		if( ::GetMenuItemInfo( menu, i, TRUE, &info ) && 0 == ( info.fType & MFT_SEPARATOR ) ){
+			const int id = (int)info.wID;
+			if( IDM_SELWINDOW <= id && id < IDM_SELWINDOW + dataCount ){
+				label = pData[id - IDM_SELWINDOW].szText;
+			}else if( 100 == id ){
+				label = GetTabMenuSwitchLabel( isFullPath );
+			}else if( 101 == id ){
+				label = TAB_MENU_LABEL_SHOW_ALL;
+			}
+		}
+		pLabels->push_back( label );
+	}
 }
 
 
@@ -1099,6 +1150,7 @@ CTabWnd::CTabWnd()
 , m_bCloseBtnHilighted( FALSE )	//	2006.10.21 ryoji
 , m_eCaptureSrc( CAPT_NONE )	//	2006.11.30 ryoji
 , m_nTabBorderArray( NULL )		//  2012.04.22 syat
+, m_tabMenu( NULL )
 {
 	m_pszClassName = L"CTabWnd";
 	/* 共有データ構造体のアドレスを返す */
@@ -1506,6 +1558,47 @@ LRESULT CTabWnd::OnRButtonDown( HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 	}
 
 	return 0L;
+}
+
+/*!
+ * CTabWnd::OnMenuChar - タブ一覧メニューの表示中に押された文字キーで、項目を選ぶ
+ *
+ * 項目の名前 (TabListMenu() で求めた m_tabMenuLabels) を、アクセスキー (なければ名前の先頭の文字) と照合する。
+ * 項目がオーナードロー (アイコンの表示時、ダークモード) の場合も選べる。
+ * タブ一覧メニュー以外のメニューは、従来どおり既定の処理に渡す。
+ *
+ *	@return WM_MENUCHAR の戻り値 (MNC_EXECUTE / MNC_SELECT と項目の位置、または MNC_IGNORE)
+ */
+LRESULT CTabWnd::OnMenuChar(
+	HWND	hwnd,		//!< [in] タブバー
+	UINT	message,	//!< [in] WM_MENUCHAR
+	WPARAM	wParam,		//!< [in] 下位ワード: 押された文字
+	LPARAM	lParam		//!< [in] 表示中のメニュー
+)
+{
+	HMENU menu = (HMENU)lParam;
+	if( NULL == m_tabMenu || menu != m_tabMenu ){
+		return CWnd::OnMenuChar( hwnd, message, wParam, lParam );
+	}
+
+	int currentIndex = -1;
+	const int itemCount = ::GetMenuItemCount( menu );
+	for( int i = 0; i < itemCount; i++ ){
+		if( 0 != ( ::GetMenuState( menu, i, MF_BYPOSITION ) & MF_HILITE ) ){
+			currentIndex = i;
+			break;
+		}
+	}
+
+	int foundIndex = 0;
+	switch( FindMenuItemByKey( m_tabMenuLabels, (WCHAR)LOWORD( wParam ), currentIndex, &foundIndex ) ){
+	case MENU_CHAR_RESULT_TYPE__EXECUTE:
+		return MAKELRESULT( foundIndex, MNC_EXECUTE );
+	case MENU_CHAR_RESULT_TYPE__SELECT:
+		return MAKELRESULT( foundIndex, MNC_SELECT );
+	default:
+		return MAKELRESULT( 0, MNC_IGNORE );
+	}
 }
 
 /*!	WM_MEASUREITEM処理
@@ -3216,7 +3309,7 @@ LRESULT CTabWnd::TabListMenu( POINT pt, BOOL bSel/* = TRUE*/, BOOL bFull/* = FAL
 			}
 			else
 			{
-				::InsertMenu( hMenu, nSelfTab, MF_BYPOSITION, 101, L"すべて表示(&A)" );
+				::InsertMenu( hMenu, nSelfTab, MF_BYPOSITION, 101, TAB_MENU_LABEL_SHOW_ALL );
 			}
 			::InsertMenu( hMenu, nSelfTab, MF_BYPOSITION | MF_SEPARATOR, 0, NULL);	// セパレータ
 		}
@@ -3224,7 +3317,7 @@ LRESULT CTabWnd::TabListMenu( POINT pt, BOOL bSel/* = TRUE*/, BOOL bFull/* = FAL
 		// 表示切替メニューを追加する
 		if( bSel )
 		{
-			::InsertMenu( hMenu, 0, MF_BYPOSITION | MF_STRING, 100, bFull? L"タブ名一覧に切替える(&W)": L"パス名一覧に切替える(&W)" );
+			::InsertMenu( hMenu, 0, MF_BYPOSITION | MF_STRING, 100, GetTabMenuSwitchLabel( bFull ) );
 			::InsertMenu( hMenu, 1, MF_BYPOSITION | MF_SEPARATOR, 0, NULL);	// セパレータ
 		}
 
@@ -3233,10 +3326,18 @@ LRESULT CTabWnd::TabListMenu( POINT pt, BOOL bSel/* = TRUE*/, BOOL bFull/* = FAL
 		RECT rcWork;
 		GetMonitorWorkRect( pt, &rcWork );	// モニタのワークエリア
 		UINT alignFlag = isRightAlign? TPM_RIGHTALIGN: TPM_LEFTALIGN;
-		int nId = ::TrackPopupMenu( hMenu, alignFlag | TPM_TOPALIGN | TPM_LEFTBUTTON | TPM_RETURNCMD,
+		m_tabMenu = hMenu;
+		GetTabMenuLabels( hMenu, pData, nTab, bFull, &m_tabMenuLabels );	// 文字キーで項目を選ぶため (OnMenuChar)
+		int nId;
+		{
+			DarkPopupMenu darkPopupMenu( hMenu, GetHwnd() );	// ダークモードのときだけ、メニューを暗く表示する
+			nId = ::TrackPopupMenu( hMenu, alignFlag | TPM_TOPALIGN | TPM_LEFTBUTTON | TPM_RETURNCMD,
 									( pt.x > rcWork.left )? pt.x: rcWork.left,
 									( pt.y < rcWork.bottom )? pt.y: rcWork.bottom,
 									0, GetHwnd(), NULL);
+		}
+		m_tabMenu = NULL;
+		m_tabMenuLabels.clear();
 		::DestroyMenu( hMenu );
 
 		// メニュー選択されたタブのウインドウをアクティブにする

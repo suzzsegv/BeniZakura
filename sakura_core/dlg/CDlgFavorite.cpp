@@ -43,6 +43,7 @@
 #include "util/file.h"
 #include "util/os.h"
 #include "util/input.h"
+#include "uiparts/DarkPopupMenu.h"
 #include "sakura_rc.h"
 
 
@@ -972,10 +973,14 @@ void CDlgFavorite::RightMenu(POINT &menuPos)
 	POINT pt = menuPos;
 	RECT rcWork;
 	GetMonitorWorkRect( pt, &rcWork );	// モニタのワークエリア
-	int nId = ::TrackPopupMenu( hMenu, TPM_LEFTALIGN | TPM_TOPALIGN | TPM_LEFTBUTTON | TPM_RETURNCMD,
+	int nId;
+	{
+		DarkPopupMenu darkPopupMenu( hMenu, GetHwnd() );	// ダークモードのときだけ、メニューを暗く表示する
+		nId = ::TrackPopupMenu( hMenu, TPM_LEFTALIGN | TPM_TOPALIGN | TPM_LEFTBUTTON | TPM_RETURNCMD,
 								( pt.x > rcWork.left )? pt.x: rcWork.left,
 								( pt.y < rcWork.bottom )? pt.y: rcWork.bottom,
 								0, GetHwnd(), NULL);
+	}
 	::DestroyMenu( hMenu );	// サブメニューは再帰的に破棄される
 
 	switch( nId ){

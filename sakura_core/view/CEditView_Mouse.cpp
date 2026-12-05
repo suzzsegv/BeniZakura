@@ -35,6 +35,7 @@
 #include "doc/layout/CLayout.h"
 #include "cmd/CViewCommander_inline.h"
 #include "util/input.h"
+#include "uiparts/DarkPopupMenu.h"
 #include "util/os.h"
 #include "sakura_rc.h"
 
@@ -1915,10 +1916,14 @@ void CEditView::OnMyDropFiles( HDROP hDrop )
 	::InsertMenu( hMenu, 3, MF_BYPOSITION | MF_STRING, 110, L"ファイルを開く(&O)" );
 	::InsertMenu( hMenu, 4, MF_BYPOSITION | MF_SEPARATOR, 0, NULL);	// セパレータ
 	::InsertMenu( hMenu, 5, MF_BYPOSITION | MF_STRING, IDCANCEL, L"キャンセル" );
-	int nId = ::TrackPopupMenu( hMenu, TPM_LEFTALIGN | TPM_TOPALIGN | TPM_LEFTBUTTON | TPM_RETURNCMD,
+	int nId;
+	{
+		DarkPopupMenu darkPopupMenu( hMenu, hwnd );	// ダークモードのときだけ、メニューを暗く表示する
+		nId = ::TrackPopupMenu( hMenu, TPM_LEFTALIGN | TPM_TOPALIGN | TPM_LEFTBUTTON | TPM_RETURNCMD,
 									( pt.x > rcWork.left )? pt.x: rcWork.left,
 									( pt.y < rcWork.bottom )? pt.y: rcWork.bottom,
 								0, hwnd, NULL);
+	}
 	::DestroyMenu( hMenu );
 
 	::DestroyWindow( hwnd );

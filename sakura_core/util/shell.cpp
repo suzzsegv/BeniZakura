@@ -9,6 +9,7 @@
 #include "util/module.h"
 #include "env/CShareData.h"
 #include "uiparts/CDarkMode.h"
+#include "uiparts/DarkPopupMenu.h"
 #include "env/DLLSHAREDATA.h"
 
 int CALLBACK MYBrowseCallbackProc(
@@ -152,10 +153,14 @@ static LRESULT CALLBACK PropSheetWndProc( HWND hwnd, UINT uMsg, WPARAM wParam, L
 			::InsertMenu( hMenu, 0, MF_BYPOSITION | MF_STRING, 100, L"開く(&O)..." );
 			::InsertMenu( hMenu, 1, MF_BYPOSITION | MF_STRING, 101, L"インポート／エクスポートの起点リセット(&R)" );
 
-			int nId = ::TrackPopupMenu( hMenu, TPM_LEFTALIGN | TPM_TOPALIGN | TPM_LEFTBUTTON | TPM_RETURNCMD,
+			int nId;
+			{
+				DarkPopupMenu darkPopupMenu( hMenu, hwnd );	// ダークモードのときだけ、メニューを暗く表示する
+				nId = ::TrackPopupMenu( hMenu, TPM_LEFTALIGN | TPM_TOPALIGN | TPM_LEFTBUTTON | TPM_RETURNCMD,
 										( pt.x > rc.left )? pt.x: rc.left,
 										( pt.y < rc.bottom )? pt.y: rc.bottom,
 										0, hwnd, NULL );
+			}
 			::DestroyMenu( hMenu );
 
 			// 選択されたメニューの処理

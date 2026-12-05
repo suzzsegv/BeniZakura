@@ -41,6 +41,7 @@
 #include "view/colors/CColorStrategy.h"	// g_ColorAttributeArr
 #include "util/window.h"
 #include "util/MessageBoxF.h"
+#include "uiparts/DarkPopupMenu.h"
 #include "sakura_rc.h"
 
 
@@ -380,7 +381,11 @@ void CPropColor::CopyFromPreset(
 	}
 	RECT rc;
 	::GetWindowRect( ::GetDlgItem( hwndDlg, IDC_BUTTON_COPY_PRESET ), &rc );
-	const int nCmd = ::TrackPopupMenu( hMenu, TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD | TPM_LEFTBUTTON, rc.left, rc.bottom, 0, hwndDlg, NULL );
+	int nCmd;
+	{
+		DarkPopupMenu darkPopupMenu( hMenu, hwndDlg );	// ダークモードのときだけ、メニューを暗く表示する
+		nCmd = ::TrackPopupMenu( hMenu, TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD | TPM_LEFTBUTTON, rc.left, rc.bottom, 0, hwndDlg, NULL );
+	}
 	::DestroyMenu( hMenu );
 	if( nCmd <= 0 ){
 		return;

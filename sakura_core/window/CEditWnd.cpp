@@ -1523,7 +1523,10 @@ LRESULT CEditWnd::DispatchEvent(
 		return 0L;
 	case WM_INITMENUPOPUP:
 		InitMenu( (HMENU)wParam, (UINT)LOWORD( lParam ), (BOOL)HIWORD( lParam ) );
-		CDarkMode::ApplyMenuBackground( (HMENU)wParam );	// 2026.11.20 ダークモードではポップアップメニューの背景を暗くする
+		// システムメニューは Windows 共通のメニューで背景を設定できないため、対象外とする
+		if( !HIWORD( lParam ) ){
+			CDarkMode::ApplyMenuBackground( (HMENU)wParam );	// 2026.11.20 ダークモードではポップアップメニューの背景を暗くする
+		}
 		return 0L;
 	case WM_ENTERIDLE:
 		// 2026.11.20 ダークモードでは、開いているメニューのウィンドウの枠を暗くする (Windows 11 以降)

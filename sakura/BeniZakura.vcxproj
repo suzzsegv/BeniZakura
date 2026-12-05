@@ -420,6 +420,8 @@
     <ClInclude Include="..\sakura_core\uiparts\CMenuDrawer.h" />
     <ClInclude Include="..\sakura_core\uiparts\CDarkMode.h" />
     <ClInclude Include="..\sakura_core\uiparts\DarkModeColor.h" />
+    <ClInclude Include="..\sakura_core\uiparts\DarkPopupMenu.h" />
+    <ClInclude Include="..\sakura_core\uiparts\MenuLabel.h" />
     <ClInclude Include="..\sakura_core\uiparts\CSoundSet.h" />
     <ClInclude Include="..\sakura_core\uiparts\CVisualProgress.h" />
     <ClInclude Include="..\sakura_core\uiparts\CWaitCursor.h" />
@@ -815,6 +817,10 @@
     <ClCompile Include="..\sakura_core\uiparts\CImageListMgr.cpp" />
     <ClCompile Include="..\sakura_core\uiparts\CMenuDrawer.cpp" />
     <ClCompile Include="..\sakura_core\uiparts\CDarkMode.cpp" />
+    <ClCompile Include="..\sakura_core\uiparts\DarkPopupMenu.cpp" />
+    <ClCompile Include="..\sakura_core\uiparts\MenuLabel.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="..\sakura_core\uiparts\DarkModeColor.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
