@@ -38,6 +38,8 @@ public:
 	void Close( void );	/* ウィンドウ クローズ */
 	void SizeBox_ONOFF( bool );	/* サイズボックスの表示／非表示切り替え */
 	void Timer_ONOFF( bool ); /* 更新の開始／停止 20060126 aroka */
+	bool GetButtonScreenRect( int functionKeyIndex, RECT* pRect ) const;	//!< ファンクションキーのボタンの矩形を、スクリーン座標で返す
+	int GetCommandButtonIndex() const;	//!< 押されたボタンの番号を返す (WM_COMMAND を送っている間だけ)
 	/*
 	|| メンバ変数
 	*/
@@ -55,6 +57,7 @@ private:
 	int				m_nTimerCount;
 	int				m_nButtonGroupNum; // Openで初期化
 	EFunctionCode	m_nFuncCodeArr[12]; // Open->CreateButtonsで初期化
+	int				m_commandButtonIndex;	//!< WM_COMMAND を送っている間の、押されたボタンの番号 (なければ -1)
 protected:
 	/*
 	|| 実装ヘルパ系

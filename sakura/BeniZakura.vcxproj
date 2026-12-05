@@ -403,6 +403,7 @@
     <ClInclude Include="..\sakura_core\outline\CFuncInfo.h" />
     <ClInclude Include="..\sakura_core\outline\CFuncInfoArr.h" />
     <ClInclude Include="..\sakura_core\func\CFuncKeyWnd.h" />
+    <ClInclude Include="..\sakura_core\func\FunctionKeyMenu.h" />
     <ClInclude Include="..\sakura_core\func\CFuncLookup.h" />
     <ClInclude Include="..\sakura_core\func\CKeyBind.h" />
     <ClInclude Include="..\sakura_core\func\Funccode.h" />
@@ -781,6 +782,9 @@
     <ClCompile Include="..\sakura_core\outline\CFuncInfo.cpp" />
     <ClCompile Include="..\sakura_core\outline\CFuncInfoArr.cpp" />
     <ClCompile Include="..\sakura_core\func\CFuncKeyWnd.cpp" />
+    <ClCompile Include="..\sakura_core\func\FunctionKeyMenu.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="..\sakura_core\func\CFuncLookup.cpp" />
     <ClCompile Include="..\sakura_core\func\CKeyBind.cpp" />
     <ClCompile Include="..\sakura_core\func\Funccode.cpp" />

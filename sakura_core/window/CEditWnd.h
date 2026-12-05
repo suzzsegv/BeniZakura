@@ -266,6 +266,7 @@ public:
 	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 	HWND			GetHwnd()		const	{ return m_hWnd; }
 	CMenuDrawer&	GetMenuDrawer()			{ return m_CMenuDrawer; }
+	int				GetCommandFunctionKeyIndex() const;	//!< 実行中のコマンドを実行したファンクションキーの番号を返す (なければ -1)
 	CEditDoc&		GetDocument();
 	const CEditDoc&	GetDocument() const;
 
@@ -397,6 +398,7 @@ private:
 	BOOL			m_bHorizontalScrollByWheel;	//!< ホイール操作による横スクロールあり		// 2009.01.17 nasukoji
 	HACCEL			m_hAccelWine;		//!< ウィンドウ毎のアクセラレータテーブルのハンドル(Wine用)	// 2009.08.15 nasukoji
 	HACCEL			m_hAccel;			//!< アクセラレータテーブル(共有 or ウィンドウ毎)
+	int				m_commandFunctionKeyIndex;	//!< 実行中のコマンドを実行したファンクションキーの番号 (F1 = 0～F12 = 11。なければ -1)
 
 	//フォント・イメージ
 	HFONT			m_hFontCaretPosInfo;		//!< キャレットの行桁位置表示用フォント

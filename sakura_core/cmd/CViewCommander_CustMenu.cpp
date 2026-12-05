@@ -19,6 +19,7 @@
 #include "StdAfx.h"
 #include "CViewCommander.h"
 #include "CViewCommander_inline.h"
+#include "func/FunctionKeyMenu.h"
 
 
 /* 右クリックメニュー */
@@ -132,6 +133,31 @@ int CViewCommander::Command_CUSTMENU( int nMenuIdx )
 				hMenu, /*MF_BYPOSITION | MF_STRING*/uFlags,
 				GetDllShareData().m_Common.m_sCustomMenu.m_nCustMenuItemFuncArr[nMenuIdx][i] , pszMenuLabel, L"" );
 		}
+	}
+
+	/*
+	 * ファンクションキー (ファンクションバーのボタンを含む) で実行した場合は、ファンクションバーのボタンの位置に表示する。
+	 * メニューの左辺をボタンの左辺に、下辺をボタンの上辺 (ファンクションバーが上なら、上辺をボタンの下辺) に合わせる。
+	 * 画面に収まらない場合も、ボタンに重ならないように、ボタンの矩形を除外する領域に指定する。
+	 */
+	RECT buttonRect;
+	const int functionKeyIndex = pCEditWnd->GetCommandFunctionKeyIndex();
+	if( 0 <= functionKeyIndex && pCEditWnd->m_CFuncKeyWnd.GetButtonScreenRect( functionKeyIndex, &buttonRect ) ){
+		const bool isFunctionBarAtTop = ( 0 == GetDllShareData().m_Common.m_sWindow.m_nFUNCKEYWND_Place );	// 0:上 1:下
+		const FunctionKeyMenuPlacement placement = GetFunctionKeyMenuPlacement( buttonRect, isFunctionBarAtTop );
+		TPMPARAMS params;
+		params.cbSize = sizeof( params );
+		params.rcExclude = buttonRect;
+		nId = ::TrackPopupMenuEx(
+			hMenu,
+			placement.alignFlags | TPM_VERTICAL | TPM_RETURNCMD | TPM_LEFTBUTTON,
+			placement.position.x,
+			placement.position.y,
+			GetMainWindow(),
+			&params
+		);
+		::DestroyMenu( hMenu );
+		return nId;
 	}
 
 	/*

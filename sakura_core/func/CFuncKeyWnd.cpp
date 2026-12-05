@@ -96,6 +96,7 @@ CFuncKeyWnd::CFuncKeyWnd()
 	m_bSizeBox = false;
 	m_hwndSizeBox = NULL;
 	m_nTimerCount = 0;
+	m_commandButtonIndex = -1;
 
 	return;
 }
@@ -281,7 +282,10 @@ LRESULT CFuncKeyWnd::OnCommand( HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
 		for( i = 0; i < _countof( m_hwndButtonArr ); ++i ){
 			if( hwndCtl == m_hwndButtonArr[i] ){
 				if( 0 != m_nFuncCodeArr[i] ){
+					// 編集ウィンドウが、押されたボタンの番号を参照できるようにする (GetCommandButtonIndex)
+					m_commandButtonIndex = i;
 					::SendMessageCmd( GetParentHwnd(), WM_COMMAND, MAKELONG( m_nFuncCodeArr[i], 0 ),  (LPARAM)hwnd );
+					m_commandButtonIndex = -1;
 				}
 				break;
 			}
@@ -292,6 +296,41 @@ LRESULT CFuncKeyWnd::OnCommand( HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
 	return 0L;
 }
 
+
+/*!
+ * CFuncKeyWnd::GetButtonScreenRect - ファンクションキーのボタンの矩形を、スクリーン座標で返す
+ *
+ *	@return true: 矩形を返却 / false: ファンクションバーを表示していない、または番号が範囲外
+ */
+bool CFuncKeyWnd::GetButtonScreenRect(
+	int		functionKeyIndex,	//!< [in] ファンクションキーの番号 (F1 = 0～F12 = 11)
+	RECT*	pRect				//!< [out] ボタンの矩形 (スクリーン座標)
+) const
+{
+	if( NULL == GetHwnd() || !::IsWindowVisible( GetHwnd() ) ){
+		return false;
+	}
+	if( functionKeyIndex < 0 || _countof( m_hwndButtonArr ) <= functionKeyIndex ){
+		return false;
+	}
+	HWND button = m_hwndButtonArr[functionKeyIndex];
+	if( NULL == button ){
+		return false;
+	}
+	return FALSE != ::GetWindowRect( button, pRect );
+}
+
+/*!
+ * CFuncKeyWnd::GetCommandButtonIndex - 押されたボタンの番号を返す
+ *
+ * ボタンが押されて編集ウィンドウに WM_COMMAND を送っている間だけ、番号を返す。
+ *
+ *	@return ボタンの番号 (F1 = 0～F12 = 11) / ボタンの処理中でない場合は -1
+ */
+int CFuncKeyWnd::GetCommandButtonIndex() const
+{
+	return m_commandButtonIndex;
+}
 
 // WM_TIMERタイマーの処理
 LRESULT CFuncKeyWnd::OnTimer( HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam )

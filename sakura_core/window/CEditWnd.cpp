@@ -71,6 +71,7 @@
 #include "CMarkMgr.h"
 #include "doc/layout/CLayout.h"
 #include "debug/CRunningTimer.h"
+#include "func/FunctionKeyMenu.h"
 #include "sakura_rc.h"
 
 
@@ -215,6 +216,7 @@ CEditWnd::CEditWnd()
 , m_hAccel( NULL )
 {
 	g_pcEditWnd=this;
+	m_commandFunctionKeyIndex = -1;
 
 	for( int i = 0; i < _countof(m_pcEditViewArr); i++ ){
 		m_pcEditViewArr[i] = NULL;
@@ -996,6 +998,18 @@ void CEditWnd::LayoutStatusBar( void )
 		/* ステータスバー破棄 */
 		m_cStatusBar.DestroyStatusBar();
 	}
+}
+
+/*!
+ * CEditWnd::GetCommandFunctionKeyIndex - 実行中のコマンドを実行したファンクションキーの番号を返す
+ *
+ * ファンクションキー (F1～F12) またはファンクションバーのボタンで実行したコマンドの処理中だけ、番号を返す。
+ *
+ *	@return ファンクションキーの番号 (F1 = 0～F12 = 11) / ファンクションキー以外で実行した場合は -1
+ */
+int CEditWnd::GetCommandFunctionKeyIndex() const
+{
+	return m_commandFunctionKeyIndex;
 }
 
 /*! ファンクションキーの配置処理
@@ -2166,10 +2180,16 @@ void CEditWnd::OnCommand( WORD wNotifyCode, WORD wID , HWND hwndCtl )
 				::SetFocus( GetActiveView().GetHwnd() );
 			}
 
+			// ファンクションバーのボタンから実行した場合は、ボタンの番号を処理中だけ保持する (GetCommandFunctionKeyIndex)
+			if( NULL != hwndCtl && hwndCtl == m_CFuncKeyWnd.GetHwnd() ){
+				m_commandFunctionKeyIndex = m_CFuncKeyWnd.GetCommandButtonIndex();
+			}
+
 			// コマンドコードによる処理振り分け
 			//	May 19, 2006 genta 上位ビットを渡す
 			//	Jul. 7, 2007 genta 上位ビットを定数に
 			GetDocument().HandleCommand( (EFunctionCode)(wID | 0) );
+			m_commandFunctionKeyIndex = -1;
 		}
 		break;
 	/* アクセラレータからのメッセージ */
@@ -2184,7 +2204,10 @@ void CEditWnd::OnCommand( WORD wNotifyCode, WORD wID , HWND hwndCtl )
 				m_pShareData->m_Common.m_sKeyBind.m_nKeyNameArrNum,
 				m_pShareData->m_Common.m_sKeyBind.m_pKeyNameArr
 			);
+			// ファンクションキー (F1～F12) で実行した場合は、キーの番号を処理中だけ保持する (GetCommandFunctionKeyIndex)
+			m_commandFunctionKeyIndex = GetFunctionKeyIndex( wID & 0x00ff );
 			GetDocument().HandleCommand( (EFunctionCode)(nFuncCode | FA_FROMKEYBOARD) );
+			m_commandFunctionKeyIndex = -1;
 		}
 		break;
 	}
