@@ -1384,10 +1384,7 @@ LRESULT CTabWnd::OnLButtonDown( HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 	GetListBtnRect( &rc, &rcBtn );
 	if( ::PtInRect( &rcBtn, pt ) )
 	{
-		pt.x = rcBtn.left;
-		pt.y = rcBtn.bottom;
-		::ClientToScreen( GetHwnd(), &pt );
-		TabListMenu( pt, FALSE, FALSE, FALSE );	// タブ一覧メニュー（タブ名）
+		ShowListButtonMenu( LIST_BUTTON_MENU_TYPE__TAB_NAME );	// タブ一覧メニュー（タブ名）
 	}
 	else
 	{
@@ -1505,10 +1502,7 @@ LRESULT CTabWnd::OnRButtonDown( HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 	GetListBtnRect( &rc, &rcBtn );
 	if( ::PtInRect( &rcBtn, pt ) )
 	{
-		pt.x = rcBtn.left;
-		pt.y = rcBtn.bottom;
-		::ClientToScreen( GetHwnd(), &pt );
-		TabListMenu( pt, FALSE, TRUE, FALSE );	// タブ一覧メニュー（フルパス）
+		ShowListButtonMenu( LIST_BUTTON_MENU_TYPE__PATH_NAME );	// タブ一覧メニュー（フルパス）
 	}
 
 	return 0L;
@@ -3076,12 +3070,38 @@ void CTabWnd::GetTabName( EditNode* pEditNode, BOOL bFull, BOOL bDupamp, LPWSTR 
 
 
 
+/*!
+ * CTabWnd::ShowListButtonMenu - 一覧ボタンのメニューを、タブバーの右端に合わせて表示する
+ *
+ * 一覧ボタンのメニュー (自グループのウィンドウのみ。「すべて表示」付き) を、
+ * メニューの右端をタブバーの右端に、上端を一覧ボタンの下端に合わせて表示する。
+ * 一覧ボタンのクリックと、「タブ名一覧」コマンドから使う。
+ */
+void CTabWnd::ShowListButtonMenu(
+	ListButtonMenuType	menuType		//!< [in] 表示する一覧の種類 (タブ名一覧 / パス名一覧)
+)
+{
+	RECT clientRect;
+	RECT buttonRect;
+	::GetClientRect( GetHwnd(), &clientRect );
+	GetListBtnRect( &clientRect, &buttonRect );
+
+	POINT position;
+	position.x = clientRect.right;
+	position.y = buttonRect.bottom;
+	::ClientToScreen( GetHwnd(), &position );
+
+	BOOL isFullPath = ( menuType == LIST_BUTTON_MENU_TYPE__PATH_NAME )? TRUE: FALSE;
+	TabListMenu( position, FALSE, isFullPath, FALSE, true );
+}
+
 /**	タブ一覧表示処理
 
 	@param pt [in] 表示位置
 	@param bSel [in] 表示切替メニューを追加する
 	@param bFull [in] パス名で表示する（bSelがTRUEの場合は無効）
 	@param bOtherGroup [in] 他グループのウィンドウも表示する
+	@param isRightAlign [in] true: pt をメニューの右上にする / false: pt をメニューの左上にする
 
 	@date 2006.02.01 ryoji 新規作成
 	@date 2006.03.23 fon OnListBtnClickから移動(行頭の//>が変更部)
@@ -3089,7 +3109,7 @@ void CTabWnd::GetTabName( EditNode* pEditNode, BOOL bFull, BOOL bDupamp, LPWSTR 
 	@date 2007.02.28 ryoji タブ名一覧／パス名一覧の表示をメニュー自身で切り替える
 	@date 2007.06.28 ryoji グループ化対応（他グループのウィンドウを表示する／しない）
 */
-LRESULT CTabWnd::TabListMenu( POINT pt, BOOL bSel/* = TRUE*/, BOOL bFull/* = FALSE*/, BOOL bOtherGroup/* = TRUE*/ )
+LRESULT CTabWnd::TabListMenu( POINT pt, BOOL bSel/* = TRUE*/, BOOL bFull/* = FALSE*/, BOOL bOtherGroup/* = TRUE*/, bool isRightAlign/* = false*/ )
 {
 	bool bRepeat;
 
@@ -3212,7 +3232,8 @@ LRESULT CTabWnd::TabListMenu( POINT pt, BOOL bSel/* = TRUE*/, BOOL bFull/* = FAL
 		// 2006.04.21 ryoji マルチモニタ対応の修正
 		RECT rcWork;
 		GetMonitorWorkRect( pt, &rcWork );	// モニタのワークエリア
-		int nId = ::TrackPopupMenu( hMenu, TPM_LEFTALIGN | TPM_TOPALIGN | TPM_LEFTBUTTON | TPM_RETURNCMD,
+		UINT alignFlag = isRightAlign? TPM_RIGHTALIGN: TPM_LEFTALIGN;
+		int nId = ::TrackPopupMenu( hMenu, alignFlag | TPM_TOPALIGN | TPM_LEFTBUTTON | TPM_RETURNCMD,
 									( pt.x > rcWork.left )? pt.x: rcWork.left,
 									( pt.y < rcWork.bottom )? pt.y: rcWork.bottom,
 									0, GetHwnd(), NULL);

@@ -542,7 +542,7 @@ const KeyData BenizakuraDefaultKeyBindTable[] = {
 	{ VK_F9,	L"F9",			F_PASTE,			F_PASTEBOX,			F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
 	{ VK_F10,	L"F10",			F_TAGJUMP,			F_TAGJUMPBACK,		F_SYMBOL_SEARCH,			F_0,				F_TAGS_MAKE,			F_0,				F_0,					F_0				},
 	{ VK_F11,	L"F11",			F_OUTLINE,			F_OUTLINE_TOGGLE,	F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F12,	L"F12",			F_BOOKMARK_VIEW,	F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
+	{ VK_F12,	L"F12",			F_BOOKMARK_VIEW,	F_TAB_LIST_MENU,	F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
 	{ VK_F13,	L"F13",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
 	{ VK_F14,	L"F14",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
 	{ VK_F15,	L"F15",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},

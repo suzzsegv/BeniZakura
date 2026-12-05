@@ -77,7 +77,14 @@ public:
 	static LRESULT CALLBACK UpDownSubclassProc( HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam, UINT_PTR uIdSubclass, DWORD_PTR dwRefData );	// スクロールボタンを自分で描く	// 2026.11.25
 	static bool CanPaintUpDown( HWND hwnd );	// スクロールボタンを自分で描くか (テーマが使える) を返す	// 2026.11.25
 	static void PaintUpDown( HWND hwnd );	// スクロールボタンを描画する	// 2026.11.25
-	LRESULT TabListMenu( POINT pt, BOOL bSel = TRUE, BOOL bFull = FALSE, BOOL bOtherGroup = TRUE );	/*!< タブ一覧メニュー作成処理 */	// 2006.03.23 fon
+	LRESULT TabListMenu( POINT pt, BOOL bSel = TRUE, BOOL bFull = FALSE, BOOL bOtherGroup = TRUE, bool isRightAlign = false );	/*!< タブ一覧メニュー作成処理 */	// 2006.03.23 fon
+
+	//! 一覧ボタンのメニューに表示する一覧の種類
+	enum ListButtonMenuType {
+		LIST_BUTTON_MENU_TYPE__TAB_NAME,	//!< タブ名一覧 (一覧ボタンの左クリック)
+		LIST_BUTTON_MENU_TYPE__PATH_NAME,	//!< パス名一覧 (一覧ボタンの右クリック)
+	};
+	void ShowListButtonMenu( ListButtonMenuType menuType );	//!< 一覧ボタンのメニューを、タブバーの右端に合わせて表示する
 
 protected:
 	/*

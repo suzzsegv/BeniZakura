@@ -2464,6 +2464,7 @@ BEGIN
     F_BIND_WINDOW           "グループ化"
     F_TOPMOST               "常に手前に表示"
     F_WINLIST               "ウィンドウ一覧..."
+    F_TAB_LIST_MENU         "タブ名一覧"
     F_NEXTWINDOW            "次のウィンドウ"
     F_PREVWINDOW            "前のウィンドウ"
 END

@@ -133,6 +133,22 @@ void CViewCommander::Command_WINLIST( int nCommandFrom )
 }
 
 
+/*!
+ * CViewCommander::Command_TabListMenu - タブバーの一覧ボタンの、タブ名一覧メニューを表示する
+ *
+ * 一覧ボタンを左クリックしたときと同じメニューを、紅桜のウィンドウの右端に合わせて表示する。
+ * タブバーを表示していない場合は、何もしない。
+ */
+void CViewCommander::Command_TabListMenu(void)
+{
+	CEditWnd* pEditWnd = GetDocument()->m_pcEditWnd;
+	if( NULL == pEditWnd->m_cTabWnd.GetHwnd() ){
+		return;
+	}
+	pEditWnd->m_cTabWnd.ShowListButtonMenu( CTabWnd::LIST_BUTTON_MENU_TYPE__TAB_NAME );
+}
+
+
 /*!	@brief 重ねて表示
 
 	@date 2002.01.08 YAZAKI 「左右に並べて表示」すると、

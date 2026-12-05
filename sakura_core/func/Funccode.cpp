@@ -465,6 +465,7 @@ const EFunctionCode pnFuncList_Win[] = {	//Oct. 16, 2000 JEPRO 変数名変更(L
 	F_NEXTWINDOW		,	//次のウィンドウ
 	F_PREVWINDOW		,	//前のウィンドウ
  	F_WINLIST			,	//開いているウィンドウ一覧ポップアップ表示	// 2006.03.23 fon
+	F_TAB_LIST_MENU		,	// タブ名一覧
 	F_CASCADE			,	//重ねて表示
 	F_TILE_V			,	//上下に並べて表示
 	F_TILE_H			,	//左右に並べて表示
@@ -805,6 +806,9 @@ bool IsFuncEnable( CEditDoc* pcEditDoc, DLLSHAREDATA* pShareData, EFunctionCode 
 	case F_TAB_CLOSELEFT:	// 2009.12.26 syat 追加
 	case F_TAB_CLOSERIGHT:	// 2009.12.26 syat 追加
 		//非タブモード時はウィンドウを結合して表示できない
+		return pShareData->m_Common.m_sTabBar.m_bDispTabWnd != FALSE;
+	case F_TAB_LIST_MENU:
+		// タブバーを表示していないときは、一覧ボタンがないため無効
 		return pShareData->m_Common.m_sTabBar.m_bDispTabWnd != FALSE;
 	case F_GROUPCLOSE:		// 2007.06.20 ryoji 追加
 	case F_NEXTGROUP:		// 2007.06.20 ryoji 追加
