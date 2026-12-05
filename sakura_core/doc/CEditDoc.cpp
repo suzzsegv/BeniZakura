@@ -99,6 +99,7 @@ CEditDoc::CEditDoc(CEditApp* pcApp)
 , m_cDocType(this)					// warning C4355: 'this' : ベース メンバー初期化子リストで使用されました。
 , m_cDocEditor(this)				// warning C4355: 'this' : ベース メンバー初期化子リストで使用されました。
 , m_cDocFileOperation(this)			// warning C4355: 'this' : ベース メンバー初期化子リストで使用されました。
+, m_lastEditPositionTracker(this)
 , m_hBackImg(NULL)
 {
 	MY_RUNNINGTIMER( cRunningTimer, "CEditDoc::CEditDoc" );
@@ -159,6 +160,9 @@ void CEditDoc::Clear()
 
 	// アンドゥ・リドゥバッファのクリア
 	m_cDocEditor.m_cOpeBuf.ClearAll();
+
+	// 最後に変更した位置の記録のクリア
+	m_lastEditPositionTracker.Clear();
 
 	// テキストデータのクリア
 	m_cDocLineMgr.DeleteAllLine();

@@ -175,6 +175,13 @@ void CEditView::InsertData_CEditView(
 		pptNewPos
 	);
 
+	// テキストを変更したことを文書のリスナーに通知する (挿入した部分の次の位置)
+	if( 0 < cMem.GetStringLength() ){
+		CLogicPoint changedPosition;
+		m_pcEditDoc->m_cLayoutMgr.LayoutToLogic( *pptNewPos, &changedPosition );
+		m_pcEditDoc->NotifyAfterTextChange( changedPosition );
+	}
+
 	// 指定された行のデータ内の位置に対応する桁の位置を調べる
 	const wchar_t*	pLine2;
 	CLogicInt		nLineLen2;
@@ -342,6 +349,13 @@ void CEditView::DeleteData2(
 		);
 	}
 
+	// 削除を始める位置 (論理位置)。削除の後は変換結果が変わる可能性があるため、削除の前に求める
+	CLogicPoint changedPosition;
+	m_pcEditDoc->m_cLayoutMgr.LayoutToLogic(
+		CLayoutPoint( LineIndexToColumn( pcLayout, nIdxFrom ), _ptCaretPos.GetY2() ),
+		&changedPosition
+	);
+
 	/* データ削除 */
 	CLayoutInt	nModifyLayoutLinesOld;
 	CLayoutInt	nModifyLayoutLinesNew;
@@ -355,6 +369,11 @@ void CEditView::DeleteData2(
 		&nDeleteLayoutLines,
 		pcMem
 	);
+
+	// テキストを変更したことを文書のリスナーに通知する (削除を始めた位置)
+	if( 0 < pcMem->GetStringLength() ){
+		m_pcEditDoc->NotifyAfterTextChange( changedPosition );
+	}
 
 	/* 選択エリアの先頭へカーソルを移動 */
 	GetCaret().MoveCursor( _ptCaretPos, false );
@@ -736,6 +755,16 @@ void CEditView::ReplaceData_CEditView(
 	m_pcEditDoc->m_cLayoutMgr.ReplaceData_CLayoutMgr(
 		&LRArg
 	);
+
+	// テキストを変更したことを文書のリスナーに通知する (挿入した部分の次の位置。挿入がなければ削除を始めた位置)
+	if( 0 < nInsDataLen || 0 < pcMemDeleted.GetStringLength() ){
+		CLogicPoint changedPosition;
+		m_pcEditDoc->m_cLayoutMgr.LayoutToLogic(
+			( 0 < nInsDataLen ) ? LRArg.ptLayoutNew : LRArg.sDelRange.GetFrom(),
+			&changedPosition
+		);
+		m_pcEditDoc->NotifyAfterTextChange( changedPosition );
+	}
 
 	//	Jan. 30, 2001 genta
 	//	再描画の時点でファイル更新フラグが適切になっていないといけないので

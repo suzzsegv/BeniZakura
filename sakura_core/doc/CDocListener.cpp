@@ -121,6 +121,8 @@ VOID_NOTIFY2(FinalSave,ESaveResult)
 
 DEF_NOTIFY(BeforeClose)
 
+VOID_NOTIFY2(AfterTextChange,const CLogicPoint&)
+
 
 // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 //                       CDocListener                          //

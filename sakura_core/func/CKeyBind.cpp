@@ -849,7 +849,7 @@ const KeyData HidemaruDefaultKeyBindTable[] = {
 	{ 'I',		L"I",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
 	{ 'J',		L"J",			F_0,				F_0,				F_INSERT_NEWLINE,			F_0,				F_0,					F_0,				F_0,					F_0				},
 	{ 'K',		L"K",			F_0,				F_0,				F_BRACKETPAIR,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'L',		L"L",			F_0,				F_0,				/* N/A */ F_0,				F_0,				F_0,					F_0,				F_0,					F_0				},
+	{ 'L',		L"L",			F_0,				F_0,				F_JUMP_LASTEDITPOS,			F_0,				F_0,					F_0,				F_0,					F_0				},
 	{ 'M',		L"M",			F_0,				F_0,				F_INSERT_NEWLINE,			F_0,				F_0,					F_0,				F_0,					F_0				},
 	{ 'N',		L"N",			F_0,				F_0,				F_FILENEW,					/* N/A */ F_0,		F_0,					F_0,				F_0,					F_0				},
 	{ 'O',		L"O",			F_0,				F_0,				F_FILEOPEN,					F_0,				F_0,					F_0,				F_0,					F_0				},

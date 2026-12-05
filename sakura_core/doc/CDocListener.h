@@ -38,6 +38,7 @@ class CDocListener;
 #include "basis/CMyString.h"
 #include "charset/charset.h"
 #include "CEol.h"
+#include "basis/SakuraBasis.h"	// CLogicPoint
 #include "types/CType.h"
 #include "util/relation_tool.h"
 
@@ -163,6 +164,9 @@ public:
 
 	//クローズ前後
 	ECallbackResult NotifyBeforeClose();
+
+	//テキストの変更
+	void NotifyAfterTextChange		(const CLogicPoint& rChangedPosition);	//!< テキストを変更した後に通知する (変更した位置。論理位置)
 };
 
 //Listenerは1つのSubjectを観察する
@@ -194,6 +198,9 @@ public:
 
 	//クローズ前後
 	virtual ECallbackResult OnBeforeClose()							{ return CALLBACK_CONTINUE; }
+
+	//テキストの変更
+	virtual void			OnAfterTextChange(const CLogicPoint& rChangedPosition)	{ return ; }	//!< テキストの変更の事後処理 (変更した位置。論理位置)
 };
 
 //GetListeningDocの利便性をアップ

@@ -286,6 +286,7 @@ F_REPLACE			= 30906,	//置換(実行)									HWND hwnd
 F_REPLACE_ALL		= 30907,	//すべて置換(実行)								なし
 F_SEARCH_CLEARMARK	= 30905,	//検索マークの切替え							なし
 F_JUMP_SRCHSTARTPOS	= 30909,	//検索開始位置へ戻る							なし
+F_JUMP_LASTEDITPOS	= 30913,	// 最後に変更した位置へ移動						なし
 F_SEARCH_BOX		= 30908,	//検索(ボックス)								なし
 F_GREP_DIALOG		= 30910,	//Grep											なし
 F_GREP				= 30911,	//Grep											なし

@@ -271,6 +271,7 @@ public:
 	void Command_REPLACE_ALL();							/* すべて置換(実行) */
 	void Command_SEARCH_CLEARMARK( void );				/* 検索マークのクリア */
 	void Command_JUMP_SRCHSTARTPOS( void );				/* 検索開始位置へ戻る */	// 02/06/26 ai
+	void Command_JUMP_LASTEDITPOS( void );				/* 最後に変更した位置へ移動 */
 
 
 	void Command_GREP_DIALOG( void );					/* Grepダイアログの表示 */

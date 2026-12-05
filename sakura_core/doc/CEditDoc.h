@@ -58,6 +58,7 @@
 #include "CEol.h"
 #include "macro/CCookieManager.h"
 #include "util/design_template.h"
+#include "docplus/LastEditPositionTracker.h"
 
 class CImageListMgr; // 2002/2/10 aroka
 class CSMacroMgr; // 2002/2/10 aroka
@@ -141,6 +142,7 @@ public:
 	CAutoReloadAgent	m_cAutoReloadAgent;
 	CDocOutline			m_cDocOutline;
 	CDocLocker			m_cDocLocker;
+	LastEditPositionTracker	m_lastEditPositionTracker;	//!< 最後に変更した位置の記録 (「最後に変更した位置へ移動」で使う)
 
 	//動的状態
 public:

@@ -382,6 +382,7 @@
     <ClInclude Include="..\sakura_core\docplus\CBookmarkManager.h" />
     <ClInclude Include="..\sakura_core\docplus\CDiffManager.h" />
     <ClInclude Include="..\sakura_core\docplus\CModifyManager.h" />
+    <ClInclude Include="..\sakura_core\docplus\LastEditPositionTracker.h" />
     <ClInclude Include="..\sakura_core\debug\CRunningTimer.h" />
     <ClInclude Include="..\sakura_core\debug\Debug1.h" />
     <ClInclude Include="..\sakura_core\debug\Debug2.h" />
@@ -762,6 +763,7 @@
     <ClCompile Include="..\sakura_core\docplus\CBookmarkManager.cpp" />
     <ClCompile Include="..\sakura_core\docplus\CDiffManager.cpp" />
     <ClCompile Include="..\sakura_core\docplus\CModifyManager.cpp" />
+    <ClCompile Include="..\sakura_core\docplus\LastEditPositionTracker.cpp" />
     <ClCompile Include="..\sakura_core\debug\CRunningTimer.cpp" />
     <ClCompile Include="..\sakura_core\debug\Debug1.cpp" />
     <ClCompile Include="..\sakura_core\debug\Debug2.cpp" />

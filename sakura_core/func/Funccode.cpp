@@ -183,6 +183,7 @@ const EFunctionCode pnFuncList_Move[] = {	//Oct. 16, 2000 JEPRO 変数名変更(
 	F_CURLINECENTER		,	//カーソル行をウィンドウ中央へ
 	F_JUMP_DIALOG		,	//指定行ヘジャンプ	//Sept. 17, 2000 JEPRO コマンド本家は「検索系」
 	F_JUMP_SRCHSTARTPOS	,	//検索開始位置へ戻る	// 02/06/26 ai コマンド本家は｢検索系｣
+	F_JUMP_LASTEDITPOS	,	// 最後に変更した位置へ移動 (コマンド本家は「検索系」)
 	F_JUMPHIST_PREV		,	//移動履歴: 前へ
 	F_JUMPHIST_NEXT		,	//移動履歴: 次へ
 	F_JUMPHIST_SET		,	//現在位置を移動履歴に登録
@@ -328,6 +329,7 @@ const EFunctionCode pnFuncList_Search[] = {	//Oct. 16, 2000 JEPRO 変数名変�
 	F_REPLACE_DIALOG	,	//置換
 	F_SEARCH_CLEARMARK	,	//検索マークのクリア
 	F_JUMP_SRCHSTARTPOS	,	//検索開始位置へ戻る	// 02/06/26 ai
+	F_JUMP_LASTEDITPOS	,	// 最後に変更した位置へ移動
 	F_GREP_DIALOG		,	//Grep
 	F_JUMP_DIALOG		,	//指定行ヘジャンプ
 	F_OUTLINE			,	//アウトライン解析
@@ -629,6 +631,11 @@ bool IsFuncEnable( CEditDoc* pcEditDoc, DLLSHAREDATA* pShareData, EFunctionCode 
 			return false;
 		}
 	// 02/06/26 ai End
+	case F_JUMP_LASTEDITPOS:	// 最後に変更した位置へ移動 (記録がないときは無効)
+		{
+			CLogicPoint lastEditPosition;
+			return pcEditDoc->m_lastEditPositionTracker.GetLastEditPosition( &lastEditPosition );
+		}
 
 	case F_COMPARE:	/* ファイル内容比較 */
 		if( 2 <= pShareData->m_sNodes.m_nEditArrNum ){

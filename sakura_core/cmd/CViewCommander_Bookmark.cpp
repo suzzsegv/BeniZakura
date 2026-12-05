@@ -45,6 +45,38 @@ void CViewCommander::Command_JUMP_SRCHSTARTPOS(void)
 
 
 
+/*!
+ * CViewCommander::Command_JUMP_LASTEDITPOS - 最後に変更した位置へ移動する
+ *
+ * 文書に記録した、最後にテキストを変更した位置へカーソルを移動する。
+ * 範囲選択の状態は「検索開始位置へ戻る」と同じく保つ。記録がない場合は、ビープを鳴らす。
+ */
+void CViewCommander::Command_JUMP_LASTEDITPOS(void)
+{
+	CLogicPoint lastEditPosition;
+	if( !GetDocument()->m_lastEditPositionTracker.GetLastEditPosition( &lastEditPosition ) ){
+		ErrorBeep();
+		return;
+	}
+
+	// 文書の範囲外の場合は、範囲内に補正する (通常は起こらない)
+	const CLogicInt lineCount = GetDocument()->m_cDocLineMgr.GetLineCount();
+	if( lineCount <= lastEditPosition.y ){
+		lastEditPosition.Set( CLogicInt(0), lineCount );	// 最終行の次 (EOF の行) の先頭
+	}else{
+		const CDocLine* pDocLine = GetDocument()->m_cDocLineMgr.GetLine( lastEditPosition.y );
+		if( NULL != pDocLine && pDocLine->GetLengthWithoutEOL() < lastEditPosition.x ){
+			lastEditPosition.x = pDocLine->GetLengthWithoutEOL();
+		}
+	}
+
+	CLayoutPoint layoutPosition;
+	GetDocument()->m_cLayoutMgr.LogicToLayout( lastEditPosition, &layoutPosition );
+	m_pCommanderView->MoveCursorSelecting( layoutPosition, m_pCommanderView->GetSelectionInfo().m_bSelectingLock );
+}
+
+
+
 /*! 指定行へジャンプダイアログの表示
 	2002.2.2 YAZAKI
 */

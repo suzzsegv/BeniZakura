@@ -1229,6 +1229,12 @@ void CShareData::InitPopupMenu(DLLSHAREDATA* pShareData)
 	rMenu.m_nCustMenuItemFuncArr[2][n] = F_GOFILEEND;
 	rMenu.m_nCustMenuItemKeyArr[2][n] = 'B';
 	n++;
+	rMenu.m_nCustMenuItemFuncArr[2][n] = F_JUMP_SRCHSTARTPOS;
+	rMenu.m_nCustMenuItemKeyArr[2][n] = 'F';
+	n++;
+	rMenu.m_nCustMenuItemFuncArr[2][n] = F_JUMP_LASTEDITPOS;
+	rMenu.m_nCustMenuItemKeyArr[2][n] = 'L';
+	n++;
 	rMenu.m_nCustMenuItemFuncArr[2][n] = F_TAGJUMPBACK;
 	rMenu.m_nCustMenuItemKeyArr[2][n] = 'P';
 	n++;
@@ -1396,6 +1402,9 @@ void CShareData::InitPopupMenu(DLLSHAREDATA* pShareData)
 	rMenu.m_nCustMenuItemFuncArr[6][n] = F_JUMP_SRCHSTARTPOS;
 	rMenu.m_nCustMenuItemKeyArr[6][n] = 'V';
 	n++;
+	rMenu.m_nCustMenuItemFuncArr[6][n] = F_JUMP_LASTEDITPOS;
+	rMenu.m_nCustMenuItemKeyArr[6][n] = 'P';
+	n++;
 	rMenu.m_nCustMenuItemFuncArr[6][n] = F_0; /* ------ */
 	rMenu.m_nCustMenuItemKeyArr[6][n] = '\0';
 	n++;
@@ -1404,12 +1413,6 @@ void CShareData::InitPopupMenu(DLLSHAREDATA* pShareData)
 	n++;
 	rMenu.m_nCustMenuItemFuncArr[6][n] = F_BOOKMARK_VIEW;
 	rMenu.m_nCustMenuItemKeyArr[6][n] = 'M';
-	n++;
-	rMenu.m_nCustMenuItemFuncArr[6][n] = F_BOOKMARK_PREV;
-	rMenu.m_nCustMenuItemKeyArr[6][n] = 'P';
-	n++;
-	rMenu.m_nCustMenuItemFuncArr[6][n] = F_BOOKMARK_NEXT;
-	rMenu.m_nCustMenuItemKeyArr[6][n] = 'N';
 	n++;
 	rMenu.m_nCustMenuItemFuncArr[6][n] = F_0; /* ------ */
 	rMenu.m_nCustMenuItemKeyArr[6][n] = '\0';
