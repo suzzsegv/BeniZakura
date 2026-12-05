@@ -1387,6 +1387,9 @@ void CShareData::InitPopupMenu(DLLSHAREDATA* pShareData)
 	rMenu.m_nCustMenuItemFuncArr[6][n] = F_0; /* ------ */
 	rMenu.m_nCustMenuItemKeyArr[6][n] = '\0';
 	n++;
+	rMenu.m_nCustMenuItemFuncArr[6][n] = F_DUPLICATELINE;
+	rMenu.m_nCustMenuItemKeyArr[6][n] = 'W';
+	n++;
 	rMenu.m_nCustMenuItemFuncArr[6][n] = F_LineDeleteToStart;
 	rMenu.m_nCustMenuItemKeyArr[6][n] = 'H';
 	n++;
