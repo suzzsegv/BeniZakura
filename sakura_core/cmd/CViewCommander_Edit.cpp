@@ -25,6 +25,7 @@
 #include "uiparts/CWaitCursor.h"
 #include "debug/CRunningTimer.h"
 #include "docplus/CModifyManager.h"
+#include "util/UndoLineModified.h"
 
 
 /* wchar_t1個分の文字を入力 */
@@ -288,6 +289,11 @@ void CViewCommander::Command_UNDO( void )
 
 	/* 現在のUndo対象の操作ブロックを返す */
 	if( NULL != ( pcOpeBlk = GetDocument()->m_cDocEditor.m_cOpeBuf.DoUndo( &bIsModified ) ) ){
+		// 戻した行の変更フラグを、操作の前の値に戻せるか (保存位置の側へ近づくアンドゥか)
+		CDocLineMgr* pDocLineMgr = &GetDocument()->m_cDocLineMgr;
+		const COpeBuf& rOpeBuf = GetDocument()->m_cDocEditor.m_cOpeBuf;
+		const bool canRestoreLineModified = CanRestoreLineModifiedOnUndo( rOpeBuf.GetCurrentPointer(), rOpeBuf.GetNoModifiedIndex() );
+
 		m_pCommanderView->SetDrawSwitch(false);	//	hor
 		nOpeBlkNum = pcOpeBlk->GetNum();
 		for( i = nOpeBlkNum - 1; i >= 0; i-- ){
@@ -310,6 +316,14 @@ void CViewCommander::Command_UNDO( void )
 				{
 					CInsertOpe* pcInsertOpe = static_cast<CInsertOpe*>(pcOpe);
 
+					// 操作の後の (挿入した) 行の変更フラグを記録する (リドゥで戻すため)
+					CModifyVisitor().GetLineModifiedRange(
+						pDocLineMgr,
+						pcInsertOpe->m_ptCaretPos_PHY_Before.GetY2(),
+						pcInsertOpe->m_ptCaretPos_PHY_After.GetY2() - pcInsertOpe->m_ptCaretPos_PHY_Before.GetY2() + 1,
+						&pcInsertOpe->m_lineModifiedAfter
+					);
+
 					/* 選択範囲の変更 */
 					m_pCommanderView->GetSelectionInfo().m_sSelectBgn.SetFrom(ptCaretPos_Before);
 					m_pCommanderView->GetSelectionInfo().m_sSelectBgn.SetTo(m_pCommanderView->GetSelectionInfo().m_sSelectBgn.GetFrom());
@@ -329,6 +343,16 @@ void CViewCommander::Command_UNDO( void )
 					/* 選択範囲の変更 */
 					m_pCommanderView->GetSelectionInfo().m_sSelectBgn.Clear(-1); //範囲選択(原点)
 					m_pCommanderView->GetSelectionInfo().m_sSelect.Clear(-1);
+
+					// 削除した後の 1 行の変更フラグを、操作の前の値に戻す
+					if( canRestoreLineModified ){
+						CModifyVisitor().SetLineModifiedRange(
+							pDocLineMgr,
+							pcInsertOpe->m_ptCaretPos_PHY_Before.GetY2(),
+							CLogicInt(1),
+							pcInsertOpe->m_lineModifiedBefore
+						);
+					}
 				}
 				break;
 			case OPE_DELETE:
@@ -337,6 +361,16 @@ void CViewCommander::Command_UNDO( void )
 
 					//2007.10.17 kobake メモリリークしてました。修正。
 					if( 0 < pcDeleteOpe->m_pcmemData.GetStringLength() ){
+						// 操作の後の (削除した後の) 行の変更フラグを記録する (リドゥで戻すため)
+						CModifyVisitor().GetLineModifiedRange(
+							pDocLineMgr,
+							pcDeleteOpe->m_ptCaretPos_PHY_Before.GetY2(),
+							CLogicInt(1),
+							&pcDeleteOpe->m_lineModifiedAfter
+						);
+						// 再挿入で変わる行の数 (再挿入の後にテキストを消去するため、先に数える)
+						const int insertedLineCount = CountTextLines( pcDeleteOpe->m_pcmemData.GetStringPtr(), pcDeleteOpe->m_pcmemData.GetStringLength() );
+
 						/* データ置換 削除&挿入にも使える */
 						CLayoutRange sRange;
 						sRange.Set(ptCaretPos_Before);
@@ -348,6 +382,16 @@ void CViewCommander::Command_UNDO( void )
 							false,										/*再描画するか否か*/
 							m_pCommanderView->m_bDoing_UndoRedo?NULL:GetOpeBlk()
 						);
+
+						// 再挿入した行の変更フラグを、操作の前の値に戻す
+						if( canRestoreLineModified ){
+							CModifyVisitor().SetLineModifiedRange(
+								pDocLineMgr,
+								pcDeleteOpe->m_ptCaretPos_PHY_Before.GetY2(),
+								CLogicInt(insertedLineCount),
+								pcDeleteOpe->m_lineModifiedBefore
+							);
+						}
 					}
 					pcDeleteOpe->m_pcmemData.Clear();
 				}
@@ -449,6 +493,11 @@ void CViewCommander::Command_REDO( void )
 
 	/* 現在のRedo対象の操作ブロックを返す */
 	if( NULL != ( pcOpeBlk = GetDocument()->m_cDocEditor.m_cOpeBuf.DoRedo( &bIsModified ) ) ){
+		// やり直した行の変更フラグを、操作の後の値に戻せるか (保存位置の側へ近づくリドゥか)
+		CDocLineMgr* pDocLineMgr = &GetDocument()->m_cDocLineMgr;
+		const COpeBuf& rOpeBuf = GetDocument()->m_cDocEditor.m_cOpeBuf;
+		const bool canRestoreLineModified = CanRestoreLineModifiedOnRedo( rOpeBuf.GetCurrentPointer(), rOpeBuf.GetNoModifiedIndex() );
+
 		m_pCommanderView->SetDrawSwitch(false);	// 2007.07.22 ryoji
 		nOpeBlkNum = pcOpeBlk->GetNum();
 		for( i = 0; i < nOpeBlkNum; ++i ){
@@ -478,6 +527,16 @@ void CViewCommander::Command_REDO( void )
 
 					//2007.10.17 kobake メモリリークしてました。修正。
 					if( 0 < pcInsertOpe->m_pcmemData.GetStringLength() ){
+						// 操作の前の (挿入する) 行の変更フラグを記録する (アンドゥで戻すため)
+						CModifyVisitor().GetLineModifiedRange(
+							pDocLineMgr,
+							pcInsertOpe->m_ptCaretPos_PHY_Before.GetY2(),
+							CLogicInt(1),
+							&pcInsertOpe->m_lineModifiedBefore
+						);
+						// 再挿入で変わる行の数 (再挿入の後にテキストを消去するため、先に数える)
+						const int insertedLineCount = CountTextLines( pcInsertOpe->m_pcmemData.GetStringPtr(), pcInsertOpe->m_pcmemData.GetStringLength() );
+
 						/* データ置換 削除&挿入にも使える */
 						CLayoutRange sRange;
 						sRange.Set(ptCaretPos_Before);
@@ -490,6 +549,15 @@ void CViewCommander::Command_REDO( void )
 							m_pCommanderView->m_bDoing_UndoRedo?NULL:GetOpeBlk()
 						);
 
+						// 再挿入した行の変更フラグを、操作の後の値に戻す
+						if( canRestoreLineModified ){
+							CModifyVisitor().SetLineModifiedRange(
+								pDocLineMgr,
+								pcInsertOpe->m_ptCaretPos_PHY_Before.GetY2(),
+								CLogicInt(insertedLineCount),
+								pcInsertOpe->m_lineModifiedAfter
+							);
+						}
 					}
 					pcInsertOpe->m_pcmemData.Clear();
 				}
@@ -497,6 +565,16 @@ void CViewCommander::Command_REDO( void )
 			case OPE_DELETE:
 				{
 					CDeleteOpe* pcDeleteOpe = static_cast<CDeleteOpe*>(pcOpe);
+
+					// 操作の前の (削除する) 行の変更フラグを記録する (アンドゥで戻すため)
+					// 削除の範囲の終わりが行末の改行の直後の場合 (行末で Delete キーを押した場合など)、範囲は同じ行の中で表されるが、次の行も結合される。
+					// このため 1 行多く記録する (アンドゥで戻す時は、削除したテキストの行の数に限る)
+					CModifyVisitor().GetLineModifiedRange(
+						pDocLineMgr,
+						pcDeleteOpe->m_ptCaretPos_PHY_Before.GetY2(),
+						pcDeleteOpe->m_ptCaretPos_PHY_To.GetY2() - pcDeleteOpe->m_ptCaretPos_PHY_Before.GetY2() + 2,
+						&pcDeleteOpe->m_lineModifiedBefore
+					);
 
 					GetDocument()->m_cLayoutMgr.LogicToLayout(
 						pcDeleteOpe->m_ptCaretPos_PHY_To,
@@ -512,6 +590,16 @@ void CViewCommander::Command_REDO( void )
 						false,
 						m_pCommanderView->m_bDoing_UndoRedo?NULL:GetOpeBlk()
 					);
+
+					// 削除した後の 1 行の変更フラグを、操作の後の値に戻す
+					if( canRestoreLineModified ){
+						CModifyVisitor().SetLineModifiedRange(
+							pDocLineMgr,
+							pcDeleteOpe->m_ptCaretPos_PHY_Before.GetY2(),
+							CLogicInt(1),
+							pcDeleteOpe->m_lineModifiedAfter
+						);
+					}
 				}
 				break;
 			case OPE_MOVECARET:

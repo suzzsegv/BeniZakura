@@ -162,6 +162,16 @@ void CEditView::InsertData_CEditView(
 	}
 
 
+	// 操作の前の、挿入する行の変更フラグを記録する (アンドゥで戻すため)
+	if( !m_bDoing_UndoRedo && pcOpe ){
+		CModifyVisitor().GetLineModifiedRange(
+			&m_pcEditDoc->m_cDocLineMgr,
+			pcOpe->m_ptCaretPos_PHY_Before.GetY2(),
+			CLogicInt(1),
+			&pcOpe->m_lineModifiedBefore
+		);
+	}
+
 	// 文字列挿入
 	CLayoutInt	nModifyLayoutLinesOld=CLayoutInt(0);
 	CLayoutInt	nInsLineNum;		/* 挿入によって増えたレイアウト行の数 */
@@ -355,6 +365,18 @@ void CEditView::DeleteData2(
 		CLayoutPoint( LineIndexToColumn( pcLayout, nIdxFrom ), _ptCaretPos.GetY2() ),
 		&changedPosition
 	);
+
+	// 操作の前の、削除する行の変更フラグを記録する (アンドゥで戻すため)
+	// 削除の範囲の終わりが行末の改行の直後の場合 (行末で Delete キーを押した場合など)、範囲は同じ行の中で表されるが、次の行も結合される。
+	// このため 1 行多く記録する (アンドゥで戻す時は、削除したテキストの行の数に限る)
+	if( pcOpe ){
+		CModifyVisitor().GetLineModifiedRange(
+			&m_pcEditDoc->m_cDocLineMgr,
+			pcOpe->m_ptCaretPos_PHY_Before.GetY2(),
+			pcOpe->m_ptCaretPos_PHY_To.GetY2() - pcOpe->m_ptCaretPos_PHY_Before.GetY2() + 2,
+			&pcOpe->m_lineModifiedBefore
+		);
+	}
 
 	/* データ削除 */
 	CLayoutInt	nModifyLayoutLinesOld;
@@ -746,6 +768,19 @@ void CEditView::ReplaceData_CEditView(
 	// 2009.07.18 ryoji 置換後→置換前に位置を変更（置換後だと反転が不正になって汚い Wiki BugReport/43）
 	GetSelectionInfo().DisableSelectArea( bRedraw );
 
+	// 置換の前の、置換する行の変更フラグを記録する (アンドゥで戻すため)
+	// 削除の範囲の終わりが行末の改行の直後の場合 (行末で Delete キーを押した場合など)、範囲は同じ行の中で表されるが、次の行も結合される。
+	// このため 1 行多く記録する (アンドゥで戻す時は、削除したテキストの行の数に限る)
+	std::vector<bool> lineModifiedBeforeReplace;
+	if( pcOpeBlk ){
+		CModifyVisitor().GetLineModifiedRange(
+			&m_pcEditDoc->m_cDocLineMgr,
+			sDelRangeLogic.GetFrom().GetY2(),
+			sDelRangeLogic.GetTo().GetY2() - sDelRangeLogic.GetFrom().GetY2() + 2,
+			&lineModifiedBeforeReplace
+		);
+	}
+
 	/* 文字列置換 */
 	LayoutReplaceArg LRArg;
 	LRArg.sDelRange    = sDelRange;		//!< 削除範囲レイアウト
@@ -839,11 +874,14 @@ void CEditView::ReplaceData_CEditView(
 		*pcmemCopyOfDeleted = pcMemDeleted;
 	}
 
+	bool isDeleteOpeAppended = false;
 	if( pcOpeBlk && 0 < pcMemDeleted.GetStringLength() ){
 		pcDeleteOpe->m_nDataLen = pcMemDeleted.GetStringLength();	/* 操作に関連するデータのサイズ */
 		pcDeleteOpe->m_pcmemData = pcMemDeleted;					/* 操作に関連するデータ */
+		pcDeleteOpe->m_lineModifiedBefore = lineModifiedBeforeReplace;
 		/* 操作の追加 */
 		pcOpeBlk->AppendOpe( pcDeleteOpe );
+		isDeleteOpeAppended = true;
 	}
 	pcMemDeleted.Clear();
 
@@ -852,6 +890,13 @@ void CEditView::ReplaceData_CEditView(
 		CInsertOpe* pcInsertOpe = new CInsertOpe();
 		pcInsertOpe->m_ptCaretPos_PHY_Before = sDelRangeLogic.GetFrom();	// 2009.07.18 ryoji レイアウトは変化するのに以前のsDelRangeからLayoutToLogicで計算していたバグを修正
 		m_pcEditDoc->m_cLayoutMgr.LayoutToLogic(LRArg.ptLayoutNew,   &pcInsertOpe->m_ptCaretPos_PHY_After);
+		// 削除の操作を記録した場合、挿入の前の行は削除で変更された状態のため、変更ありとする
+		if( isDeleteOpeAppended ){
+			pcInsertOpe->m_lineModifiedBefore.assign( 1, true );
+		}
+		else{
+			pcInsertOpe->m_lineModifiedBefore = lineModifiedBeforeReplace;
+		}
 
 		/* 操作の追加 */
 		pcOpeBlk->AppendOpe( pcInsertOpe );

@@ -65,6 +65,10 @@ bool COpeBuf::AppendOpeBlk( COpeBlk* pcOpeBlk )
 	/* 現在位置より後ろ（アンドゥ対象）がある場合は、消去 */
 	int size = (int)m_vCOpeBlkArr.size();
 	if( m_nCurrentPointer < size ){
+		// 保存位置が消す範囲にある場合は、保存した状態に戻れなくなるため、保存位置を無効にする
+		if( m_nCurrentPointer < m_nNoModifiedIndex ){
+			m_nNoModifiedIndex = -1;
+		}
 		for( int i = m_nCurrentPointer; i < size; ++i ){
 			SAFE_DELETE(m_vCOpeBlkArr[i]);
 		}

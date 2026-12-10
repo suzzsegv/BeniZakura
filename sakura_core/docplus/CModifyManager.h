@@ -57,6 +57,18 @@ public:
 	//状態
 	bool IsLineModified(const CDocLine* pcDocLine) const;
 	void SetLineModified(CDocLine* pcDocLine, bool bModified);
+	void GetLineModifiedRange(
+		const CDocLineMgr*	pDocLineMgr,
+		CLogicInt			firstLine,
+		CLogicInt			lineCount,
+		std::vector<bool>*	pLineModified
+	) const;
+	void SetLineModifiedRange(
+		CDocLineMgr*				pDocLineMgr,
+		CLogicInt					firstLine,
+		CLogicInt					maxLineCount,
+		const std::vector<bool>&	rLineModified
+	);
 
 	//一括操作
 	void ResetAllModifyFlag(CDocLineMgr* pcDocLineMgr);	// 行変更状態をすべてリセット

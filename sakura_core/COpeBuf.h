@@ -40,6 +40,7 @@ public:
 	bool IsEnableUndo();						//!< Undo可能な状態か
 	bool IsEnableRedo();						//!< Redo可能な状態か
 	int GetCurrentPointer( void ) const { return m_nCurrentPointer; }	/* 現在位置を返す */	// 2007.12.09 ryoji
+	int GetNoModifiedIndex( void ) const { return m_nNoModifiedIndex; }	//!< 保存位置 (ファイルを開いた・保存した時点の位置) を返す。無効の場合は -1
 
 	//操作
 	void ClearAll();							//!< 全要素のクリア

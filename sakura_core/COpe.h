@@ -50,6 +50,8 @@ private:
 public:
 	CLogicPoint	m_ptCaretPos_PHY_Before;	//!< キャレット位置。文字単位。			[共通]
 	CLogicPoint	m_ptCaretPos_PHY_After;		//!< キャレット位置。文字単位。			[共通]
+	std::vector<bool>	m_lineModifiedBefore;	//!< 操作の前の、操作で変わる行の変更フラグ (操作の開始行から順に)	[DELETE/INSERT]
+	std::vector<bool>	m_lineModifiedAfter;	//!< 操作の後の、操作で変わった行の変更フラグ (操作の開始行から順に。アンドゥの直前に記録)	[DELETE/INSERT]
 };
 
 //!削除
