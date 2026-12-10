@@ -2426,6 +2426,7 @@ BEGIN
     F_EXEC_EXPLORER         "Explorer 起動"
     F_EXEC_CALC             "電卓"
     F_EXEC_CMD_PROMPT       "コマンドプロンプト"
+    F_CLANG_FORMAT          "整形 (clang-format)"
 END
 
 STRINGTABLE

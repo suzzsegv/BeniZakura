@@ -364,6 +364,7 @@ public:
 	void CViewCommander::Command_ExecCommandPrompt( void );
 	void CViewCommander::Command_ExecExplorer( void );
 	void CViewCommander::Command_ExecThgAnnotate( void );
+	void Command_ClangFormat( void );	/* 整形 (clang-format) */
 
 
 	/* カスタムメニュー */

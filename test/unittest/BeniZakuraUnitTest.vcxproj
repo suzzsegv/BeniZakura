@@ -83,6 +83,8 @@
     <ClCompile Include="..\..\sakura_core\uiparts\DarkModeColor.cpp" />
     <ClCompile Include="..\..\sakura_core\uiparts\MenuLabel.cpp" />
     <ClCompile Include="..\..\sakura_core\func\FunctionKeyMenu.cpp" />
+    <ClCompile Include="..\..\sakura_core\util\ClangFormat.cpp" />
+    <ClCompile Include="..\..\sakura_core\util\LineDiff.cpp" />
     <ClCompile Include="..\..\sakura_core\util\CGitIgnore.cpp" />
     <ClCompile Include="..\..\sakura_core\util\CHgIgnore.cpp" />
     <ClCompile Include="..\..\sakura_core\util\CVcsIgnore.cpp" />
@@ -91,6 +93,8 @@
     <ClCompile Include="DarkModeColorTest.cpp" />
     <ClCompile Include="MenuLabelTest.cpp" />
     <ClCompile Include="FunctionKeyMenuTest.cpp" />
+    <ClCompile Include="ClangFormatTest.cpp" />
+    <ClCompile Include="LineDiffTest.cpp" />
     <ClCompile Include="CGitIgnoreTest.cpp" />
     <ClCompile Include="CHgIgnoreTest.cpp" />
     <ClCompile Include="CVcsIgnoreTest.cpp" />
@@ -101,6 +105,8 @@
     <ClInclude Include="..\..\sakura_core\uiparts\DarkModeColor.h" />
     <ClInclude Include="..\..\sakura_core\uiparts\MenuLabel.h" />
     <ClInclude Include="..\..\sakura_core\func\FunctionKeyMenu.h" />
+    <ClInclude Include="..\..\sakura_core\util\ClangFormat.h" />
+    <ClInclude Include="..\..\sakura_core\util\LineDiff.h" />
     <ClInclude Include="..\..\sakura_core\util\CGitIgnore.h" />
     <ClInclude Include="..\..\sakura_core\util\CHgIgnore.h" />
     <ClInclude Include="..\..\sakura_core\util\CVcsIgnore.h" />

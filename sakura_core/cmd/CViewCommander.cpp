@@ -574,6 +574,10 @@ BOOL CViewCommander::HandleCommand(
 		Command_ExecThgAnnotate();
 		break;
 
+	case F_CLANG_FORMAT:	/* 整形 (clang-format) */
+		Command_ClangFormat();
+		break;
+
 
 	/* カスタムメニュー */
 	case F_MENU_RBUTTON:	/* 右クリックメニュー */

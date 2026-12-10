@@ -591,7 +591,7 @@ const KeyData BenizakuraDefaultKeyBindTable[] = {
 	/* アルファベット */
 	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
 	{ 'A',		L"A",			F_0,				F_0,				F_SELECTALL,				F_EXEC_THG_ANNOTATE,F_0,					F_0,				F_0,					F_0				},
-	{ 'B',		L"B",			F_0,				F_0,				F_DUPLICATELINE,			F_0,				F_0,					F_0,				F_0,					F_0				},
+	{ 'B',		L"B",			F_0,				F_0,				F_DUPLICATELINE,			F_CLANG_FORMAT,		F_0,					F_0,				F_0,					F_0				},
 	{ 'C',		L"C",			F_0,				F_0,				F_COPY,						F_GOFILEEND,		F_0,					F_0,				F_0,					F_0				},
 	{ 'D',		L"D",			F_0,				F_0,				F_WordDelete,				F_0,				F_0,					F_0,				F_0,					F_0				},
 	{ 'E',		L"E",			F_0,				F_0,				F_WINLIST,					F_0,				F_0,					F_0,				F_0,					F_0				},

@@ -226,6 +226,10 @@
     <ClInclude Include="..\sakura_core\env\CTagJumpManager.h" />
     <ClInclude Include="..\sakura_core\env\DLLSHAREDATA.h" />
     <ClInclude Include="..\sakura_core\util\CGitIgnore.h" />
+    <ClInclude Include="..\sakura_core\util\ClangFormat.h" />
+    <ClInclude Include="..\sakura_core\util\ExecutableSearch.h" />
+    <ClInclude Include="..\sakura_core\util\LineDiff.h" />
+    <ClInclude Include="..\sakura_core\util\ProcessRunner.h" />
     <ClInclude Include="..\sakura_core\util\CHgIgnore.h" />
     <ClInclude Include="..\sakura_core\util\CVcsIgnore.h" />
     <ClInclude Include="..\sakura_core\util\TabEolDispCycle.h" />
@@ -558,6 +562,14 @@
     <ClCompile Include="..\sakura_core\util\CGitIgnore.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="..\sakura_core\util\ClangFormat.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\sakura_core\util\ExecutableSearch.cpp" />
+    <ClCompile Include="..\sakura_core\util\LineDiff.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\sakura_core\util\ProcessRunner.cpp" />
     <ClCompile Include="..\sakura_core\util\CHgIgnore.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -805,6 +817,7 @@
     <ClCompile Include="..\sakura_core\cmd\CViewCommander_Grep.cpp" />
     <ClCompile Include="..\sakura_core\cmd\CViewCommander_Insert.cpp" />
     <ClCompile Include="..\sakura_core\cmd\CViewCommander_Macro.cpp" />
+    <ClCompile Include="..\sakura_core\cmd\CViewCommander_ClangFormat.cpp" />
     <ClCompile Include="..\sakura_core\cmd\CViewCommander_ModeChange.cpp" />
     <ClCompile Include="..\sakura_core\cmd\CViewCommander_Outline.cpp" />
     <ClCompile Include="..\sakura_core\cmd\CViewCommander_Search.cpp" />
