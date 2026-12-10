@@ -24,6 +24,7 @@
 #include "view/CRuler.h"
 #include "uiparts/CWaitCursor.h"
 #include "debug/CRunningTimer.h"
+#include "docplus/CModifyManager.h"
 
 
 /* wchar_t1個分の文字を入力 */
@@ -374,6 +375,10 @@ void CViewCommander::Command_UNDO( void )
 
 		/* Undo後の変更フラグ */
 		GetDocument()->m_cDocEditor.SetModified(bIsModified,true);	//	Jan. 22, 2002 genta
+		if( !bIsModified ){
+			// ファイルを開いた (保存した) ときの内容に戻ったので、全行の変更マークを消す
+			CModifyVisitor().ResetAllModifyFlag( &GetDocument()->m_cDocLineMgr );
+		}
 
 		m_pCommanderView->m_bDoing_UndoRedo = FALSE;	/* アンドゥ・リドゥの実行中か */
 
@@ -530,6 +535,10 @@ void CViewCommander::Command_REDO( void )
 
 		/* Redo後の変更フラグ */
 		GetDocument()->m_cDocEditor.SetModified(bIsModified,true);	//	Jan. 22, 2002 genta
+		if( !bIsModified ){
+			// ファイルを開いた (保存した) ときの内容に戻ったので、全行の変更マークを消す
+			CModifyVisitor().ResetAllModifyFlag( &GetDocument()->m_cDocLineMgr );
+		}
 
 		m_pCommanderView->m_bDoing_UndoRedo = FALSE;	/* アンドゥ・リドゥの実行中か */
 
