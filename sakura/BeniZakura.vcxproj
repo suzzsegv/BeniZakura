@@ -228,6 +228,7 @@
     <ClInclude Include="..\sakura_core\util\CGitIgnore.h" />
     <ClInclude Include="..\sakura_core\util\ClangFormat.h" />
     <ClInclude Include="..\sakura_core\util\ExecutableSearch.h" />
+    <ClInclude Include="..\sakura_core\util\FolderList.h" />
     <ClInclude Include="..\sakura_core\util\LineDiff.h" />
     <ClInclude Include="..\sakura_core\util\UndoLineModified.h" />
     <ClInclude Include="..\sakura_core\util\ProcessRunner.h" />
@@ -567,6 +568,9 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\sakura_core\util\ExecutableSearch.cpp" />
+    <ClCompile Include="..\sakura_core\util\FolderList.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="..\sakura_core\util\LineDiff.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>

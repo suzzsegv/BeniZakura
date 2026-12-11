@@ -42,7 +42,6 @@
 #include "util/LineDiff.h"
 #include "util/ExecutableSearch.h"
 #include "util/ProcessRunner.h"
-#include "util/module.h"
 #include "util/MessageBoxF.h"
 #include <algorithm>
 #include <string>
@@ -291,16 +290,9 @@ void CViewCommander::Command_ClangFormat(void)
 
 	// clang-format.exe を探す (紅桜のフォルダ → PATH の絶対パスのフォルダ)
 	std::wstring executablePath;
-	{
-		wchar_t exeFolderPath[_MAX_PATH];
-		GetExedir( exeFolderPath, L"clang-format.exe" );
-		const DWORD attributes = ::GetFileAttributesW( exeFolderPath );
-		if( INVALID_FILE_ATTRIBUTES != attributes && 0 == ( attributes & FILE_ATTRIBUTE_DIRECTORY ) ){
-			executablePath = exeFolderPath;
-		}else if( !FindExecutableInAbsolutePath( L"clang-format.exe", &executablePath ) ){
-			ErrorMessage( m_pCommanderView->GetHwnd(), L"clang-format.exe が見つかりません。" );
-			return;
-		}
+	if( !FindExecutableInEditorFolderOrPath( L"clang-format.exe", &executablePath ) ){
+		ErrorMessage( m_pCommanderView->GetHwnd(), L"clang-format.exe が見つかりません。" );
+		return;
 	}
 
 	// 文書全体の文字列と、各行 (改行を含む) と、各行の先頭の位置

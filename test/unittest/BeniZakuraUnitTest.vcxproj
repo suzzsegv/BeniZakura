@@ -84,6 +84,7 @@
     <ClCompile Include="..\..\sakura_core\uiparts\MenuLabel.cpp" />
     <ClCompile Include="..\..\sakura_core\func\FunctionKeyMenu.cpp" />
     <ClCompile Include="..\..\sakura_core\util\ClangFormat.cpp" />
+    <ClCompile Include="..\..\sakura_core\util\FolderList.cpp" />
     <ClCompile Include="..\..\sakura_core\util\LineDiff.cpp" />
     <ClCompile Include="..\..\sakura_core\util\UndoLineModified.cpp" />
     <ClCompile Include="..\..\sakura_core\util\CGitIgnore.cpp" />
@@ -95,6 +96,7 @@
     <ClCompile Include="MenuLabelTest.cpp" />
     <ClCompile Include="FunctionKeyMenuTest.cpp" />
     <ClCompile Include="ClangFormatTest.cpp" />
+    <ClCompile Include="FolderListTest.cpp" />
     <ClCompile Include="LineDiffTest.cpp" />
     <ClCompile Include="UndoLineModifiedTest.cpp" />
     <ClCompile Include="CGitIgnoreTest.cpp" />
@@ -108,6 +110,7 @@
     <ClInclude Include="..\..\sakura_core\uiparts\MenuLabel.h" />
     <ClInclude Include="..\..\sakura_core\func\FunctionKeyMenu.h" />
     <ClInclude Include="..\..\sakura_core\util\ClangFormat.h" />
+    <ClInclude Include="..\..\sakura_core\util\FolderList.h" />
     <ClInclude Include="..\..\sakura_core\util\LineDiff.h" />
     <ClInclude Include="..\..\sakura_core\util\UndoLineModified.h" />
     <ClInclude Include="..\..\sakura_core\util\CGitIgnore.h" />

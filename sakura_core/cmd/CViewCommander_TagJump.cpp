@@ -31,6 +31,7 @@
 #include "CEditApp.h"
 #include "util/window.h"
 #include "util/module.h"
+#include "util/ExecutableSearch.h"
 #include "util/string_ex2.h"
 #include "env/CSakuraEnvironment.h"
 #include "CGrepAgent.h"
@@ -231,14 +232,10 @@ bool CViewCommander::Command_TagsMake( void )
 	if( !cDlgTagsMake.DoModal( G_AppInstance(), m_pCommanderView->GetHwnd(), 0, szTargetPath ) ) return false;
 
 	WCHAR	cmdline[1024];
-	/* exeのあるフォルダ */
-	WCHAR	szExeFolder[_MAX_PATH + 1];
 
-	GetExedir( cmdline, CTAGS_COMMAND );
-	SplitPath_FolderAndFile( cmdline, szExeFolder, NULL );
-
-	//ctags.exeの存在チェック
-	if( -1 == ::GetFileAttributes( cmdline ) )
+	//ctags.exe を紅桜のフォルダから探す
+	std::wstring ctagsPath;
+	if( !FindExecutableInEditorFolder( CTAGS_COMMAND, &ctagsPath ) )
 	{
 		WarningMessage( m_pCommanderView->GetHwnd(), L"タグ作成コマンド実行は失敗しました。\n\nCTAGS.EXE が見つかりません。" );
 		return false;
@@ -258,7 +255,7 @@ bool CViewCommander::Command_TagsMake( void )
 	sOptions += L" *";	//配下のすべてのファイル
 
 	//コマンドライン文字列作成(MAX:1024)
-	//	"<szCmdDir>\cmd.exe" /D /C ""<szExeFolder>\ctags.exe" <options>"
+	//	"<szCmdDir>\cmd.exe" /D /C ""<ctagsPath>" <options>"
 	//	cmdline に収まらない場合は実行しない (バッファオーバーフロー防止)
 	{
 		// 2010.08.28 Moca システムディレクトリ付加
@@ -269,9 +266,7 @@ bool CViewCommander::Command_TagsMake( void )
 		sCmdLine += szCmdDir;
 		//	2006.08.04 genta add /D to disable autorun
 		sCmdLine += L"\\cmd.exe\" /D /C \"\"";
-		sCmdLine += szExeFolder;	//sakura.exeパス
-		sCmdLine += L"\\";
-		sCmdLine += CTAGS_COMMAND;	//ctags.exe
+		sCmdLine += ctagsPath;		//ctags.exe のフルパス
 		sCmdLine += L"\" ";
 		sCmdLine += sOptions;		//ctagsオプション
 		sCmdLine += L"\"";

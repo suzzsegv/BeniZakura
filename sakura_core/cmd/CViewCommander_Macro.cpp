@@ -28,6 +28,7 @@
 #include "CEditApp.h"
 #include "recent/CRecentCurDir.h"
 #include "util/module.h"
+#include "util/ExecutableSearch.h"
 #include "env/CShareData.h"
 #include "env/CSakuraEnvironment.h"
 
@@ -531,41 +532,8 @@ void CViewCommander::Command_ExecThgAnnotate( void )
 	// thg.exe を PATH 環境変数に指定された絶対パスのフォルダからのみ検索する。
 	// (CreateProcess に "thg.exe" を相対名で渡すと、カレントディレクトリなどに
 	//  置かれた同名の実行ファイルが起動されてしまう恐れがあるため)
-	std::wstring ThgPath;
-	{
-		DWORD EnvLen = ::GetEnvironmentVariableW( L"PATH", NULL, 0 );
-		std::vector<wchar_t> EnvPath( EnvLen + 1, L'\0' );
-		if( EnvLen != 0 ){
-			::GetEnvironmentVariableW( L"PATH", &EnvPath[0], EnvLen );
-		}
-		const wchar_t* p = &EnvPath[0];
-		while( *p != L'\0' && ThgPath.empty() ){
-			const wchar_t* pEnd = wcschr( p, L';' );
-			if( pEnd == NULL ){
-				pEnd = p + wcslen( p );
-			}
-			std::wstring Dir( p, pEnd );
-			p = ( *pEnd == L';' ) ? pEnd + 1 : pEnd;
-
-			// 前後の " を取り除く
-			if( 2 <= Dir.length() && Dir[0] == L'"' && Dir[Dir.length() - 1] == L'"' ){
-				Dir = Dir.substr( 1, Dir.length() - 2 );
-			}
-			// 相対パス(".", 空文字列など)は対象外
-			if( Dir.empty() || _IS_REL_PATH( Dir.c_str() ) ){
-				continue;
-			}
-			if( Dir[Dir.length() - 1] != L'\\' ){
-				Dir += L'\\';
-			}
-			std::wstring Candidate = Dir + L"thg.exe";
-			DWORD Attr = ::GetFileAttributesW( Candidate.c_str() );
-			if( Attr != INVALID_FILE_ATTRIBUTES && ( Attr & FILE_ATTRIBUTE_DIRECTORY ) == 0 ){
-				ThgPath = Candidate;
-			}
-		}
-	}
-	if( ThgPath.empty() ){
+	std::wstring thgPath;
+	if( !FindExecutableInPath( L"thg.exe", &thgPath ) ){
 		WarningMessage( m_pCommanderView->GetHwnd(), L"TortoiseHg annotate の起動に失敗しました。\n\nthg.exe が見つかりません。" );
 		return;
 	}
@@ -578,7 +546,7 @@ void CViewCommander::Command_ExecThgAnnotate( void )
 
 	std::wstring CmdLineStr;
 	CmdLineStr += L"\"";
-	CmdLineStr += ThgPath;
+	CmdLineStr += thgPath;
 	CmdLineStr += L"\" annotate --line ";
 	CmdLineStr += LineNumber;
 	CmdLineStr += L" -- \"";
@@ -592,7 +560,7 @@ void CViewCommander::Command_ExecThgAnnotate( void )
 
 	succeeded = CreateProcessW
 		(
-			ThgPath.c_str(),
+			thgPath.c_str(),
 			&CommandLine[0],
 			NULL,
 			NULL,

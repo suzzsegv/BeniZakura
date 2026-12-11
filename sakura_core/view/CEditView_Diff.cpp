@@ -48,6 +48,7 @@
 #include "uiparts/CWaitCursor.h"
 #include "util/module.h"
 #include "util/file.h"
+#include "util/ExecutableSearch.h"
 #include "window/CEditWnd.h"
 #include "io/CTextStream.h"
 #include "CWriteManager.h"
@@ -92,16 +93,12 @@ void CEditView::ViewDiffInfo(
 	CWaitCursor	cWaitCursor( this->GetHwnd() );
 	int		nFlgFile12 = 1;
 
-	/* exeのあるフォルダ */
-	WCHAR	szExeFolder[_MAX_PATH + 1];
-
 	WCHAR	cmdline[1024];
-	GetExedir( cmdline, L"diff.exe" );
-	SplitPath_FolderAndFile( cmdline, szExeFolder, NULL );
 
 	//	From Here Dec. 28, 2002 MIK
-	//	diff.exeの存在チェック
-	if( INVALID_FILE_ATTRIBUTES == ::GetFileAttributes( cmdline ) )
+	//	diff.exe を紅桜のフォルダから探す
+	std::wstring diffPath;
+	if( !FindExecutableInEditorFolder( L"diff.exe", &diffPath ) )
 	{
 		WarningMessage( GetHwnd(), L"差分コマンド実行は失敗しました。\n\nDIFF.EXE が見つかりません。" );
 		return;
@@ -164,16 +161,14 @@ void CEditView::ViewDiffInfo(
 		WCHAR szCmdDir[_MAX_PATH];
 
 		//コマンドライン文字列作成(MAX:1024)
-		//	"<szCmdDir>\cmd.exe" /C ""<szExeFolder>\diff.exe" <szOption> "<旧ファイル>" "<新ファイル>""
+		//	"<szCmdDir>\cmd.exe" /C ""<diffPath>" <szOption> "<旧ファイル>" "<新ファイル>""
 		//	cmdline に収まらない場合は実行しない (バッファオーバーフロー防止)
 		::GetSystemDirectory(szCmdDir, _countof(szCmdDir));
 		std::wstring sCmdLine;
 		sCmdLine += L"\"";
 		sCmdLine += szCmdDir;
 		sCmdLine += L"\\cmd.exe\" /C \"\"";
-		sCmdLine += szExeFolder;	//sakura.exeパス
-		sCmdLine += L"\\";
-		sCmdLine += L"diff.exe";	//diff.exe
+		sCmdLine += diffPath;		//diff.exe のフルパス
 		sCmdLine += L"\" ";
 		sCmdLine += szOption;		//diffオプション
 		sCmdLine += L" \"";

@@ -1,10 +1,11 @@
 /*!
  *	@file
- *	@brief	環境変数 PATH からの実行ファイルの検索
+ *	@brief	外部の実行ファイルの検索
  *
- * 環境変数 PATH のうち絶対パスのフォルダからだけ、実行ファイルを探す。
+ * 外部の実行ファイルを、探す場所ごとの関数で探す。
+ * 紅桜のフォルダ (同梱の実行ファイル)、環境変数 PATH のうち絶対パスのフォルダ、その両方の順、の 3 通りがある。
  * 相対名で CreateProcess() に渡すと、カレントディレクトリなどに置かれた同名の実行ファイルが
- * 起動される恐れがあるため、絶対パスで起動するために使う (Command_ExecThgAnnotate() と同じ探し方)。
+ * 起動される恐れがあるため、見つけたフルパスで起動するために使う。
  *
  *	@author	Claude Opus 5.5
  *	@date	2026/12/09 新規作成
@@ -35,19 +36,36 @@
 
 #include "StdAfx.h"
 #include "util/ExecutableSearch.h"
+#include "util/FolderList.h"
 #include "util/file.h"
+#include "util/module.h"
 #include <vector>
 
 /*!
- * FindExecutableInAbsolutePath - 環境変数 PATH の絶対パスのフォルダから、実行ファイルを探す
+ * IsExecutableFile - 指定したパスに、実行ファイルの候補となるファイルがあるか調べる
  *
- * PATH を ';' で分け、前後の '"' を除き、相対パスのフォルダ (".", 空文字列など) は対象外とする。
+ * GetFileAttributesW() で、存在して、フォルダではないことを確かめる。
+ *
+ *	@return true: ファイルがある / false: ない、またはフォルダ
+ */
+static bool IsExecutableFile(
+	const std::wstring&	rPath			//!< [in] 調べるパス
+)
+{
+	const DWORD attributes = ::GetFileAttributesW( rPath.c_str() );
+	return INVALID_FILE_ATTRIBUTES != attributes && 0 == ( attributes & FILE_ATTRIBUTE_DIRECTORY );
+}
+
+/*!
+ * FindExecutableInPath - 環境変数 PATH の絶対パスのフォルダから、実行ファイルを探す
+ *
+ * PATH を SplitFolderList() でフォルダに分け、相対パスのフォルダ (".", "bin" など) は探さない。
  * カレントディレクトリなどに置かれた同名の実行ファイルを起動しないためである。
  *
  *	@return true: 見つかった / false: 見つからない
  */
-bool FindExecutableInAbsolutePath(
-	const std::wstring&	rFileName,		//!< [in] 実行ファイルの名前 (例: L"clang-format.exe")
+bool FindExecutableInPath(
+	const std::wstring&	rFileName,		//!< [in] 実行ファイルの名前 (例: L"thg.exe")
 	std::wstring*		pFullPath		//!< [out] 見つかった実行ファイルのパス
 )
 {
@@ -58,32 +76,61 @@ bool FindExecutableInAbsolutePath(
 	std::vector<wchar_t> environmentPath( environmentLength + 1, L'\0' );
 	::GetEnvironmentVariableW( L"PATH", &environmentPath[0], environmentLength );
 
-	const wchar_t* pCurrent = &environmentPath[0];
-	while( L'\0' != *pCurrent ){
-		const wchar_t* pEnd = wcschr( pCurrent, L';' );
-		if( NULL == pEnd ){
-			pEnd = pCurrent + wcslen( pCurrent );
-		}
-		std::wstring folder( pCurrent, pEnd );
-		pCurrent = ( L';' == *pEnd ) ? pEnd + 1 : pEnd;
-
-		// 前後の " を取り除く
-		if( 2 <= folder.length() && L'"' == folder[0] && L'"' == folder[folder.length() - 1] ){
-			folder = folder.substr( 1, folder.length() - 2 );
-		}
-		// 相対パス (".", 空文字列など) は対象外
-		if( folder.empty() || _IS_REL_PATH( folder.c_str() ) ){
+	const std::vector<std::wstring> folders = SplitFolderList( &environmentPath[0] );
+	for( size_t i = 0; i < folders.size(); i++ ){
+		std::wstring folder = folders[i];
+		if( _IS_REL_PATH( folder.c_str() ) ){
 			continue;
 		}
 		if( L'\\' != folder[folder.length() - 1] ){
 			folder += L'\\';
 		}
 		const std::wstring candidate = folder + rFileName;
-		const DWORD attributes = ::GetFileAttributesW( candidate.c_str() );
-		if( INVALID_FILE_ATTRIBUTES != attributes && 0 == ( attributes & FILE_ATTRIBUTE_DIRECTORY ) ){
+		if( IsExecutableFile( candidate ) ){
 			*pFullPath = candidate;
 			return true;
 		}
 	}
 	return false;
+}
+
+/*!
+ * FindExecutableInEditorFolder - 紅桜のフォルダから、実行ファイルを探す
+ *
+ * 紅桜の実行ファイル (BeniZakura.exe) と同じフォルダに、指定した名前のファイルがあるかを調べる。
+ * 同じ名前のフォルダは、実行ファイルとみなさない。
+ *
+ *	@return true: 見つかった / false: 見つからない
+ */
+bool FindExecutableInEditorFolder(
+	const std::wstring&	rFileName,		//!< [in] 実行ファイルの名前 (例: L"diff.exe")
+	std::wstring*		pFullPath		//!< [out] 見つかった実行ファイルのパス
+)
+{
+	wchar_t candidate[_MAX_PATH];
+	GetExedir( candidate, rFileName.c_str() );
+	if( !IsExecutableFile( candidate ) ){
+		return false;
+	}
+	*pFullPath = candidate;
+	return true;
+}
+
+/*!
+ * FindExecutableInEditorFolderOrPath - 紅桜のフォルダ、環境変数 PATH の絶対パスのフォルダの順に、実行ファイルを探す
+ *
+ * 紅桜のフォルダを先に探すため、紅桜に同梱した実行ファイルを、PATH にあるものより優先して使う。
+ * PATH の相対パスのフォルダは探さない (FindExecutableInPath() と同じ)。
+ *
+ *	@return true: 見つかった / false: 見つからない
+ */
+bool FindExecutableInEditorFolderOrPath(
+	const std::wstring&	rFileName,		//!< [in] 実行ファイルの名前 (例: L"clang-format.exe")
+	std::wstring*		pFullPath		//!< [out] 見つかった実行ファイルのパス
+)
+{
+	if( FindExecutableInEditorFolder( rFileName, pFullPath ) ){
+		return true;
+	}
+	return FindExecutableInPath( rFileName, pFullPath );
 }
