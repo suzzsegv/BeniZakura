@@ -125,6 +125,11 @@ void SessionStore::restore(CEditWnd* pEditWnd, EditInfo* pEditInfo)
 		return;
 	}
 
+	// 復元中であることを共有メモリに記録する
+	// 復元で開くファイルは、すべて裏のタブとして開かれ、起動元のこのウィンドウ (起動時に指定したファイル、または (無題)) が
+	// 表示されたまま前面に残る (新しいエディタは、一覧への登録の前にこの記録を読む)
+	pShareData->m_sFlags.sessionRestoringWindow = pEditWnd->GetHwnd();
+
 	EditInfo resoreFileInfo = *pEditInfo;
 	wchar_t fullPathFileName[_MAX_PATH + 1];
 	bool succeeded;
@@ -147,13 +152,9 @@ void SessionStore::restore(CEditWnd* pEditWnd, EditInfo* pEditInfo)
 	}
 	fileClose();
 
-	/* ファイル名を指定して起動された場合には、指定ファイルのウィンドウをアクティブに変更する */
-	if(pEditInfo->m_szPath[0] != L'\0'){
-		HWND hwndOwner;
-		if(CShareData::getInstance()->IsPathOpened(pEditInfo->m_szPath, &hwndOwner)){
-			ActivateFrameWindow(hwndOwner);
-		}
-	}
+	// 復元中の記録を消す
+	// 最後に開いたエディタも、一覧への登録の前に記録を読んでいる (OPEN_WAIT_REGISTERED で登録まで待っているため)
+	pShareData->m_sFlags.sessionRestoringWindow = NULL;
 
 	pShareData->m_sFlags.sessionSaved = false;
 

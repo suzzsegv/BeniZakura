@@ -1,7 +1,9 @@
 #include "StdAfx.h"
+#include "util/WindowSwitchTrace.h"	// タブまとめ表示の切り替えの調査用 (BZ_TRACE_ENABLED で有効にする)
 #include "env/CShareData.h"
 #include "env/DLLSHAREDATA.h"
 #include "env/CSakuraEnvironment.h"
+#include "env/CAppNodeManager.h"
 #include <limits.h>
 #include "window.h"
 
@@ -97,11 +99,28 @@ BOOL BlockingHook( HWND hwndDlgCancel )
 
 
 
+/*!
+ * CanBecomeForeground - 自分のプロセスが前面になれるかを返す
+ *
+ * AllowSetForegroundWindow() に自分のプロセスを指定し、成功するかで判定する。
+ * AllowSetForegroundWindow() は、呼び出したプロセスが前面を設定できる場合だけ成功する。
+ * ウィンドウのアクティブ状態・Z オーダーは変えない。
+ *
+ *	@return	true: 前面になれる / false: 前面になれない
+ */
+bool CanBecomeForeground()
+{
+	return ::AllowSetForegroundWindow( ::GetCurrentProcessId() ) != FALSE;
+}
+
 /** フレームウィンドウをアクティブにする
 	@date 2007.11.07 ryoji 対象がdisableのときは最近のポップアップをフォアグラウンド化する．
 		（モーダルダイアログやメッセージボックスを表示しているようなとき）
+	@return ACTIVATE_FRAME_WINDOW_RESULT__ACTIVATED: アクティブにする処理を行った /
+		ACTIVATE_FRAME_WINDOW_RESULT__CANNOT_BECOME_FOREGROUND: タブまとめ表示で、呼び出したプロセスが前面になれないため、何もしなかった /
+		ACTIVATE_FRAME_WINDOW_RESULT__SWITCHING_IN_PROGRESS: タブまとめ表示で、ほかの編集ウィンドウへの切り替えの最中のため、何もしなかった
 */
-void ActivateFrameWindow( HWND hwnd )
+ActivateFrameWindowResult ActivateFrameWindow( HWND hwnd )
 {
 	// 編集ウィンドウでタブまとめ表示の場合は表示位置を復元する
 	CShareData* pInstance = NULL;
@@ -109,8 +128,18 @@ void ActivateFrameWindow( HWND hwnd )
 	if( (pInstance = CShareData::getInstance()) != NULL && (pShareData = pInstance->GetShareData()) != NULL ){
 		if( pShareData->m_Common.m_sTabBar.m_bDispTabWnd && !pShareData->m_Common.m_sTabBar.m_bDispTabWndMultiWin ) {
 			if( IsSakuraMainWindow( hwnd ) ){
-				if( pShareData->m_sFlags.m_bEditWndChanging )
-					return;	// 切替の最中(busy)は要求を無視する
+				if( pShareData->m_sFlags.m_bEditWndChanging ){
+					BzTrace( L"ActivateFrameWindow IGNORED (changing) target=%ls", BzTraceName( hwnd ).c_str() );
+					return ACTIVATE_FRAME_WINDOW_RESULT__SWITCHING_IN_PROGRESS;	// 切替の最中(busy)は要求を無視する
+				}
+				// 前面になれない場合は、表示中のタブを切り替えない
+				// 切り替えると、一覧の先頭への移動で前面のタブが隠され、SetForegroundWindow() も失敗するため、
+				// 非表示のウィンドウが前面に残ってしまう (失敗を後から確かめるのでは間に合わないため、最初に判定する)
+				if( !CanBecomeForeground() ){
+					BzTrace( L"ActivateFrameWindow IGNORED (cannot become foreground) target=%ls", BzTraceName( hwnd ).c_str() );
+					return ACTIVATE_FRAME_WINDOW_RESULT__CANNOT_BECOME_FOREGROUND;
+				}
+				BzTrace( L"ActivateFrameWindow target=%ls", BzTraceName( hwnd ).c_str() );
 				pShareData->m_sFlags.m_bEditWndChanging = TRUE;	// 編集ウィンドウ切替中ON	2007.04.03 ryoji
 
 				// 対象ウィンドウのスレッドに位置合わせを依頼する	// 2007.04.03 ryoji
@@ -124,6 +153,10 @@ void ActivateFrameWindow( HWND hwnd )
 					10000,
 					&dwResult
 				);
+
+				// 切り替え先を編集ウィンドウの一覧の先頭に移動し、TWNT_ORDER の通知で切り替え先にほかのウィンドウを隠させる
+				// (切り替え先のプロセスに WM_ACTIVATEAPP が届かない場合でも、切り替える前のウィンドウが隠れるようにするため)
+				CAppNodeGroupHandle(0).AddEditWndList( hwnd );
 			}
 		}
 	}
@@ -146,7 +179,7 @@ void ActivateFrameWindow( HWND hwnd )
 	if( pShareData )
 		pShareData->m_sFlags.m_bEditWndChanging = FALSE;	// 編集ウィンドウ切替中OFF	2007.04.03 ryoji
 
-	return;
+	return ACTIVATE_FRAME_WINDOW_RESULT__ACTIVATED;
 }
 
 

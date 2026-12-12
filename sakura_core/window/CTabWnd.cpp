@@ -37,6 +37,7 @@
 */
 
 #include "StdAfx.h"
+#include "util/WindowSwitchTrace.h"	// タブまとめ表示の切り替えの調査用 (BZ_TRACE_ENABLED で有効にする)
 #include <limits.h>
 #include <vsstyle.h>
 #include "CTabWnd.h"
@@ -2091,6 +2092,15 @@ void CTabWnd::TabWindowNotify( WPARAM wParam, LPARAM lParam )
 
 	BreakDrag();	// 2006.01.28 ryoji ドラッグ状態を解除する(関数化)
 
+	if( TWNT_ADD == wParam || TWNT_ORDER == wParam || TWNT_DEL == wParam ){
+		BzTrace( L"TabWindowNotify %ls self=%ls target=%ls tabIndex=%d tabCount=%d selfTop=%d selfVisible=%d",
+			TWNT_ADD == wParam ? L"ADD" : TWNT_ORDER == wParam ? L"ORDER" : L"DEL",
+			BzTraceName( GetParentHwnd() ).c_str(), BzTraceName( (HWND)lParam ).c_str(),
+			FindTabIndexByHWND( (HWND)lParam ), TabCtrl_GetItemCount( m_hwndTab ),
+			(int)CAppNodeManager::getInstance()->GetEditNode( GetParentHwnd() )->IsTopInGroup(),
+			(int)::IsWindowVisible( GetParentHwnd() ) );
+	}
+
 	nCount = TabCtrl_GetItemCount( m_hwndTab );
 	if( nCount <= 0 )
 	{
@@ -2481,6 +2491,8 @@ void CTabWnd::AdjustWindowPlacement( void )
 				return;
 			}
 			HWND hwndTop = pTopEditNode->m_hWnd;
+			BzTrace( L"AdjustWindowPlacement self=%ls top=%ls topRect=%d,%d-%d,%d", BzTraceName( hwnd ).c_str(), BzTraceName( hwndTop ).c_str(),
+				pTopEditNode->rcNormalPosition.left, pTopEditNode->rcNormalPosition.top, pTopEditNode->rcNormalPosition.right, pTopEditNode->rcNormalPosition.bottom );
 			WINDOWPLACEMENT wpTop;
 			wpTop.length = sizeof(wpTop);
 			::GetWindowPlacement( hwndTop, &wpTop );
@@ -2567,9 +2579,12 @@ void CTabWnd::ShowHideWindow( HWND hwnd, BOOL bDisp )
 	{
 		if( m_pShareData->m_Common.m_sTabBar.m_bDispTabWnd && !m_pShareData->m_Common.m_sTabBar.m_bDispTabWndMultiWin )
 		{
-			if( m_pShareData->m_sFlags.m_bEditWndChanging )
+			if( m_pShareData->m_sFlags.m_bEditWndChanging ){
+				BzTrace( L"ShowHideWindow IGNORED (changing) self=%ls target=%ls", BzTraceName( GetParentHwnd() ).c_str(), BzTraceName( hwnd ).c_str() );
 				return;	// 切替の最中(busy)は要求を無視する
+			}
 			m_pShareData->m_sFlags.m_bEditWndChanging = TRUE;	// 編集ウィンドウ切替中ON	2007.04.03 ryoji
+			BzTrace( L"ShowHideWindow begin self=%ls target=%ls", BzTraceName( GetParentHwnd() ).c_str(), BzTraceName( hwnd ).c_str() );
 
 			// 対象ウィンドウのスレッドに位置合わせを依頼する	// 2007.04.03 ryoji
 			DWORD_PTR dwResult;
@@ -2578,6 +2593,7 @@ void CTabWnd::ShowHideWindow( HWND hwnd, BOOL bDisp )
 		}
 
 		TabWnd_ActivateFrameWindow( hwnd );
+		BzTraceNodes( ( L"ShowHideWindow end self=" + BzTraceName( GetParentHwnd() ) + L" target=" + BzTraceName( hwnd ) ).c_str() );
 
 		m_pShareData->m_sFlags.m_bEditWndChanging = FALSE;	// 編集ウィンドウ切替中OFF	2007.04.03 ryoji
 	}
@@ -2610,10 +2626,13 @@ void CTabWnd::HideOtherWindows( HWND hwndExclude )
 			hwnd = m_pShareData->m_sNodes.m_pEditArr[i].m_hWnd;
 			if( IsSakuraMainWindow( hwnd ) )
 			{
-				if( !CAppNodeManager::IsSameGroup( hwndExclude, hwnd ) )
+				if( !CAppNodeManager::IsSameGroup( hwndExclude, hwnd ) ){
+					BzTrace( L"HideOtherWindows exclude=%ls skip(other group) %ls", BzTraceName( hwndExclude ).c_str(), BzTraceName( hwnd ).c_str() );
 					continue;
+				}
 				if( hwnd != hwndExclude && ::IsWindowVisible( hwnd ) )
 				{
+					BzTrace( L"HideOtherWindows exclude=%ls hide %ls", BzTraceName( hwndExclude ).c_str(), BzTraceName( hwnd ).c_str() );
 					::ShowWindow( hwnd, SW_HIDE );
 				}
 			}
@@ -2660,6 +2679,11 @@ void CTabWnd::TabWnd_ActivateFrameWindow( HWND hwnd, bool bForeground )
 {
 	if ( bForeground )
 	{
+		// 切り替え先を編集ウィンドウの一覧の先頭に移動し、TWNT_ORDER の通知で切り替え先にほかのウィンドウを隠させる
+		// 切り替え先のプロセスに WM_ACTIVATEAPP が届かない場合 (起動時に前面にならないままアクティブになった場合や、
+		// すでに前面の場合) でも、切り替える前のウィンドウが隠れるようにするため、前面かどうかの判定より前に行う
+		CAppNodeGroupHandle(0).AddEditWndList( hwnd );
+
 		// 2005.11.05 ryoji 対象ウィンドウのプロセスが既にフォアグラウンドなら切替え済みなので何もしないでおく
 		DWORD dwPid1, dwPid2;
 		::GetWindowThreadProcessId( hwnd, &dwPid1 );

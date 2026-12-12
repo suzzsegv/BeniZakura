@@ -67,6 +67,7 @@ struct SShare_Flags{
 	HWND				m_hwndRecordingKeyMacro;	/* キーボードマクロを記録中のウィンドウ */
 	bool				sessionRestored;
 	bool				sessionSaved;
+	HWND				sessionRestoringWindow;		//!< セッションの復元中の起動元の編集ウィンドウ (復元中でなければ NULL)
 };
 
 //共有ワークバッファ

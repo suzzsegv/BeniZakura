@@ -77,7 +77,15 @@ inline void DpiUnscaleRect(LPRECT lprc){CDPI::UnscaleRect(lprc);}
 inline int DpiPointsToPixels(int pt, int ptMag = 1){return CDPI::PointsToPixels(pt, ptMag);}
 inline int DpiPixelsToPoints(int px, int ptMag = 1){return CDPI::PixelsToPoints(px, ptMag);}
 
-void ActivateFrameWindow( HWND );	/* アクティブにする */
+//! ActivateFrameWindow() の結果
+enum ActivateFrameWindowResult {
+	ACTIVATE_FRAME_WINDOW_RESULT__ACTIVATED,				//!< アクティブにする処理を行った (タブまとめ表示ではない場合などは、前面になれたかは確かめない)
+	ACTIVATE_FRAME_WINDOW_RESULT__CANNOT_BECOME_FOREGROUND,	//!< タブまとめ表示で、呼び出したプロセスが前面になれないため、表示中のタブを切り替えなかった
+	ACTIVATE_FRAME_WINDOW_RESULT__SWITCHING_IN_PROGRESS,	//!< タブまとめ表示で、ほかの編集ウィンドウへの切り替えの最中のため、何もしなかった
+};
+
+ActivateFrameWindowResult ActivateFrameWindow( HWND );	/* アクティブにする */
+bool CanBecomeForeground();	// 自分のプロセスが前面になれるかを返す
 
 /*
 ||	処理中のユーザー操作を可能にする

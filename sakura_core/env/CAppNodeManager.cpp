@@ -38,6 +38,7 @@
 #include "recent/CRecentEditNode.h"
 #include "util/window.h"
 #include "_main/CMutex.h"
+#include "util/WindowSwitchTrace.h"	// タブまとめ表示の切り替えの調査用 (BZ_TRACE_ENABLED で有効にする)
 
 
 // GetOpenedWindowArr用静的変数／構造体
@@ -211,6 +212,8 @@ BOOL CAppNodeGroupHandle::AddEditWndList( HWND hWnd )
 		cRecentEditNode.AppendItem( &sMyEditNode );
 		cRecentEditNode.Terminate();
 	}	// 2007.07.07 genta Lock領域終わり
+
+	BzTraceNodes( ( std::wstring( L"AddEditWndList hWnd=" ) + BzTraceName( hWnd ) + ( TWNT_ADD == nSubCommand ? L" ADD" : L" ORDER" ) ).c_str() );
 
 	//ウインドウ登録メッセージをブロードキャストする。
 	CAppNodeGroupHandle(hWnd).PostMessageToAllEditors( MYWM_TAB_WINDOW_NOTIFY, (WPARAM)nSubCommand, (LPARAM)hWnd, hWnd );

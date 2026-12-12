@@ -140,6 +140,7 @@ bool CShareData::InitShareData()
 		m_pShareData->m_sFlags.m_hwndRecordingKeyMacro = NULL;	/* キーボードマクロを記録中のウィンドウ */
 		m_pShareData->m_sFlags.sessionRestored = false;
 		m_pShareData->m_sFlags.sessionSaved = false;
+		m_pShareData->m_sFlags.sessionRestoringWindow = NULL;
 
 		// 2004.05.13 Moca リソースから製品バージョンの取得
 		GetAppVersionInfo( NULL, VS_VERSION_INFO,

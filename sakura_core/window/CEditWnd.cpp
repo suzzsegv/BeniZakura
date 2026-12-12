@@ -41,6 +41,7 @@
 */
 
 #include "StdAfx.h"
+#include "util/WindowSwitchTrace.h"	// タブまとめ表示の切り替えの調査用 (BZ_TRACE_ENABLED で有効にする)
 #include <ShlObj.h>
 
 #include "window/CEditWnd.h"
@@ -504,7 +505,23 @@ static void ShowWindowAfterPaint(
 	}
 }
 
-void CEditWnd::_AdjustInMonitor(const STabGroupInfo& sTabGroupInfo)
+/*!
+ * IsSessionRestoring - セッションの復元中かを返す
+ *
+ * 共有メモリに記録された、セッションの復元の起動元の編集ウィンドウが存在するかで判定する。
+ * 起動元が異常終了して記録が残った場合に、復元中と誤って判定しないよう、ウィンドウの存在も確かめる。
+ *
+ *	@return	true: セッションの復元中 / false: 復元中ではない
+ */
+static bool IsSessionRestoring()
+{
+	return IsSakuraMainWindow( GetDllShareData().m_sFlags.sessionRestoringWindow ) != FALSE;
+}
+
+void CEditWnd::_AdjustInMonitor(
+	const STabGroupInfo&	sTabGroupInfo,
+	bool					isSessionRestoring	//!< [in] セッションの復元で開くファイルか (true の場合は裏のタブとして開く)
+)
 {
 	RECT	rcOrg;
 	RECT	rcDesktop;
@@ -595,10 +612,30 @@ void CEditWnd::_AdjustInMonitor(const STabGroupInfo& sTabGroupInfo)
 
 		// 可視化する（最大化のときは次の ::ShowWindow() で手前に出てしまうので、アニメーション除去効果はあるがクライアント領域のちらつきは抑えきれない）
 		// 2026.11.30 子ウィンドウまで描画してから画面に見えるようにする（最大化のときに、描画されていない部分 (白) が見えていたため）
-		int nCmdShow = ( sTabGroupInfo.wpTop.showCmd == SW_SHOWMAXIMIZED )? SW_SHOWMAXIMIZED: SW_SHOWNOACTIVATE;
-		ShowWindowAfterPaint( GetHwnd(), nCmdShow );
-		::BringWindowToTop( GetHwnd() );
-		::ShowWindow( sTabGroupInfo.hwndTop , SW_HIDE );	// 以前の先頭ウィンドウはここで消しておかないと消えるアニメーションが見える場合がある
+		// セッションの復元で開くファイルは、前面になれる場合でも裏のタブとして開く
+		// (起動元のウィンドウ (起動時に指定したファイル、または (無題)) を、表示したまま前面に残すため)
+		const bool canBecomeForeground = CanBecomeForeground();
+		BzTraceNodes( ( L"AdjustInMonitor(before show) self=" + BzTraceName( GetHwnd() ) + L" hwndTop=" + BzTraceName( sTabGroupInfo.hwndTop )
+			+ ( canBecomeForeground ? L" canBecomeForeground=1" : L" canBecomeForeground=0" )
+			+ ( isSessionRestoring ? L" sessionRestoring=1" : L" sessionRestoring=0" ) ).c_str() );
+		if( !isSessionRestoring && canBecomeForeground ){
+			int nCmdShow = ( sTabGroupInfo.wpTop.showCmd == SW_SHOWMAXIMIZED )? SW_SHOWMAXIMIZED: SW_SHOWNOACTIVATE;
+			ShowWindowAfterPaint( GetHwnd(), nCmdShow );
+			::BringWindowToTop( GetHwnd() );
+			::ShowWindow( sTabGroupInfo.hwndTop , SW_HIDE );	// 以前の先頭ウィンドウはここで消しておかないと消えるアニメーションが見える場合がある
+			BzTraceNodes( ( L"AdjustInMonitor(after show, hid hwndTop) self=" + BzTraceName( GetHwnd() ) ).c_str() );
+		}else{
+			// セッションの復元で開くファイルと、前面になれない場合は、表示中のタブを切り替えずに、新しいファイルを裏のタブとして開く
+			// 表示すると、前面にならないまま自スレッドの中だけでアクティブになり、後で前面になっても WM_ACTIVATEAPP が届かないため、
+			// タブを切り替えたときに前のウィンドウが隠れなくなる。また、前面の先頭ウィンドウを隠すと、非表示のウィンドウが前面に残る
+			// そこで、自分は表示せず、先頭ウィンドウも隠さない
+			// 一覧への登録で先頭になった自分の代わりに、先頭ウィンドウを一覧の先頭に戻す (TWNT_ORDER の通知で各ウィンドウのタブの選択も戻る)
+			// (先頭ウィンドウがすでに閉じられた場合は、一覧に登録し直さないよう何もしない)
+			if( IsSakuraMainWindow( sTabGroupInfo.hwndTop ) ){
+				CAppNodeGroupHandle(0).AddEditWndList( sTabGroupInfo.hwndTop );
+			}
+			BzTraceNodes( ( L"AdjustInMonitor(background tab, restored hwndTop) self=" + BzTraceName( GetHwnd() ) ).c_str() );
+		}
 
 		// アニメーション効果を戻す
 		ai.iMinAnimate = iMinAnimateOld;
@@ -677,6 +714,12 @@ HWND CEditWnd::Create(
 	// 2011.01.12 ryoji この処理は以前はウィンドウ可視化よりも後の位置にあった
 	// Vista/7 での初回表示アニメーション抑止（rev1868）とのからみで、ウィンドウが可視化される時点でタブバーに全タブが揃っていないと見苦しいのでここに移動。
 	// AddEditWndList() で自ウィンドウにポストされる MYWM_TAB_WINDOW_NOTIFY(TWNT_ADD) はタブバー作成後の初回アイドリング時に処理されるので特に問題は無いはず。
+	// セッションの復元で開くファイルかを、一覧への登録の前に調べる
+	// 起動元は、新しいエディタが一覧に登録されるまで待ってから次のファイルを開き、復元が終わると復元中の記録を消す。
+	// 登録の前に調べれば、最後のファイルのエディタも、記録が消される前に調べられる
+	const bool isSessionRestoring = IsSessionRestoring();
+
+	BzTrace( L"Create: registering self=%ls nGroup=%d topAtStart=%ls", BzTraceName( GetHwnd() ).c_str(), nGroup, BzTraceName( sTabGroupInfo.hwndTop ).c_str() );
 	if( !CAppNodeGroupHandle(nGroup).AddEditWndList( GetHwnd() ) ){	// 2007.06.26 ryoji nGroup引数追加
 		OkMessage( GetHwnd(), L"編集ウィンドウ数の上限は%dです。\nこれ以上は同時に開けません。", MAX_EDITWINDOWS );
 		::DestroyWindow( GetHwnd() );
@@ -744,7 +787,7 @@ HWND CEditWnd::Create(
 	}
 
 	// デスクトップからはみ出さないようにする
-	_AdjustInMonitor(sTabGroupInfo);
+	_AdjustInMonitor(sTabGroupInfo, isSessionRestoring);
 
 	// ドロップされたファイルを受け入れる
 	::DragAcceptFiles( GetHwnd(), TRUE );
@@ -791,7 +834,6 @@ void CEditWnd::OpenDocumentWhenStart(
 )
 {
 	if( _sLoadInfo.cFilePath.Length() ){
-		::ShowWindow( GetHwnd(), SW_SHOW );
 		//	Oct. 03, 2004 genta コード確認は設定に依存
 		SLoadInfo	sLoadInfo = _sLoadInfo;
 		bool		bReadResult = GetDocument().m_cDocFileOperation.FileLoadWithoutAutoMacro(&sLoadInfo);	// 自動実行マクロは後で別の場所で実行される
@@ -1302,6 +1344,7 @@ LRESULT CEditWnd::DispatchEvent(
 
 	case WM_ACTIVATEAPP:
 		m_bIsActiveApp = (wParam != 0);	// 自アプリがアクティブかどうか
+		BzTrace( L"WM_ACTIVATEAPP self=%ls active=%d", BzTraceName( GetHwnd() ).c_str(), (int)wParam );
 
 		// アクティブ化なら編集ウィンドウリストの先頭に移動する		// 2007.04.08 ryoji WM_SETFOCUS から移動
 		if( m_bIsActiveApp ){
