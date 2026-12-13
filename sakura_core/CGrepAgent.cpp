@@ -9,6 +9,8 @@
 #include "charset/CCodeBase.h"
 #include "io/CFileLoad.h"
 #include "util/window.h"
+#include "env/DLLSHAREDATA.h"
+#include "env/CAppNodeManager.h"
 #include "util/module.h"
 #include "util/other_util.h"
 #include "util/CVcsIgnore.h"
@@ -58,6 +60,29 @@ static std::wstring FormatVcsIgnoredDir(
 )
 {
 	return L"除外フォルダ: " + strDirPath + L" (" + pszSourceName + L")\r\n";
+}
+
+/*!
+ * IsBackgroundTab - タブまとめ表示で、指定した編集ウィンドウが裏のタブかを返す
+ *
+ * タブまとめ表示で、指定した編集ウィンドウが、編集ウィンドウの一覧のグループの先頭 (表示中のタブ) ではない場合に、裏のタブと判定する。
+ * タブまとめ表示ではない場合と、編集ウィンドウが一覧にない場合は、裏のタブではないと判定する。
+ *
+ *	@return	true: 裏のタブ / false: 表示中のタブ、またはタブまとめ表示ではない
+ */
+static bool IsBackgroundTab(
+	HWND	hwnd	//!< [in] 調べる編集ウィンドウ
+)
+{
+	const DLLSHAREDATA& shareData = GetDllShareData();
+	if( !shareData.m_Common.m_sTabBar.m_bDispTabWnd || shareData.m_Common.m_sTabBar.m_bDispTabWndMultiWin ){
+		return false;
+	}
+	const EditNode* pEditNode = CAppNodeManager::getInstance()->GetEditNode( hwnd );
+	if( NULL == pEditNode ){
+		return false;
+	}
+	return !pEditNode->IsTopInGroup();
 }
 
 
@@ -536,7 +561,11 @@ DWORD CGrepAgent::DoGrep(
 	cDlgCancel.CloseDialog( 0 );
 
 	/* アクティブにする */
-	ActivateFrameWindow( CEditWnd::getInstance()->GetHwnd() );
+	// Grep の実行中に、利用者が同じグループのほかのタブに切り替えた場合は、前面にしない (表示中のタブを Grep の結果に戻さないため)
+	// タブのクリックはこのプロセスが処理するため、このプロセスは前面になれることがあり、ActivateFrameWindow() の判定では防げない
+	if( !IsBackgroundTab( CEditWnd::getInstance()->GetHwnd() ) ){
+		ActivateFrameWindow( CEditWnd::getInstance()->GetHwnd() );
+	}
 
 
 	/* アンドゥバッファの処理 */
