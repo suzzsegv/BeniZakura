@@ -149,7 +149,15 @@ void CMruListener::OnAfterLoad(const SLoadInfo& sLoadInfo)
 				if( pTmpDocLine->GetLengthWithoutEOL() < eiOld.m_ptCursor.x ) ptCaretPos.x--;
 			}
 			// To Here Mar. 28, 2003 MIK
-			cView.GetCaret().MoveCursor( ptCaretPos, true );
+			// 非表示のウィンドウ (裏のタブとして開いたファイル) では、画面の位置を履歴の値のまま変えない
+			// 非表示の間はビューが配置されていない (1 行 × 1 桁として扱われる)、または表示時と大きさが異なり、
+			// スクロールすると画面の位置がずれるため。スクロールは表示時に行う (延期の記録は CLoadAgent::OnFinalLoad で行う)
+			const bool isWindowVisible = ::IsWindowVisible( pcDoc->m_pcEditWnd->GetHwnd() ) != FALSE;
+			cView.GetCaret().MoveCursor( ptCaretPos, isWindowVisible );
+			if( !isWindowVisible ){
+				// MoveCursor() は、画面位置調整無しでも左端の桁を変えるため、履歴の値に戻す
+				cView.GetTextArea().SetViewLeftCol( eiOld.m_nViewLeftCol );
+			}
 			cView.GetCaret().m_nCaretPosX_Prev = cView.GetCaret().GetCaretLayoutPos().GetX2();
 		}
 	}

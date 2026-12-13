@@ -598,6 +598,10 @@ enum e_PM_SETCARETPOS_SELECTSTATE {
 /*! アウトライン解析画面の通知 */
 #define MYWM_OUTLINE_NOTIFY (WM_APP+220)	//@@@ 2010.06.06 ryoji
 
+/*! 非表示の間に延期した、カーソルを画面内に入れるスクロールを行う
+	(WM_WINDOWPOSCHANGED の処理の後で、最大化・子ウィンドウの配置が終わってから処理するため PostMessage で送る) */
+#define MYWM_SCROLLTOCARET_DEFERRED (WM_APP+221)
+
 /* 再変換対応 */ // 20020331 aroka
 #define MYWM_IME_REQUEST WM_IME_REQUEST
 #define MSGNAME_ATOK_RECONVERT L"Atok Message for ReconvertString"

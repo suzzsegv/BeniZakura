@@ -236,6 +236,8 @@ public:
 	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 	void WindowTopMost( int ); // 2004.09.21 Moca
 
+	void DeferScrollToCaretUntilShown();	//!< カーソルを画面内に入れるスクロールを、表示時まで延期する
+
 	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 	//                        ビュー管理                           //
 	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
@@ -317,6 +319,8 @@ protected:
 	void CreateAccelTbl( void ); // ウィンドウ毎のアクセラレータテーブル作成(Wine用)
 	void DeleteAccelTbl( void ); // ウィンドウ毎のアクセラレータテーブル破棄(Wine用)
 
+	void ScrollToCaretIfDeferred();	//!< 延期したスクロールがあれば、カーソルを画面内に入れるようにスクロールする
+
 public:
 	//D&Dフラグ管理
 	void SetDragPosOrg(CMyPoint ptDragPosOrg){ m_ptDragPosOrg=ptDragPosOrg; }
@@ -387,6 +391,7 @@ private:
 	//状態
 	bool			m_bIsActiveApp;		//!< 自アプリがアクティブかどうか	// 2007.03.08 ryoji
 	bool			m_bFileNameNotified;	//!< ファイル名変更通知 (ChangeFileNameNotify) を 1 回以上行ったか	// 2026.11.30
+	bool			m_isScrollToCaretDeferred;	//!< 非表示の間に読み込んだファイルで、カーソルを画面内に入れるスクロールを表示時まで延期しているか
 	LPWSTR			m_pszLastCaption;
 	LPWSTR			m_pszMenubarMessage; //!< メニューバー右端に表示するメッセージ
 public:

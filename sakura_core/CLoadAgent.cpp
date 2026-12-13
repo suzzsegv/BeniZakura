@@ -267,7 +267,15 @@ void CLoadAgent::OnFinalLoad(ELoadResult eLoadResult)
 	CEditWnd::getInstance()->Views_RedrawAll(); //ビュー再描画
 	InvalidateRect( CEditWnd::getInstance()->GetHwnd(), NULL, TRUE );
 	//m_cEditViewArr[m_nActivePaneIndex].DrawCaretPosInfo();
-	CCaret& cCaret = CEditWnd::getInstance()->GetActiveView().GetCaret();
-	cCaret.MoveCursor(cCaret.GetCaretLayoutPos(),true);
+	// 非表示のウィンドウ (裏のタブとして開いたファイル) では、カーソルを画面内に入れるスクロールを表示時まで延期する
+	// 非表示の間はビューが配置されていない (1 行 × 1 桁として扱われる)、または表示時と大きさが異なり、
+	// スクロールすると、履歴から戻した画面の位置がずれるため
+	if( ::IsWindowVisible( CEditWnd::getInstance()->GetHwnd() ) ){
+		CCaret& cCaret = CEditWnd::getInstance()->GetActiveView().GetCaret();
+		cCaret.MoveCursor(cCaret.GetCaretLayoutPos(),true);
+	}
+	else{
+		CEditWnd::getInstance()->DeferScrollToCaretUntilShown();
+	}
 	CEditWnd::getInstance()->GetActiveView().AdjustScrollBars();
 }

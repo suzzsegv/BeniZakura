@@ -206,6 +206,7 @@ CEditWnd::CEditWnd()
 , m_nCurrentFocus( 0 )
 , m_bIsActiveApp( false )
 , m_bFileNameNotified( false )	// 2026.11.30
+, m_isScrollToCaretDeferred( false )
 , m_IconClicked(icNone) //by 鬼(2)
 , m_cToolbar(this)			// warning C4355: 'this' : ベース メンバー初期化子リストで使用されました。
 , m_cStatusBar(this)		// warning C4355: 'this' : ベース メンバー初期化子リストで使用されました。
@@ -829,6 +830,37 @@ HWND CEditWnd::Create(
 
 
 //! 起動時のファイルオープン処理
+/*!
+ * CEditWnd::DeferScrollToCaretUntilShown - カーソルを画面内に入れるスクロールを、表示時まで延期する
+ *
+ * 非表示のウィンドウでファイルを読み込んだ場合に呼ぶ。非表示の間はビューが配置されていない
+ * (1 行 × 1 桁として扱われる)、または表示時 (最大化など) と大きさが異なるため、
+ * 表示された後に、表示時の大きさでスクロールする (ScrollToCaretIfDeferred)。
+ */
+void CEditWnd::DeferScrollToCaretUntilShown()
+{
+	m_isScrollToCaretDeferred = true;
+}
+
+/*!
+ * CEditWnd::ScrollToCaretIfDeferred - 延期したスクロールがあれば、カーソルを画面内に入れるようにスクロールする
+ *
+ * ウィンドウが非表示から表示に変わった後 (MYWM_SCROLLTOCARET_DEFERRED) に呼ぶ。
+ * カーソルが画面内にある場合は、画面の位置は変わらない。
+ * 延期は 1 回だけ行うため、記録を消してからスクロールする。
+ */
+void CEditWnd::ScrollToCaretIfDeferred()
+{
+	if( !m_isScrollToCaretDeferred ){
+		return;
+	}
+	m_isScrollToCaretDeferred = false;
+
+	CCaret& rCaret = GetActiveView().GetCaret();
+	rCaret.MoveCursor( rCaret.GetCaretLayoutPos(), true );
+	GetActiveView().AdjustScrollBars();
+}
+
 void CEditWnd::OpenDocumentWhenStart(
 	const SLoadInfo& _sLoadInfo		//!< [in]
 )
@@ -1383,10 +1415,19 @@ LRESULT CEditWnd::DispatchEvent(
 		else if( pwp->flags & SWP_HIDEWINDOW )
 			::PostMessage( hwnd, MYWM_SHOWOWNEDPOPUPS, FALSE, 0 );
 
+		// 非表示の間に読み込んだファイルのスクロールを、表示の後に行う
+		// (最大化・子ウィンドウの配置が終わってから、表示時の大きさでスクロールするため、後で処理する)
+		if( ( pwp->flags & SWP_SHOWWINDOW ) && m_isScrollToCaretDeferred )
+			::PostMessage( hwnd, MYWM_SCROLLTOCARET_DEFERRED, 0, 0 );
+
 		return ::DefWindowProc( hwnd, uMsg, wParam, lParam );
 
 	case MYWM_SHOWOWNEDPOPUPS:
 		::ShowOwnedPopups( m_hWnd, (BOOL)wParam );	// 2007.10.22 ryoji
+		return 0L;
+
+	case MYWM_SCROLLTOCARET_DEFERRED:
+		ScrollToCaretIfDeferred();
 		return 0L;
 
 	case WM_SIZE:
