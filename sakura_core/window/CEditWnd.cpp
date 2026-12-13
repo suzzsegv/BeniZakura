@@ -207,6 +207,7 @@ CEditWnd::CEditWnd()
 , m_bIsActiveApp( false )
 , m_bFileNameNotified( false )	// 2026.11.30
 , m_isScrollToCaretDeferred( false )
+, m_nWinSizeType( SIZE_RESTORED )
 , m_IconClicked(icNone) //by 鬼(2)
 , m_cToolbar(this)			// warning C4355: 'this' : ベース メンバー初期化子リストで使用されました。
 , m_cStatusBar(this)		// warning C4355: 'this' : ベース メンバー初期化子リストで使用されました。
@@ -1443,7 +1444,9 @@ LRESULT CEditWnd::DispatchEvent(
 		// From Here 2004.05.13 Moca ウィンドウ位置継承
 		//	最後の位置を復元するため，移動されるたびに共有メモリに位置を保存する．
 		if( WINSIZEMODE_SAVE == m_pShareData->m_Common.m_sWindow.m_eSaveWindowPos ){
-			if( !::IsZoomed( GetHwnd() ) && !::IsIconic( GetHwnd() ) ){
+			// 非表示のウィンドウ (タブまとめ表示の裏のタブ等) は、重ねて表示するためにずらした位置等、
+			// 利用者に見えている位置と異なるため、継承の値を書き換えない
+			if( ::IsWindowVisible( GetHwnd() ) && !::IsZoomed( GetHwnd() ) && !::IsIconic( GetHwnd() ) ){
 				// 2005.11.23 Moca ワークエリア座標だとずれるのでスクリーン座標に変更
 				RECT rcWork;
 				::GetWindowRect( hwnd, &rcWork);
@@ -3000,6 +3003,39 @@ void CEditWnd::PrintPreviewModeONOFF( void )
 
 
 
+/*!
+ * CEditWnd::SaveWindowSizeForInheritance - ウィンドウサイズの継承の値を共有データに書き込む
+ *
+ * ウィンドウサイズの継承をする設定の場合に、サイズの種類を書き込む。
+ * 最大化以外の場合は、ウィンドウの大きさと位置も書き込む。
+ * 最小化の場合は書き込まない。
+ */
+void CEditWnd::SaveWindowSizeForInheritance(
+	WPARAM	sizeType		//!< [in] WM_SIZE のサイズの種類 (SIZE_MAXIMIZED 等)
+)
+{
+	if( sizeType == SIZE_MINIMIZED ){					/* 最小化は継承しない */
+		return;
+	}
+	//	2004.05.13 Moca m_eSaveWindowSizeの解釈追加のため
+	if( WINSIZEMODE_SAVE != m_pShareData->m_Common.m_sWindow.m_eSaveWindowSize ){		/* ウィンドウサイズ継承をするか */
+		return;
+	}
+	if( sizeType == SIZE_MAXIMIZED ){					/* 最大化はサイズを記録しない */
+		if( m_pShareData->m_Common.m_sWindow.m_nWinSizeType != (int)sizeType ){
+			m_pShareData->m_Common.m_sWindow.m_nWinSizeType = sizeType;
+		}
+	}else{
+		RECT rectWindow;
+		::GetWindowRect( GetHwnd(), &rectWindow );
+		m_pShareData->m_Common.m_sWindow.m_nWinSizeType = sizeType;
+		m_pShareData->m_Common.m_sWindow.m_nWinSizeCX = rectWindow.right - rectWindow.left;
+		m_pShareData->m_Common.m_sWindow.m_nWinSizeCY = rectWindow.bottom - rectWindow.top;
+		m_pShareData->m_Common.m_sWindow.m_nWinPosX = rectWindow.left;
+		m_pShareData->m_Common.m_sWindow.m_nWinPosY = rectWindow.top;
+	}
+}
+
 /* WM_SIZE 処理 */
 LRESULT CEditWnd::OnSize( WPARAM wParam, LPARAM lParam )
 {
@@ -3018,29 +3054,15 @@ LRESULT CEditWnd::OnSize( WPARAM wParam, LPARAM lParam )
 //@@@ 2002.01.14 YAZAKI 印刷プレビューをCPrintPreviewに独立させたことによる
 //	変数削除
 
-	RECT		rcWin;
-
-
-
 	cx = LOWORD( lParam );
 	cy = HIWORD( lParam );
 
 	/* ウィンドウサイズ継承 */
 	if( wParam != SIZE_MINIMIZED ){						/* 最小化は継承しない */
-		//	2004.05.13 Moca m_eSaveWindowSizeの解釈追加のため
-		if( WINSIZEMODE_SAVE == m_pShareData->m_Common.m_sWindow.m_eSaveWindowSize ){		/* ウィンドウサイズ継承をするか */
-			if( wParam == SIZE_MAXIMIZED ){					/* 最大化はサイズを記録しない */
-				if( m_pShareData->m_Common.m_sWindow.m_nWinSizeType != (int)wParam ){
-					m_pShareData->m_Common.m_sWindow.m_nWinSizeType = wParam;
-				}
-			}else{
-				::GetWindowRect(GetHwnd(), &rcWin);
-				m_pShareData->m_Common.m_sWindow.m_nWinSizeType = wParam;
-				m_pShareData->m_Common.m_sWindow.m_nWinSizeCX = rcWin.right - rcWin.left;
-				m_pShareData->m_Common.m_sWindow.m_nWinSizeCY = rcWin.bottom - rcWin.top;
-				m_pShareData->m_Common.m_sWindow.m_nWinPosX = rcWin.left;
-				m_pShareData->m_Common.m_sWindow.m_nWinPosY = rcWin.top;
-			}
+		// 非表示のウィンドウ (タブまとめ表示の裏のタブ等) は、利用者に見えている状態と異なる
+		// (最大化されていない、重ねて表示するためにずらした位置等) ため、継承の値を書き換えない
+		if( ::IsWindowVisible( GetHwnd() ) ){
+			SaveWindowSizeForInheritance( wParam );
 		}
 
 		// 元に戻すときのサイズ種別とウィンドウサイズを記憶

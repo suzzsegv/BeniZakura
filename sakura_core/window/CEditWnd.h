@@ -320,6 +320,7 @@ protected:
 	void DeleteAccelTbl( void ); // ウィンドウ毎のアクセラレータテーブル破棄(Wine用)
 
 	void ScrollToCaretIfDeferred();	//!< 延期したスクロールがあれば、カーソルを画面内に入れるようにスクロールする
+	void SaveWindowSizeForInheritance( WPARAM sizeType );	//!< ウィンドウサイズの継承の値を共有データに書き込む
 
 public:
 	//D&Dフラグ管理
