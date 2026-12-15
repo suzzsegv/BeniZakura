@@ -315,7 +315,21 @@ HWND CDlgFuncList::DoModeless(
 		if( !pDlgTemplate ) return NULL;
 		::CopyMemory( pDlgTemplate, m_pDlgTemplate, m_dwDlgTmpSize );
 		pDlgTemplate->style = (WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS | DS_SETFONT);
-		hwndRet = CDialog::DoModeless( hInstance, MyGetAncestor(hwndParent, GA_ROOT), pDlgTemplate, lParam, SW_HIDE );
+
+		// ダイアログを作るときに、Windows が最初のコントロールにフォーカスを移すため、
+		// 表示されていない編集ウィンドウ (裏のタブ) がアクティブになり、タブが切り替わってしまう
+		// そこで、表示されていない編集ウィンドウは、ダイアログを作る間だけ無効化する
+		// (無効なウィンドウはフォーカスを受け取れないため、アクティブにならない)
+		// すでに無効な場合 (ChangeLayout() の背後用で無効化済みなど) は、無効化も有効化もしない
+		const HWND rootWindow = MyGetAncestor( hwndParent, GA_ROOT );
+		const bool isDisabledWhileCreating = !::IsWindowVisible( rootWindow ) && ::IsWindowEnabled( rootWindow );
+		if( isDisabledWhileCreating ){
+			::EnableWindow( rootWindow, FALSE );
+		}
+		hwndRet = CDialog::DoModeless( hInstance, rootWindow, pDlgTemplate, lParam, SW_HIDE );
+		if( isDisabledWhileCreating ){
+			::EnableWindow( rootWindow, TRUE );
+		}
 		::GlobalFree( pDlgTemplate );
 		pcEditView->m_pcEditWnd->EndLayoutBars( m_bEditWndReady );	// 画面の再レイアウト
 	}else{
