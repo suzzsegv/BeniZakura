@@ -36,8 +36,6 @@ enum maxdata{
 	MAX_TYPES_EXTS				=  64,
 	MAX_PRINTSETTINGARR			=   8,
 
-	//	From Here Sep. 14, 2001 genta
-	MACRONAME_MAX				= 64,
 	MAX_EXTCMDLEN				= 1024,
 	MAX_EXTCMDMRUNUM			= 32,
 
@@ -52,12 +50,6 @@ enum maxdata{
 	MAX_MARKLINES_LEN			= 1023,	// 2002.01.18 hor
 	MAX_DOCTYPE_LEN				= 7,
 	MAX_TRANSFORM_FILENAME		= 16,	/// 2002.11.24 Moca
-
-	/*! 登録できるマクロの数
-		@date 2005.01.30 genta 50に増やした
-	*/
-	MAX_CUSTMACRO				= 50,
-	MAX_CUSTMACRO_ICO			= 50,	// アイコンに専用位置を割り当てている数	// 2010.06.25 Moca 追加
 
 	// 2004/06/21 novice タグジャンプ機能追加
 	MAX_TAGJUMPNUM				= 100,	// タブジャンプ情報最大値

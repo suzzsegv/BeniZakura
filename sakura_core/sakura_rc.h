@@ -31,7 +31,6 @@
 #define IDD_OPERATIONRUNNING            135
 #define IDD_DIFF                        136
 #define IDD_CTRLCODE                    137
-#define IDD_MACRORUNNING                138
 #define IDD_SETCHARSET                  139
 #define IDB_MYTOOL                      200
 #define IDB_SCROLL_CENTER               201
@@ -97,7 +96,6 @@
 #define IDC_CHECK_SHIFT                 1037
 #define IDC_CHK_FROMTHISTEXT            1038
 #define IDC_CHECK_TOOLBARISFLAT         1039
-#define IDC_CHECK_RELOADWHENEXECUTE     1040
 #define IDC_CHECK_DOCICON               1041
 #define IDC_CHECK_LCPOS2                1042
 #define IDC_CHECK_SplitterWndHScroll    1043
@@ -353,7 +351,6 @@
 #define IDC_RADIO_DIFF_DST1             1305
 #define IDC_RADIO_DIFF_DST2             1306
 #define IDC_EDIT_BACKUP_3               1307
-#define IDC_MACROPATH                   1308
 #define IDC_EDIT_TAG_MAKE_CMDLINE       1309
 #define IDC_EDIT_WX                     1310
 #define IDC_EDIT_VERTLINE               1311
@@ -408,20 +405,14 @@
 #define IDC_LABEL_LCPOS                 1364
 #define IDC_LABEL_LCPOS2                1365
 #define IDC_LABEL_LCPOS3                1366
-#define IDC_MACRO_REG                   1367
-#define IDC_COMBO_MACROID               1368
 #define IDC_BUTTON_REGEX_TOP            1369
 #define IDC_BUTTON_REGEX_LAST           1370
-#define IDC_MACROLIST                   1371
-#define IDC_MACRONAME                   1372
 #define IDC_EDIT_ABOUT                  1373
 #define IDC_CHECK_SplitterWndVScroll    1374
 #define IDC_BUTTON_REGEX_UPD            1375
 #define IDC_CHK_WORD                    1376
 #define IDC_BUTTON_REGEX_DEL            1377
 #define IDC_CHECK_SameTabWidth          1378
-#define IDC_MACRODIR                    1379
-#define IDC_MACRODIRREF                 1380
 #define IDC_BUTTON_MENUNAME             1381
 #define IDC_EDIT_REGEX                  1382
 #define IDC_CHECK_REGEX                 1383
@@ -598,9 +589,6 @@
 #define IDC_CHECK_DISP_SELCOUNT_BY_BYTE 1559
 #define IDC_EDIT_KINSOKUKUTO            1560
 #define IDC_CHECK_ACCELTBL_EACHWIN      1561
-#define IDC_CHECK_MacroOnOpened         1562
-#define IDC_CHECK_MacroOnTypeChanged    1563
-#define IDC_CHECK_MacroOnSave           1564
 #define IDC_BUTTON_INITIALIZE           1578
 #define IDC_STATIC_TYPE_TO              1579
 #define IDC_STATIC_TYPE_FILE            1580
@@ -635,7 +623,6 @@
 #define IDC_CHECK_CONVERTEOLPASTE       1611
 #define IDC_CHECK_OpenNewWin            1612
 #define IDC_BUTTON_TABFONT              1613
-#define IDC_MACROCANCELTIMER            1614
 #define IDC_CHECK_INHERIT_KEY_OTHER_VIEW 1616
 #define IDC_LIST_FAVORITE_EXCEPTMRU     1617
 #define IDC_BUTTON_ADD_FAVORITE         1618
@@ -709,7 +696,6 @@
 #define IDD_PROP_CUSTMENU               5212
 #define IDD_PROP_KEYWORD                5213
 #define IDD_PROP_HELPER                 5214
-#define IDD_PROP_MACRO                  5215
 #define IDD_PROP_MAINMENU               5217
 #define IDD_PROP_COMMON_COLOR           5218
 #define IDD_WINPOSSIZE                  5220

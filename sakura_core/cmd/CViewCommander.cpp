@@ -98,17 +98,13 @@ BOOL CViewCommander::HandleCommand(
 	}
 	m_bPrevCommand = nCommand;
 	if( GetDllShareData().m_sFlags.m_bRecordingKeyMacro &&									/* キーボードマクロの記録中 */
-		GetDllShareData().m_sFlags.m_hwndRecordingKeyMacro == GetMainWindow() &&	/* キーボードマクロを記録中のウィンドウ */
-		( nCommandFrom & FA_NONRECORD ) != FA_NONRECORD	/* 2007.07.07 genta 記録抑制フラグ off */
+		GetDllShareData().m_sFlags.m_hwndRecordingKeyMacro == GetMainWindow()	/* キーボードマクロを記録中のウィンドウ */
 	){
 		/* キーリピート状態をなくする */
 		bRepeat = false;
 		/* キーマクロに記録可能な機能かどうかを調べる */
 		//@@@ 2002.2.2 YAZAKI マクロをCSMacroMgrに統一
-		//F_EXECEXTMACROコマンドはファイルを選択した後にマクロ文が確定するため個別に記録する。
-		if( CSMacroMgr::CanFuncIsKeyMacro( nCommand ) &&
-			nCommand != F_EXECEXTMACRO	//F_EXECEXTMACROは個別で記録します
-		){
+		if( CSMacroMgr::CanFuncIsKeyMacro( nCommand ) ){
 			/* キーマクロのバッファにデータ追加 */
 			//@@@ 2002.1.24 m_CKeyMacroMgrをCEditDocへ移動
 			LPARAM lparams[] = {lparam1, lparam2, lparam3, lparam4};
@@ -126,26 +122,6 @@ BOOL CViewCommander::HandleCommand(
 		/* キーリピート状態をなくする */
 		bRepeat = false;
 	}
-
-	//	From Here Sep. 29, 2001 genta マクロの実行機能追加
-	if( F_USERMACRO_0 <= nCommand && nCommand < F_USERMACRO_0 + MAX_CUSTMACRO ){
-		//@@@ 2002.2.2 YAZAKI マクロをCSMacroMgrに統一（インターフェースの変更）
-		if( !CEditApp::getInstance()->m_pcSMacroMgr->Exec( nCommand - F_USERMACRO_0, G_AppInstance(), m_pCommanderView,
-			nCommandFrom & FA_NONRECORD )){
-			InfoMessage(
-				this->m_pCommanderView->m_hwndParent,
-				L"マクロ %d (%ts) の実行に失敗しました。",
-				nCommand - F_USERMACRO_0,
-				CEditApp::getInstance()->m_pcSMacroMgr->GetFile( nCommand - F_USERMACRO_0 )
-			);
-		}
-
-		/* フォーカス移動時の再描画 */
-		m_pCommanderView->RedrawAll();
-
-		return TRUE;
-	}
-	//	To Here Sep. 29, 2001 genta マクロの実行機能追加
 
 	// -------------------------------------
 	//	Jan. 10, 2005 genta
@@ -540,12 +516,6 @@ BOOL CViewCommander::HandleCommand(
 		/* 再帰処理対策 */
 		m_pCommanderView->SetUndoBuffer( true );
 		Command_EXECKEYMACRO(); return bRet;
-	case F_EXECEXTMACRO:
-		/* 再帰処理対策 */
-		m_pCommanderView->SetUndoBuffer( true );
-		/* 名前を指定してマクロ実行 */
-		Command_EXECEXTMACRO( (const WCHAR*)lparam1, (const WCHAR*)lparam2 );
-		return bRet;
 	//	From Here Sept. 20, 2000 JEPRO 名称CMMANDをCOMMANDに変更
 	//	case F_EXECCMMAND:		Command_EXECCMMAND();break;	/* 外部コマンド実行 */
 	case F_EXECMD_DIALOG:

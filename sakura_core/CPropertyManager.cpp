@@ -4,7 +4,6 @@
 #include "CEditApp.h"
 #include "env/DLLSHAREDATA.h"
 #include "env/CShareData.h"	// ApplyColorThemeToAllTypes
-#include "macro/CSMacroMgr.h"
 
 CPropertyManager::CPropertyManager( HWND hwndOwner, CImageListMgr* pImageList, CMenuDrawer* menu )
 {
@@ -45,9 +44,6 @@ BOOL CPropertyManager::OpenPropertySheet( int nPageNum )
 		// 自ウィンドウには最後に通知されます。大抵は、OnChangeSetting にあります。
 		// ここでしか適用しないと、ほかのウィンドウが変更されません。
 		
-		if( CEditApp::getInstance() ){
-			CEditApp::getInstance()->m_pcSMacroMgr->UnloadAll();	// 2007.10.19 genta マクロ登録変更を反映するため，読み込み済みのマクロを破棄する
-		}
 		if( bGroup != (GetDllShareData().m_Common.m_sTabBar.m_bDispTabWnd && !GetDllShareData().m_Common.m_sTabBar.m_bDispTabWndMultiWin ) ){
 			CAppNodeManager::getInstance()->ResetGroupId();
 		}

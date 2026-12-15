@@ -441,7 +441,7 @@ CMenuDrawer::CMenuDrawer()
 /* 279 */		F_LOADKEYMACRO			/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//キーマクロの読み込み	//Sept. 21, 2000 JEPRO 追加
 /* 280 */		F_EXECKEYMACRO			/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//キーマクロの実行		//Sept. 16, 2000 JEPRO 下から上に移動した
 /* 281 */		F_EXECMD_DIALOG			/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部コマンド実行//Sept. 20, 2000 JEPRO 名称をCMMANDからCOMMANDに変更(EXECCMMAND→EXECCMMAND)
-/* 282 */		F_EXECEXTMACRO			/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//名前を指定してマクロ実行	//2008.10.22 syat 追加
+/* 282 */		F_DISABLE				/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (名前を指定してマクロ実行だった位置)
 /* 283 */		F_PLUGCOMMAND			/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//プラグインコマンド用に予約
 /* 284 */		F_DISABLE				/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー
 /* 285 */		F_DISABLE				/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー
@@ -523,61 +523,61 @@ CMenuDrawer::CMenuDrawer()
 
 //2002.01.17 hor ｢その他｣のエリアを外部マクロ用に割当て
 /* 外部マクロ(12段目31個: 353-383) */
-/* 353 */		F_USERMACRO_0+0		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ①
-/* 354 */		F_USERMACRO_0+1		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ②
-/* 355 */		F_USERMACRO_0+2		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ③
-/* 356 */		F_USERMACRO_0+3		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ④
-/* 357 */		F_USERMACRO_0+4		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ⑤
-/* 358 */		F_USERMACRO_0+5		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ⑥
-/* 359 */		F_USERMACRO_0+6		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ⑦
-/* 360 */		F_USERMACRO_0+7		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ⑧
-/* 361 */		F_USERMACRO_0+8		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ⑨
-/* 362 */		F_USERMACRO_0+9		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ⑩
-/* 363 */		F_USERMACRO_0+10	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ⑪
-/* 364 */		F_USERMACRO_0+11	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ⑫
-/* 365 */		F_USERMACRO_0+12	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ⑬
-/* 366 */		F_USERMACRO_0+13	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ⑭
-/* 367 */		F_USERMACRO_0+14	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ⑮
-/* 368 */		F_USERMACRO_0+15	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ⑯
-/* 369 */		F_USERMACRO_0+16	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ⑰
-/* 370 */		F_USERMACRO_0+17	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ⑱
-/* 371 */		F_USERMACRO_0+18	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ⑲
-/* 372 */		F_USERMACRO_0+19	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ⑳
-/* 373 */		F_USERMACRO_0+20	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ21
-/* 374 */		F_USERMACRO_0+21	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ22
-/* 375 */		F_USERMACRO_0+22	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ23
-/* 376 */		F_USERMACRO_0+23	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ24
-/* 377 */		F_USERMACRO_0+24	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ25
-/* 378 */		F_USERMACRO_0+25	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ26
-/* 379 */		F_USERMACRO_0+26	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ27
-/* 380 */		F_USERMACRO_0+27	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ28
-/* 381 */		F_USERMACRO_0+28	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ29
-/* 382 */		F_USERMACRO_0+29	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ30
-/* 383 */		F_USERMACRO_0+30	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ31
+/* 353 */		F_DISABLE		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 354 */		F_DISABLE		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 355 */		F_DISABLE		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 356 */		F_DISABLE		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 357 */		F_DISABLE		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 358 */		F_DISABLE		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 359 */		F_DISABLE		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 360 */		F_DISABLE		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 361 */		F_DISABLE		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 362 */		F_DISABLE		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 363 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 364 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 365 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 366 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 367 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 368 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 369 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 370 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 371 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 372 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 373 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 374 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 375 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 376 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 377 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 378 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 379 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 380 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 381 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 382 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 383 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
 //	2007.10.17 genta 384は折り返しマークとして使用しているのでアイコンとしては使用できない
 //	2010.06.23 アイコン位置のみ追加マクロ用として利用する
 /* 384 */		F_TOOLBARWRAP		/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//追加マクロ用icon位置兼、折返ツールバーボタンID
 
 /* 外部マクロ(13段目19個: 385-403) */
-/* 385 */		F_USERMACRO_0+31	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ32
-/* 386 */		F_USERMACRO_0+32	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ33
-/* 387 */		F_USERMACRO_0+33	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ34
-/* 388 */		F_USERMACRO_0+34	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ35
-/* 389 */		F_USERMACRO_0+35	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ36
-/* 390 */		F_USERMACRO_0+36	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ37
-/* 391 */		F_USERMACRO_0+37	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ38
-/* 392 */		F_USERMACRO_0+38	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ39
-/* 393 */		F_USERMACRO_0+39	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ40
-/* 394 */		F_USERMACRO_0+40	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ41
-/* 395 */		F_USERMACRO_0+41	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ42
-/* 396 */		F_USERMACRO_0+42	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ43
-/* 397 */		F_USERMACRO_0+43	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ44
-/* 398 */		F_USERMACRO_0+44	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ45
-/* 399 */		F_USERMACRO_0+45	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ46
-/* 400 */		F_USERMACRO_0+46	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ47
-/* 401 */		F_USERMACRO_0+47	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ48
-/* 402 */		F_USERMACRO_0+48	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ49
-/* 403 */		F_USERMACRO_0+49	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//外部マクロ50
+/* 385 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 386 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 387 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 388 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 389 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 390 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 391 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 392 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 393 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 394 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 395 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 396 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 397 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 398 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 399 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 400 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 401 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 402 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
+/* 403 */		F_DISABLE	/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー (外部マクロ用だった位置)
 /* 404 */		F_DISABLE			/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー
 /* 405 */		F_DISABLE			/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー
 /* 406 */		F_DISABLE			/*, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0 */,	//ダミー
@@ -668,7 +668,6 @@ CMenuDrawer::CMenuDrawer()
 	const int myButtonEnd = tbd_num + INDEX_GAP;
 	// 定数の整合性確認
 	// アイコン番号
-	assert_warning( tbd[TOOLBAR_ICON_MACRO_INTERNAL      - INDEX_GAP] == F_MACRO_EXTRA );
 	assert_warning( tbd[TOOLBAR_ICON_PLUGCOMMAND_DEFAULT - INDEX_GAP] == F_PLUGCOMMAND );
 	// コマンド番号
 	assert_warning( tbd[TOOLBAR_BUTTON_F_TOOLBARWRAP     - INDEX_GAP] == F_TOOLBARWRAP );
@@ -723,21 +722,6 @@ CMenuDrawer::CMenuDrawer()
 	}
 
 	m_nMyButtonFixSize = m_tbMyButton.size();
-	
-	// 2010.06.25 Moca 専用アイコンのない外部マクロがあれば、同じアイコンを共有して登録
-	if( MAX_CUSTMACRO_ICO < MAX_CUSTMACRO ){
-		const int nAddFuncs = MAX_CUSTMACRO - MAX_CUSTMACRO_ICO;
-		const int nBaseIndex = m_tbMyButton.size();
-		m_tbMyButton.resize( m_tbMyButton.size() + nAddFuncs );
-		for( int k = 0; k < nAddFuncs; k++ ){
-			const int macroFuncCode = F_USERMACRO_0 + MAX_CUSTMACRO_ICO + k;
-			SetTBBUTTONVal(
-				&m_tbMyButton[k + nBaseIndex],
-				TOOLBAR_ICON_MACRO_INTERNAL - INDEX_GAP,
-				macroFuncCode, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0
-			);
-		}
-	}
 	
 	m_nMyButtonNum = m_tbMyButton.size();
 	return;

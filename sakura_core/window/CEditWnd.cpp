@@ -1021,14 +1021,6 @@ void CEditWnd::LayoutMainMenu()
 					}
 				}
 				break;
-			case F_USERMACRO_LIST:			// 登録済みマクロリスト
-				for (j = 0; j < MAX_CUSTMACRO; ++j) {
-					MacroRec *mp = &m_pShareData->m_Common.m_sMacro.m_MacroTable[j];
-					if (mp->IsEnabled()) {
-						nCount++;
-					}
-				}
-				break;
 			}
 			::AppendMenu( hMenu, MF_POPUP | MF_STRING | (nCount<=0 ? MF_GRAYED : 0), (UINT)CreatePopupMenu(), 
 				CKeyBind::MakeMenuLabel( to_wchar(cMainMenu->m_sName), to_wchar(cMainMenu->m_sKey) ) );
@@ -2331,7 +2323,6 @@ void CEditWnd::InitMenu( HMENU hMenu, UINT uPos, BOOL fSystemMenu )
 		int			nLv;
 		int			j;
 		std::vector<HMENU>	hSubMenu;
-		WCHAR const*		psName;
 
 		nIdxStr = pcMenu->m_nMenuTopIdx[uPos];
 		nIdxEnd = (uPos < MAX_MAINMENU_TOP) ? pcMenu->m_nMenuTopIdx[uPos+1] : -1;
@@ -2395,21 +2386,6 @@ void CEditWnd::InitMenu( HMENU hMenu, UINT uPos, BOOL fSystemMenu )
 					else {
 						 m_CMenuDrawer.MyAppendMenu( hMenu, MF_BYPOSITION | MF_STRING | MF_GRAYED,
 					 		cMainMenu->m_nFunc, m_pShareData->m_Common.m_sCustomMenu.m_szCustMenuNameArr[j], cMainMenu->m_sKey );
-					}
-					break;
-				}
-				// マクロ
-				if (cMainMenu->m_nFunc >= F_USERMACRO_0 && cMainMenu->m_nFunc < F_USERMACRO_0+MAX_CUSTMACRO) {
-					MacroRec *mp = &m_pShareData->m_Common.m_sMacro.m_MacroTable[cMainMenu->m_nFunc - F_USERMACRO_0];
-					if (mp->IsEnabled()) {
-						psName = to_wchar(mp->m_szName[0] ? mp->m_szName : mp->m_szFile);
-						m_CMenuDrawer.MyAppendMenu( hMenu, MF_BYPOSITION | MF_STRING,
-							cMainMenu->m_nFunc, psName, cMainMenu->m_sKey );
-					}
-					else {
-						psName = L"-- undefined macro --";
-						m_CMenuDrawer.MyAppendMenu( hMenu, MF_BYPOSITION | MF_STRING | MF_GRAYED,
-							cMainMenu->m_nFunc, psName, cMainMenu->m_sKey );
 					}
 					break;
 				}
@@ -2553,20 +2529,6 @@ void CEditWnd::InitMenu( HMENU hMenu, UINT uPos, BOOL fSystemMenu )
 						if( m_pShareData->m_Common.m_sCustomMenu.m_nCustMenuItemNumArr[j] > 0 ){
 							 m_CMenuDrawer.MyAppendMenu( hMenu, MF_BYPOSITION | MF_STRING,
 						 		F_CUSTMENU_BASE + j, m_pShareData->m_Common.m_sCustomMenu.m_szCustMenuNameArr[j], L""  );
-							bInList = true;
-						}
-					}
-					break;
-				case F_USERMACRO_LIST:			// 登録済みマクロリスト
-					for( j = 0; j < MAX_CUSTMACRO; ++j ){
-						MacroRec *mp = &m_pShareData->m_Common.m_sMacro.m_MacroTable[j];
-						if( mp->IsEnabled() ){
-							if(  mp->m_szName[0] ){
-								m_CMenuDrawer.MyAppendMenu( hMenu, MF_BYPOSITION | MF_STRING, F_USERMACRO_0 + j, mp->m_szName, L"" );
-							}
-							else {
-								m_CMenuDrawer.MyAppendMenu( hMenu, MF_BYPOSITION | MF_STRING, F_USERMACRO_0 + j, mp->m_szFile, L"" );
-							}
 							bInList = true;
 						}
 					}

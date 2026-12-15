@@ -56,7 +56,6 @@
 #include "CAutoReloadAgent.h"
 #include "func/CFuncLookup.h"
 #include "CEol.h"
-#include "macro/CCookieManager.h"
 #include "util/design_template.h"
 #include "docplus/LastEditPositionTracker.h"
 
@@ -112,7 +111,6 @@ public:
 	void OnChangeSetting(bool bDoRayout = true);		// ビューに設定変更を反映させる
 	BOOL OnFileClose();			/* ファイルを閉じるときのMRU登録 & 保存確認 ＆ 保存実行 */
 
-	void RunAutoMacro( int idx, LPCWSTR pszSaveFilePath = NULL );	// 2006.09.01 ryoji マクロ自動実行
 
 	void SetBackgroundImage();
 
@@ -133,7 +131,6 @@ public:
 	CDocFileOperation	m_cDocFileOperation;
 	CDocEditor			m_cDocEditor;
 	CDocType			m_cDocType;
-	CCookieManager		m_cCookie;
 
 	//ヘルパ
 public:

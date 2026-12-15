@@ -37,15 +37,14 @@
 #include <Windows.h>
 #include <WTypes.h> //VARTYPE
 
-#include "CMacroManagerBase.h"
 #include "env/DLLSHAREDATA.h"
 #include "config/maxdata.h"
 
 class CEditView;
+class CKeyMacroMgr;
 
 
 const int STAND_KEYMACRO	= -1;	//!< 標準マクロ(キーマクロ)
-const int TEMP_KEYMACRO		= -2;	//!< 一時マクロ(名前を指定してマクロ実行)
 const int INVALID_MACRO_IDX	= -3;	//!< 無効なマクロのインデックス番号 @date Sep. 15, 2005 FILE
 
 //マクロ関数情報構造体
@@ -68,13 +67,7 @@ typedef MacroFuncInfo* MacroFuncInfoArray;
 class CSMacroMgr
 {
 	//	データの型宣言
-	CMacroManagerBase* m_cSavedKeyMacro[MAX_CUSTMACRO];	//	キーマクロをカスタムメニューの数だけ管理
-	//	Jun. 16, 2002 genta
-	//	キーマクロに標準マクロ以外のマクロを読み込めるように
-	CMacroManagerBase* m_pKeyMacro;	//	標準の（保存ができる）キーマクロも管理
-
-	//　一時マクロ（名前を指定してマクロ実行）を管理
-	CMacroManagerBase* m_pTempMacro;
+	CKeyMacroMgr* m_pKeyMacro;	//	標準の（保存ができる）キーマクロを管理
 
 public:
 
@@ -93,42 +86,19 @@ public:
 	//! キーボードマクロの実行
 	BOOL Exec( int idx, HINSTANCE hInstance, CEditView* pcEditView, int flags );
 	
-	//!	実行可能か？CShareDataに問い合わせ
-	bool IsEnabled(int idx) const {
-		return ( 0 <= idx && idx < MAX_CUSTMACRO ) ?
-		m_pShareData->m_Common.m_sMacro.m_MacroTable[idx].IsEnabled() : false;
-	}
-	
-	//!	表示する名前の取得
-	const WCHAR* GetTitle(int idx) const
-	{
-		return ( 0 <= idx && idx < MAX_CUSTMACRO ) ?
-		m_pShareData->m_Common.m_sMacro.m_MacroTable[idx].GetTitle() : NULL;	// 2007.11.02 ryoji
-	}
-	
-	//!	表示名の取得
-	const WCHAR* GetName(int idx) const
-	{
-		return ( 0 <= idx && idx < MAX_CUSTMACRO ) ?
-		m_pShareData->m_Common.m_sMacro.m_MacroTable[idx].m_szName : NULL;
-	}
-	
 	/*!	@brief ファイル名の取得
 	
 		@param idx [in] マクロ番号
 	*/
 	const WCHAR* GetFile(int idx) const
 	{
-		return ( 0 <= idx && idx < MAX_CUSTMACRO ) ?
-		m_pShareData->m_Common.m_sMacro.m_MacroTable[idx].m_szFile : 
-		( (idx == STAND_KEYMACRO || idx == TEMP_KEYMACRO) && m_sMacroPath != L"" ) ?
+		return ( idx == STAND_KEYMACRO && m_sMacroPath != L"" ) ?
 		m_sMacroPath.c_str() : NULL;
 	}
 
 	/*! キーボードマクロの読み込み */
-	BOOL Load( int idx, HINSTANCE hInstance, const WCHAR* pszPath, const WCHAR* pszType );
+	BOOL Load( int idx, HINSTANCE hInstance, const WCHAR* pszPath );
 	BOOL Save( int idx, HINSTANCE hInstance, const WCHAR* pszPath );
-	void UnloadAll(void);
 
 	/*! キーマクロのバッファにデータ追加 */
 	int Append( int idx, EFunctionCode nFuncID, const LPARAM* lParams, CEditView* pcEditView );
@@ -155,13 +125,7 @@ public:
 		return oldIdx;
 	}
 
-	//  Oct. 22, 2008 syat 一時マクロ導入
-	CMacroManagerBase* SetTempMacro( CMacroManagerBase *newMacro );
-
 private:
-	DLLSHAREDATA*	m_pShareData;
-	CMacroManagerBase** Idx2Ptr(int idx);
-
 	/*!	実行中マクロのインデックス番号 (INVALID_MACRO_IDX:無効)
 		@date Sep. 15, 2005 FILE
 	*/

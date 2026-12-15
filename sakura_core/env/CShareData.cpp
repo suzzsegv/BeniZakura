@@ -516,20 +516,6 @@ bool CShareData::InitShareData()
 			L"${w?$h$:アウトプット$:${I?$f$n$:$N$n$}$}${U?*$} -"
 			L" $A $V ${R?(ビューモード)$:(上書き禁止)$}${X?$:(排他:上書き禁止)$:(排他:読み書き禁止)$}${M? 【キーマクロの記録中】$}" );
 
-		//	From Here Sep. 14, 2001 genta
-		//	Macro登録の初期化
-		MacroRec *mptr = m_pShareData->m_Common.m_sMacro.m_MacroTable;
-		for( int i = 0; i < MAX_CUSTMACRO; ++i, ++mptr ){
-			mptr->m_szName[0] = L'\0';
-			mptr->m_szFile[0] = L'\0';
-			mptr->m_bReloadWhenExecute = false;
-		}
-		//	To Here Sep. 14, 2001 genta
-		m_pShareData->m_Common.m_sMacro.m_nMacroOnOpened = -1;	/* オープン後自動実行マクロ番号 */	//@@@ 2006.09.01 ryoji
-		m_pShareData->m_Common.m_sMacro.m_nMacroOnTypeChanged = -1;	/* タイプ変更後自動実行マクロ番号 */	//@@@ 2006.09.01 ryoji
-		m_pShareData->m_Common.m_sMacro.m_nMacroOnSave = -1;	/* 保存前自動実行マクロ番号 */	//@@@ 2006.09.01 ryoji
-		m_pShareData->m_Common.m_sMacro.m_nMacroCancelTimer = 10;	// マクロ停止ダイアログ表示待ち時間(秒)	// 2011.08.04 syat
-
 		// 2004/06/21 novice タグジャンプ機能追加
 		m_pShareData->m_sTagJump.m_TagJumpNum = 0;
 		// 2004.06.22 Moca タグジャンプの先頭
@@ -855,7 +841,7 @@ BOOL CShareData::IsPrivateSettings( void ){
 /*!	idxで指定したマクロファイル名（フルパス）を取得する．
 
 	@param pszPath [in]	パス名の出力先．長さのみを知りたいときはNULLを入れる．
-	@param idx [in]		マクロ番号
+	@param idx [in]		マクロ番号。-1 (キーマクロの RecKey.mac) のみ。それ以外は 0 を返す
 	@param nBufLen [in]	pszPathで指定されたバッファのバッファサイズ
 
 	@retval >0 : パス名の長さ．
@@ -871,16 +857,12 @@ BOOL CShareData::IsPrivateSettings( void ){
 */
 int CShareData::GetMacroFilename( int idx, WCHAR *pszPath, int nBufLen )
 {
-	if( -1 != idx && !m_pShareData->m_Common.m_sMacro.m_MacroTable[idx].IsEnabled() )
+	if( -1 != idx )
 		return 0;
 	WCHAR *ptr;
 	WCHAR *pszFile;
 
-	if( -1 == idx ){
-		pszFile = L"RecKey.mac";
-	}else{
-		pszFile = m_pShareData->m_Common.m_sMacro.m_MacroTable[idx].m_szFile;
-	}
+	pszFile = L"RecKey.mac";
 	if( pszFile[0] == L'\0' ){	//	ファイル名が無い
 		if( pszPath != NULL ){
 			pszPath[0] = L'\0';
@@ -930,19 +912,6 @@ int CShareData::GetMacroFilename( int idx, WCHAR *pszPath, int nBufLen )
 	}
 
 }
-
-/*!	idxで指定したマクロのm_bReloadWhenExecuteを取得する。
-	idxは正確なものでなければならない。
-	YAZAKI
-*/
-bool CShareData::BeReloadWhenExecuteMacro( int idx )
-{
-	if( !m_pShareData->m_Common.m_sMacro.m_MacroTable[idx].IsEnabled() )
-		return false;
-
-	return m_pShareData->m_Common.m_sMacro.m_MacroTable[idx].m_bReloadWhenExecute;
-}
-
 
 /*!	@brief タイプ別設定の初期化処理
 

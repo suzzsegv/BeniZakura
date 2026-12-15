@@ -55,8 +55,6 @@
 #define CMDLINEOPT_GFOLDER		103
 #define CMDLINEOPT_GOPT			104
 #define CMDLINEOPT_GCODE		105
-#define CMDLINEOPT_M			106
-#define CMDLINEOPT_MTYPE		107
 #define CMDLINEOPT_GROUP		500
 
 /*!
@@ -122,8 +120,6 @@ int CCommandLine::CheckCommandLine(
 		{L"GOPT",	4,			CMDLINEOPT_GOPT},
 		{L"GCODE",	5,			CMDLINEOPT_GCODE},	// 2002/09/21 Moca 追加
 		{L"GROUP",	5,			CMDLINEOPT_GROUP},	// 2007.06.26 ryoji
-		{L"M",		1,			CMDLINEOPT_M},		// 2009.06.14 syat
-		{L"MTYPE",	5,			CMDLINEOPT_MTYPE},	// 2009.06.14 syat
 		{NULL, 0, 0}
 	};
 
@@ -447,13 +443,6 @@ void CCommandLine::ParseCommandLine( LPCWSTR pszCmdLineSrc, bool bResponse )
 				break;
 			case CMDLINEOPT_NOMOREOPT:	// 2007.09.09 genta これ以降引数無効
 				bParseOptDisabled = true;
-				break;
-			case CMDLINEOPT_M:			// 2009.06.14 syat 追加
-				m_cmMacro.SetString( arg );
-				m_cmMacro.Replace( L"\"\"", L"\"" );
-				break;
-			case CMDLINEOPT_MTYPE:		// 2009.06.14 syat 追加
-				m_cmMacroType.SetString( arg );
 				break;
 			}
 		}

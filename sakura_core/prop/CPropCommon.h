@@ -45,7 +45,6 @@
 
 struct DLLSHAREDATA;
 class CImageListMgr;
-class CSMacroMgr;
 class CMenuDrawer;// 2002/2/10 aroka to here
 
 //	#define -> enum に変更	2008/6/22 Uchi
@@ -68,7 +67,6 @@ enum ComPropSheetOrder {
 	ID_PAGENUM_CUSTMENU,		// カスタムメニュー
 	ID_PAGENUM_KEYWORD,			// 強調キーワード
 	ID_PAGENUM_HELPER,			// 支援
-	ID_PAGENUM_MACRO,			// マクロ
 };
 /*-----------------------------------------------------------------------
 クラスの宣言
@@ -462,30 +460,6 @@ protected:
 
 private:
 	void SetRegexpVersion( HWND ); // 2007.08.12 genta バージョン表示
-};
-
-//==============================================================
-//!	マクロページ
-class CPropMacro : CPropCommon
-{
-public:
-	//!	Dialog Procedure
-	static INT_PTR CALLBACK DlgProc_page(
-		HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam );
-protected:
-	//! Message Handler
-	INT_PTR DispatchEvent( HWND, UINT, WPARAM, LPARAM );
-	void SetData( HWND );	//!< ダイアログデータの設定
-	int  GetData( HWND );	//!< ダイアログデータの取得
-
-private:
-	void InitDialog( HWND hwndDlg );//!< Macroページの初期化
-	//	To Here Jun. 2, 2001 genta
-	void SetMacro2List_Macro( HWND hwndDlg );//!< Macroデータの設定
-	void SelectBaseDir_Macro( HWND hwndDlg );//!< Macroディレクトリの選択
-	void OnFileDropdown_Macro( HWND hwndDlg );//!< ファイルドロップダウンが開かれるとき
-	void CheckListPosition_Macro( HWND hwndDlg );//!< リストビューのFocus位置確認
-	static int CALLBACK DirCallback_Macro( HWND hwnd, UINT uMsg, LPARAM lParam, LPARAM lpData );
 };
 
 //==============================================================

@@ -39,18 +39,7 @@
 #include "_main/global.h"
 #include "config/maxdata.h"
 #include "func/Funccode.h"
-struct MacroRec;// 2007.11.02 ryoji
 struct CommonSetting;// 2002/2/10 aroka
-
-//! マクロ情報
-struct MacroRec {
-	WCHAR	m_szName[MACRONAME_MAX];	//!< 表示名
-	WCHAR	m_szFile[_MAX_PATH+1];	//!< ファイル名(ディレクトリを含まない)
-	bool	m_bReloadWhenExecute;	//	実行時に読み込みなおすか（デフォルトon）
-	
-	bool IsEnabled() const { return m_szFile[0] != L'\0'; }
-	const WCHAR* GetTitle() const { return m_szName[0] == L'\0' ? m_szFile: m_szName; }	// 2007.11.02 ryoji 追加
-};
 
 /*!
 	@brief 表示用文字列等の取得
@@ -60,14 +49,9 @@ struct MacroRec {
 class CFuncLookup {
 
 public:
-	//	Oct. 15, 2001 genta 引数追加
-	// 2007.11.02 ryoji 引数変更（CSMacroMgr->MacroRec）
-//	CFuncLookup( HINSTANCE hInst, MacroRec* pMacroRec, CommonSetting* pCom )
-//		: m_pMacroRec( pMacroRec ), m_pCommon( pCom ) {}
-	CFuncLookup() : m_pMacroRec( NULL ){}
+	CFuncLookup() : m_pCommon( NULL ){}
 
-	void Init( MacroRec* pMacroRec, CommonSetting* pCom ){
-		m_pMacroRec = pMacroRec;
+	void Init( CommonSetting* pCom ){
 		m_pCommon = pCom;
 	}
 
@@ -80,15 +64,13 @@ public:
 	void SetListItem( HWND hListBox, int category ) const;
 	
 	int GetCategoryCount(void) const {
-		return nsFuncCode::nFuncKindNum + 2;	//分類＋外部マクロ＋カスタムメニュー
+		return nsFuncCode::nFuncKindNum + 1;	//分類＋カスタムメニュー
 	}
 	
 	int GetItemCount(int category) const;
 
 
 private:
-	MacroRec* m_pMacroRec;	//!< マクロ情報	// 2007.11.02 ryoji メンバ変更（CSMacroMgr->MacroRec）
-	
 	CommonSetting* m_pCommon;	//! 共通設定データ領域へのポインタ
 
 };

@@ -153,8 +153,7 @@ void CViewCommander::Command_LOADKEYMACRO( void )
 		G_AppInstance(),
 		m_pCommanderView->GetHwnd(),
 // 2005/02/20 novice デフォルトの拡張子変更
-// 2005/07/13 novice 多様なマクロをサポートしているのでデフォルトは全て表示にする
-		L"*.*",
+		L"*.mac",
 		szInitDir
 	);
 	if( !cDlgOpenFile.DoModal_GetOpenFileName( szPath ) ){
@@ -188,8 +187,7 @@ void CViewCommander::Command_EXECKEYMACRO( void )
 		BOOL bLoadResult = CEditApp::getInstance()->m_pcSMacroMgr->Load(
 			STAND_KEYMACRO,
 			G_AppInstance(),
-			GetDllShareData().m_Common.m_sMacro.m_szKeyMacroFileName,
-			NULL
+			GetDllShareData().m_Common.m_sMacro.m_szKeyMacroFileName
 		);
 		if ( !bLoadResult ){
 			ErrorMessage( m_pCommanderView->GetHwnd(), L"ファイルを開けませんでした。\n\n%ts", GetDllShareData().m_Common.m_sMacro.m_szKeyMacroFileName );
@@ -198,101 +196,6 @@ void CViewCommander::Command_EXECKEYMACRO( void )
 			//	2007.07.20 genta : flagsオプション追加
 			CEditApp::getInstance()->m_pcSMacroMgr->Exec( STAND_KEYMACRO, G_AppInstance(), m_pCommanderView, 0 );
 		}
-	}
-
-	/* フォーカス移動時の再描画 */
-	m_pCommanderView->RedrawAll();
-
-	return;
-}
-
-
-
-/*! 名前を指定してマクロ実行
-	@param pszPath	マクロのファイルパス、またはマクロのコード。
-	@param pszType	種別。NULLの場合ファイル指定、それ以外の場合は言語の拡張子を指定
-
-	@date 2008.10.23 syat 新規作成
-	@date 2008.12.21 syat 引数「種別」を追加
- */
-void CViewCommander::Command_EXECEXTMACRO( const WCHAR* pszPathW, const WCHAR* pszTypeW )
-{
-	CDlgOpenFile	cDlgOpenFile;
-	WCHAR			szPath[_MAX_PATH + 1];
-	WCHAR			szInitDir[_MAX_PATH + 1];	//ファイル選択ダイアログの初期フォルダ
-	const WCHAR*	pszFolder;					//マクロフォルダ
-	const WCHAR*	pszPath = NULL;				//第1引数をWCHAR*に変換した文字列
-	const WCHAR*	pszType = NULL;				//第2引数をWCHAR*に変換した文字列
-	HWND			hwndRecordingKeyMacro = NULL;
-
-	if ( pszPathW != NULL ) {
-		//to_wchar()で取得した文字列はdeleteしないこと。
-		pszPath = to_wchar( pszPathW );
-		pszType = to_wchar( pszTypeW );
-
-	} else {
-		// ファイルが指定されていない場合、ダイアログを表示する
-		wcscpy( szPath, L"" );
-		pszFolder = GetDllShareData().m_Common.m_sMacro.m_szMACROFOLDER;
-
-		if( _IS_REL_PATH( pszFolder ) ){
-			GetInidirOrExedir( szInitDir, pszFolder );
-		}else{
-			wcscpy( szInitDir, pszFolder );	/* マクロ用フォルダ */
-		}
-		/* ファイルオープンダイアログの初期化 */
-		cDlgOpenFile.Create(
-			G_AppInstance(),
-			m_pCommanderView->GetHwnd(),
-			L"*.*",
-			szInitDir
-		);
-		if( !cDlgOpenFile.DoModal_GetOpenFileName( szPath ) ){
-			return;
-		}
-		pszPath = szPath;
-		pszType = NULL;
-	}
-
-	//キーマクロ記録中の場合、追加する
-	if( GetDllShareData().m_sFlags.m_bRecordingKeyMacro &&									/* キーボードマクロの記録中 */
-		GetDllShareData().m_sFlags.m_hwndRecordingKeyMacro == GetMainWindow()	/* キーボードマクロを記録中のウィンドウ */
-	){
-		LPARAM lparams[] = {(LPARAM)pszPath, 0, 0, 0};
-		CEditApp::getInstance()->m_pcSMacroMgr->Append( STAND_KEYMACRO, F_EXECEXTMACRO, lparams, m_pCommanderView );
-
-		//キーマクロの記録を一時停止する
-		GetDllShareData().m_sFlags.m_bRecordingKeyMacro = FALSE;
-		hwndRecordingKeyMacro = GetDllShareData().m_sFlags.m_hwndRecordingKeyMacro;
-		GetDllShareData().m_sFlags.m_hwndRecordingKeyMacro = NULL;	/* キーボードマクロを記録中のウィンドウ */
-	}
-
-	//古い一時マクロの退避
-	CMacroManagerBase* oldMacro = CEditApp::getInstance()->m_pcSMacroMgr->SetTempMacro( NULL );
-
-	BOOL bLoadResult = CEditApp::getInstance()->m_pcSMacroMgr->Load(
-		TEMP_KEYMACRO,
-		G_AppInstance(),
-		pszPath,
-		pszType
-	);
-	if ( !bLoadResult ){
-		ErrorMessage( m_pCommanderView->GetHwnd(), L"マクロの読み込みに失敗しました。\n\n%ts", pszPath );
-	}
-	else {
-		CEditApp::getInstance()->m_pcSMacroMgr->Exec( TEMP_KEYMACRO, G_AppInstance(), m_pCommanderView, FA_NONRECORD | FA_FROMMACRO );
-	}
-
-	// 終わったら開放
-	CEditApp::getInstance()->m_pcSMacroMgr->Clear( TEMP_KEYMACRO );
-	if ( oldMacro != NULL ) {
-		CEditApp::getInstance()->m_pcSMacroMgr->SetTempMacro( oldMacro );
-	}
-
-	// キーマクロ記録中だった場合は再開する
-	if ( hwndRecordingKeyMacro != NULL ) {
-		GetDllShareData().m_sFlags.m_bRecordingKeyMacro = TRUE;
-		GetDllShareData().m_sFlags.m_hwndRecordingKeyMacro = hwndRecordingKeyMacro;	/* キーボードマクロを記録中のウィンドウ */
 	}
 
 	/* フォーカス移動時の再描画 */

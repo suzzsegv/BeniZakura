@@ -44,6 +44,30 @@
 void ShareData_IO_Sub_LogFont( CDataProfile& cProfile, const WCHAR* pszSecName,
 	const WCHAR* pszKeyLf, const WCHAR* pszKeyPointSize, const WCHAR* pszKeyFaceName, LOGFONT& lf, INT& nPointSize );
 
+/*!
+ * IsRemovedFunctionCode - 削除したマクロ機能の機能番号かどうかを返す
+ *
+ * 既存の ini に数値で残っている、名前を指定してマクロ実行 (31254)・
+ * 登録マクロ (31600〜31649)・登録済みマクロリスト (29005) の機能番号を判定する。
+ * 機能番号の定義からは削除しているため、値は関数の中に定数として持つ。
+ *
+ *	@return true: 削除した機能の機能番号 / false: それ以外
+ */
+static bool IsRemovedFunctionCode(
+	int		functionCode		//!< [in] 機能番号
+)
+{
+	const int REMOVED_EXEC_EXTERNAL_MACRO	= 31254;	// 名前を指定してマクロ実行
+	const int REMOVED_USER_MACRO_FIRST		= 31600;	// 登録マクロ 0
+	const int REMOVED_USER_MACRO_COUNT		= 50;		// 登録マクロの数
+	const int REMOVED_USER_MACRO_LIST		= 29005;	// 登録済みマクロリスト
+
+	if( functionCode == REMOVED_EXEC_EXTERNAL_MACRO || functionCode == REMOVED_USER_MACRO_LIST ){
+		return true;
+	}
+	return REMOVED_USER_MACRO_FIRST <= functionCode && functionCode < REMOVED_USER_MACRO_FIRST + REMOVED_USER_MACRO_COUNT;
+}
+
 template <typename T>
 void SetValueLimit(T& target, int minval, int maxval)
 {
@@ -144,7 +168,6 @@ bool CShareData_IO::ShareData_IO_2( bool bRead )
 	ShareData_IO_Types( cProfile );
 	ShareData_IO_ColorTheme( cProfile );		// 2026.11.18 タイプ別設定の後 (移行で基本タイプの色を使うため)
 	ShareData_IO_KeyWords( cProfile );
-	ShareData_IO_Macro( cProfile );
 	ShareData_IO_Statusbar( cProfile );		// 2008/6/21 Uchi
 	ShareData_IO_Other( cProfile );
 
@@ -853,7 +876,7 @@ void CShareData_IO::IO_CustMenu( CDataProfile& cProfile, CommonSetting_CustomMen
 				else {
 					n = CSMacroMgr::GetFuncInfoByName(0, szFuncName, NULL);
 				}
-				if ( n == F_INVALID ) {
+				if ( n == F_INVALID || IsRemovedFunctionCode( n ) ) {
 					n = F_DEFAULT;
 				}
 				menu.m_nCustMenuItemFuncArr[i][j] = n;
@@ -988,7 +1011,7 @@ void CShareData_IO::IO_KeyBind( CDataProfile& cProfile, CommonSetting_KeyBind& s
 						else {
 							n = CSMacroMgr::GetFuncInfoByName(0, p, NULL);
 						}
-						if( n == F_INVALID ) {
+						if( n == F_INVALID || IsRemovedFunctionCode( n ) ) {
 							n = F_DEFAULT;
 						}
 						keydata.m_nFuncCodeArr[j] = n;
@@ -1709,37 +1732,6 @@ void CShareData_IO::ShareData_IO_KeyWords( CDataProfile& cProfile )
 }
 
 /*!
-	@brief 共有データのMacroセクションの入出力
-	@param[in,out]	cProfile	INIファイル入出力クラス
-
-	@date 2005-04-07 D.S.Koba ShareData_IO_2から分離。
-*/
-void CShareData_IO::ShareData_IO_Macro( CDataProfile& cProfile )
-{
-	DLLSHAREDATA* pShare = &GetDllShareData();
-
-	const WCHAR* pszSecName = LTEXT("Macro");
-	int		i;	
-	WCHAR	szKeyName[64];
-	for( i = 0; i < MAX_CUSTMACRO; ++i ){
-		MacroRec& macrorec = pShare->m_Common.m_sMacro.m_MacroTable[i];
-		//	Oct. 4, 2001 genta あまり意味がなさそうなので削除：3行
-		// 2002.02.08 hor 未定義値を無視
-		if( !cProfile.IsReadingMode() && macrorec.m_szName[0] == L'\0' && macrorec.m_szFile[0] == L'\0' ) continue;
-		auto_sprintf( szKeyName, LTEXT("Name[%03d]"), i );
-		cProfile.IOProfileData( pszSecName, szKeyName, MakeStringBufferW(macrorec.m_szName) );
-		auto_sprintf( szKeyName, LTEXT("File[%03d]"), i );
-		cProfile.IOProfileData( pszSecName, szKeyName, MakeStringBufferW(macrorec.m_szFile) );
-		auto_sprintf( szKeyName, LTEXT("ReloadWhenExecute[%03d]"), i );
-		cProfile.IOProfileData( pszSecName, szKeyName, macrorec.m_bReloadWhenExecute );
-	}
-	cProfile.IOProfileData( pszSecName, LTEXT("nMacroOnOpened"), pShare->m_Common.m_sMacro.m_nMacroOnOpened );	/* オープン後自動実行マクロ番号 */	//@@@ 2006.09.01 ryoji
-	cProfile.IOProfileData( pszSecName, LTEXT("nMacroOnTypeChanged"), pShare->m_Common.m_sMacro.m_nMacroOnTypeChanged );	/* タイプ変更後自動実行マクロ番号 */	//@@@ 2006.09.01 ryoji
-	cProfile.IOProfileData( pszSecName, LTEXT("nMacroOnSave"), pShare->m_Common.m_sMacro.m_nMacroOnSave );	/* 保存前自動実行マクロ番号 */	//@@@ 2006.09.01 ryoji
-	cProfile.IOProfileData( pszSecName, LTEXT("nMacroCancelTimer"), pShare->m_Common.m_sMacro.m_nMacroCancelTimer );	// マクロ停止ダイアログ表示待ち時間	// 2011.08.04 syat
-}
-
-/*!
 	@brief 共有データのStatusbarセクションの入出力
 	@param[in,out]	cProfile	INIファイル入出力クラス
 
@@ -1885,7 +1877,7 @@ void CShareData_IO::IO_MainMenu( CDataProfile& cProfile, CommonSetting_MainMenu&
 			else {
 				n = CSMacroMgr::GetFuncInfoByName(0, p, NULL);
 			}
-			if ( n == F_INVALID ) {
+			if ( n == F_INVALID || IsRemovedFunctionCode( n ) ) {
 				n = F_DEFAULT;
 			}
 			pcMenu->m_nFunc = n;

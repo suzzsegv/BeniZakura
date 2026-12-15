@@ -392,20 +392,9 @@ bool CNormalProcess::InitializeProcess()
 
 	// (2026.11.30 初期化の Mutex は、ここではなくウィンドウの作成後に手放すように変更した)
 
-	// 2006.09.03 ryoji オープン後自動実行マクロを実行する
+	// アウトライン解析の画面を、開いたファイルの内容で更新する
 	if( !( bDebugMode || bGrepMode ) )
-		pEditWnd->GetDocument().RunAutoMacro( GetDllShareData().m_Common.m_sMacro.m_nMacroOnOpened );
-
-	// 起動時マクロオプション
-	LPCWSTR pszMacro = CCommandLine::getInstance()->GetMacro();
-	if( pEditWnd->GetHwnd()  &&  pszMacro  &&  pszMacro[0] != L'\0' ){
-		LPCWSTR pszMacroType = CCommandLine::getInstance()->GetMacroType();
-		if( pszMacroType == NULL || pszMacroType[0] == L'\0' || wcsicmp(pszMacroType, L"file") == 0 ){
-			pszMacroType = NULL;
-		}
-		CEditView& view = pEditWnd->GetActiveView();
-		view.GetCommander().HandleCommand( F_EXECEXTMACRO, true, (LPARAM)pszMacro, (LPARAM)pszMacroType, 0, 0 );
-	}
+		pEditWnd->m_cDlgFuncList.Refresh();
 
 	SessionStore::getInstance()->restore(pEditWnd, &fi);
 

@@ -82,8 +82,6 @@ public:
 	bool GetEditInfo(EditInfo* fi) const { *fi = m_fi; return true; }
 	bool GetGrepInfo(GrepInfo* gi) const { *gi = m_gi; return true; }
 	int GetGroupId() const {return m_nGroup;}	// 2007.06.26 ryoji
-	LPCWSTR GetMacro() const{ return m_cmMacro.GetStringPtr(); }
-	LPCWSTR GetMacroType() const{ return m_cmMacroType.GetStringPtr(); }
 	int GetFileNum(void) { return m_vFiles.size(); }
 	const WCHAR* GetFileName(int i) { return i < GetFileNum() ? m_vFiles[i].c_str() : NULL; }
 	void ClearFile(void) { m_vFiles.clear(); }
@@ -100,8 +98,6 @@ private:
 	GrepInfo	m_gi;				//!
 	bool		m_bViewMode;		//! [out] TRUE: Read Only
 	int			m_nGroup;			//! グループID	// 2007.06.26 ryoji
-	CNativeW	m_cmMacro;			//! [out] マクロファイル名／マクロ文
-	CNativeW	m_cmMacroType;		//! [out] マクロ種別
 	std::vector<std::wstring> m_vFiles;	//!< ファイル名(複数)
 };
 

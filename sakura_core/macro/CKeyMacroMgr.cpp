@@ -24,16 +24,13 @@
 #include "macro/CSMacroMgr.h"// 2002/2/10 aroka
 #include "charset/charcode.h"
 #include "mem/CMemory.h"
-#include "CMacroFactory.h"
 #include "io/CTextStream.h"
 
 CKeyMacroMgr::CKeyMacroMgr()
 {
 	m_pTop = NULL;
 	m_pBot = NULL;
-//	m_nKeyMacroDataArrNum = 0;	2002.2.2 YAZAKI
-	//	Apr. 29, 2002 genta
-	//	m_nReadyはCMacroManagerBaseへ
+	m_nReady = false;
 	return;
 }
 
@@ -381,54 +378,3 @@ BOOL CKeyMacroMgr::LoadKeyMacro( HINSTANCE hInstance, const WCHAR* pszPath )
 	//	マクロ中にエラーがあったら異常終了できるようにする．
 	return m_nReady ? TRUE : FALSE;
 }
-
-/*! キーボードマクロを文字列から読み込み */
-BOOL CKeyMacroMgr::LoadKeyMacroStr( HINSTANCE hInstance, const WCHAR* pszCode )
-{
-	// 一時ファイル名を作成
-	WCHAR szTempDir[_MAX_PATH];
-	WCHAR szTempFile[_MAX_PATH];
-	if( 0 == ::GetTempPath( _MAX_PATH, szTempDir ) )return FALSE;
-	if( 0 == ::GetTempFileName( szTempDir, L"mac", 0, szTempFile ) )return FALSE;
-	// 一時ファイルに書き込む
-	CTextOutputStream out = CTextOutputStream( szTempFile );
-	out.WriteString( to_wchar( pszCode ) );
-	out.Close();
-
-	// マクロ読み込み
-	BOOL bRet = LoadKeyMacro( hInstance, szTempFile );
-
-	::DeleteFile( szTempFile );			// 一時ファイル削除
-
-	return bRet;
-}
-
-//	From Here Apr. 29, 2002 genta
-/*!
-	Factory
-
-	@param ext [in] オブジェクト生成の判定に使う拡張子(小文字)
-
-	@date 2004-01-31 genta RegisterExtの廃止のためRegisterCreatorに置き換え
-		そのため，過ったオブジェクト生成を行わないために拡張子チェックは必須．
-*/
-CMacroManagerBase* CKeyMacroMgr::Creator(const WCHAR* ext)
-{
-	if( wcscmp( ext, L"mac" ) == 0 ){
-		return new CKeyMacroMgr;
-	}
-	return NULL;
-}
-
-/*!	CKeyMacroManagerの登録
-
-	@date 2004.01.31 genta RegisterExtの廃止のためRegisterCreatorに置き換え
-*/
-void CKeyMacroMgr::declare (void)
-{
-	//	常に実行
-	CMacroFactory::getInstance()->RegisterCreator( Creator );
-}
-//	To Here Apr. 29, 2002 genta
-
-

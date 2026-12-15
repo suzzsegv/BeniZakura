@@ -193,9 +193,9 @@ bool CDocFileOperation::FileLoad(
 )
 {
 	bool bRet = DoLoadFlow(pLoadInfo);
-	// 2006.09.01 ryoji オープン後自動実行マクロを実行する
+	// アウトライン解析の画面を、開いたファイルの内容で更新する
 	if( bRet ){
-		m_pcDocRef->RunAutoMacro( GetDllShareData().m_Common.m_sMacro.m_nMacroOnOpened );
+		m_pcDocRef->m_pcEditWnd->m_cDlgFuncList.Refresh();
 	}
 	return bRet;
 }
@@ -245,9 +245,9 @@ void CDocFileOperation::ReloadCurrentFile(
 	m_pcDocRef->m_pcEditWnd->GetActiveView().GetCaret().MoveCursorProperly( ptCaretPosXY, true );	// 2007.08.23 ryoji MoveCursor()->MoveCursorProperly()
 	m_pcDocRef->m_pcEditWnd->GetActiveView().GetCaret().m_nCaretPosX_Prev = m_pcDocRef->m_pcEditWnd->GetActiveView().GetCaret().GetCaretLayoutPos().GetX2();
 
-	// 2006.09.01 ryoji オープン後自動実行マクロを実行する
+	// アウトライン解析の画面を、開いたファイルの内容で更新する
 	if( bRet ){
-		m_pcDocRef->RunAutoMacro( GetDllShareData().m_Common.m_sMacro.m_nMacroOnOpened );
+		m_pcDocRef->m_pcEditWnd->m_cDlgFuncList.Refresh();
 	}
 }
 
@@ -393,9 +393,6 @@ bool CDocFileOperation::DoSaveFlow(SSaveInfo* pSaveInfo)
 		//セーブ前おまけ処理
 		if(CALLBACK_INTERRUPT==m_pcDocRef->NotifyPreBeforeSave(pSaveInfo))throw CFlowInterruption();
 
-		// 2006.09.01 ryoji 保存前自動実行マクロを実行する
-		m_pcDocRef->RunAutoMacro( GetDllShareData().m_Common.m_sMacro.m_nMacroOnSave, pSaveInfo->cFilePath );
-
 		//セーブ処理
 		m_pcDocRef->NotifyBeforeSave(*pSaveInfo);	//前処理
 		m_pcDocRef->NotifySave(*pSaveInfo);			//本処理
@@ -468,10 +465,8 @@ bool CDocFileOperation::FileSaveAs( const WCHAR* filename, EEolType eEolType )
 
 	//セーブ処理
 	if( DoSaveFlow(&sSaveInfo) ){
-		// オープン後自動実行マクロを実行する（ANSI版ではここで再ロード実行→自動実行マクロが実行される）
-		// 提案時の Patches#1550557 に、「名前を付けて保存」でオープン後自動実行マクロが実行されることの是非について議論の経緯あり
-		//   →”ファイル名に応じて表示を変化させるマクロとかを想定すると、これはこれでいいように思います。”
-		m_pcDocRef->RunAutoMacro( GetDllShareData().m_Common.m_sMacro.m_nMacroOnOpened );
+		// アウトライン解析の画面を、保存後のファイル名 (タイプ別設定) で更新する
+		m_pcDocRef->m_pcEditWnd->m_cDlgFuncList.Refresh();
 		return true;
 	}
 
@@ -509,8 +504,8 @@ bool CDocFileOperation::FileClose()
 	/* 親ウィンドウのタイトルを更新 */
 	m_pcDocRef->m_pcEditWnd->UpdateCaption();
 
-	// 2006.09.01 ryoji オープン後自動実行マクロを実行する
-	m_pcDocRef->RunAutoMacro( GetDllShareData().m_Common.m_sMacro.m_nMacroOnOpened );
+	// アウトライン解析の画面を更新する
+	m_pcDocRef->m_pcEditWnd->m_cDlgFuncList.Refresh();
 
 	return true;
 }
@@ -570,7 +565,7 @@ void CDocFileOperation::FileCloseOpen( const SLoadInfo& _sLoadInfo )
 		m_pcDocRef->m_pcEditWnd->UpdateCaption();
 	}
 
-	// オープン後自動実行マクロを実行する
+	// アウトライン解析の画面を更新する
 	// ※ロードしてなくても(無題)には変更済み
-	m_pcDocRef->RunAutoMacro( GetDllShareData().m_Common.m_sMacro.m_nMacroOnOpened );
+	m_pcDocRef->m_pcEditWnd->m_cDlgFuncList.Refresh();
 }

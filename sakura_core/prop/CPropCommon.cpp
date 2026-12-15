@@ -172,10 +172,9 @@ void CPropCommon::Create( HWND hwndParent, CImageListMgr* cIcons, CMenuDrawer* p
 	m_hwndParent = hwndParent;	/* オーナーウィンドウのハンドル */
 	m_pcIcons = cIcons;
 
-	// 2007.11.02 ryoji マクロ設定を変更したあと、画面を閉じないでカスタムメニュー、ツールバー、
-	//                  キー割り当ての画面に切り替えた時に各画面でマクロ設定の変更が反映されるよう、
-	//                  m_Common.m_sMacro.m_MacroTable（ローカルメンバ）でm_cLookupを初期化する
-	m_cLookup.Init( m_Common.m_sMacro.m_MacroTable, &m_Common );	//	機能名・番号resolveクラス．
+	// カスタムメニュー名の変更が、画面を閉じないで切り替えたほかのページにも反映されるよう、
+	// m_Common（ローカルメンバ）でm_cLookupを初期化する
+	m_cLookup.Init( &m_Common );	//	機能名・番号resolveクラス．
 
 //@@@ 2002.01.03 YAZAKI m_tbMyButtonなどをCShareDataからCMenuDrawerへ移動したことによる修正。
 	m_pcMenuDrawer = pMenuDrawer;
@@ -233,7 +232,6 @@ int CPropCommon::DoPropertySheet( int nPageNum/*, int nActiveItem*/ )
 		{ L"カスタムメニュー",	IDD_PROP_CUSTMENU,	CPropCustmenu::DlgProc_page },
 		{ L"強調キーワード",		IDD_PROP_KEYWORD,	CPropKeyword::DlgProc_page },
 		{ L"支援",				IDD_PROP_HELPER,	CPropHelper::DlgProc_page },
-		{ L"マクロ",				IDD_PROP_MACRO,		CPropMacro::DlgProc_page },
 	};
 
 	PROPSHEETPAGE		psp[32];

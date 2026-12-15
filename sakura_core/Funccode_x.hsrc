@@ -33,7 +33,6 @@ F_DISABLE			= 0,	//未使用
 F_NODE				= 0,	//ノード(Main Menu用)
 F_SEPARATOR			= 1,	//セパレータ
 F_TOOLBARWRAP		= 2,	//ツールバー折返
-F_MACRO_EXTRA		= 2,	//外部マクロ（50番以上）
 F_PLUGCOMMAND		= 3,	//プラグイン
 F_DUMMY_MAX_CODE    = 10,	//特別10である必要はないけど 10まで予約
 
@@ -41,16 +40,14 @@ F_DUMMY_MAX_CODE    = 10,	//特別10である必要はないけど 10まで予�
 //	コマンドが送られた状況をコマンドと併せて通知する．
 FA_FROMKEYBOARD		 = 0x00010000,	//!< キーボードアクセラレータからのコマンド
 FA_FROMMACRO		 = 0x00020000,	//!< マクロからのコマンド実行
-FA_NONRECORD		 = 0x00040000,	//!< マクロへの記録を抑制する
 
 // Main Menu 特殊機能
 F_WINDOW_LIST				= 29001,	// ウィンドウリスト
 F_FILE_USED_RECENTLY		= 29002,	// 最近使ったファイル
 F_FOLDER_USED_RECENTLY		= 29003,	// 最近使ったフォルダ
 F_CUSTMENU_LIST				= 29004,	// カスタムメニューリスト
-F_USERMACRO_LIST			= 29005,	// 登録済みマクロリスト
 F_SPECIAL_FIRST				= F_WINDOW_LIST,
-F_SPECIAL_LAST				= F_USERMACRO_LIST,
+F_SPECIAL_LAST				= F_CUSTMENU_LIST,
 
 F_MENU_FIRST				= 30000,
 
@@ -380,7 +377,6 @@ F_OPTION_CUSTMENU		= 32009,	// 共通設定『カスタムメニュー』			？
 F_OPTION_TOOLBAR		= 32010,	// 共通設定『ツールバー』				？
 F_OPTION_KEYWORD		= 32011,	// 共通設定『強調キーワード』			？
 F_OPTION_HELPER			= 32012,	// 共通設定『支援』						？
-F_OPTION_MACRO			= 32013,	// 共通設定『マクロ』					？
 F_OPTION_FNAME			= 32014,	// 共通設定『ファイル名表示』			？
 F_OPTION_TAB			= 32015,	// 共通設定『タブ』						？
 F_OPTION_STATUSBAR		= 32016,	// 共通設定『ステータスバー』			？
@@ -391,7 +387,6 @@ F_RECKEYMACRO			= 31250,	// キーマクロの記録開始／終了		なし
 F_SAVEKEYMACRO			= 31251,	// キーマクロの保存					なし
 F_LOADKEYMACRO			= 31252,	// キーマクロの読み込み				なし
 F_EXECKEYMACRO			= 31253,	// キーマクロの実行					なし
-F_EXECEXTMACRO			= 31254,	// 名前を指定してマクロ実行			const WCHAR* command
 F_EXECMD_DIALOG			= 31270,	// 外部コマンド実行					const WCHAR* command
 F_EXECMD				= 31271,	// 外部コマンド実行					const WCHAR* command
 F_EXEC_THG_ANNOTATE		= 31272,	// TortoiseHg annotate を起動する	なし
@@ -441,8 +436,6 @@ F_MENU_ALLFUNC		= 31445,	// コマンド一覧										なし
 F_ABOUT				= 31455,	// バージョン情報									なし
 
 
-//	Jul. 4, 2000 genta
-F_USERMACRO_0		= 31600,	// 登録マクロ開始
 
 
 // カスタムメニュー
@@ -494,49 +487,8 @@ F_MOVECURSORLAYOUT		= 32808,		// カーソル移動(レイアウト)
 
 F_FUNCTION_FIRST	= 40000,	// 2003-02-21 鬼 これ以上だと関数
 
-F_GETFILENAME		= 40001,	// 編集中のファイル名を取得する
-F_GETSAVEFILENAME	= 40018,	// 保存時のファイル名を取得する	// 2006.09.04 ryoji
-F_GETSELECTED		= 40002,	// 選択範囲の取得
-F_EXPANDPARAMETER	= 40003,	// コマンドラインパラメータ展開
-F_GETLINESTR		= 40004,	// 指定行論理データを取得する
-F_GETLINECOUNT		= 40005,	// 論理行数を取得する
 F_CHGTABWIDTH		= 40006,	// タブサイズを取得、設定する
-F_ISTEXTSELECTED	= 40007,	// テキストが選択されているか
-F_GETSELLINEFROM	= 40008,	// 選択開始行の取得
-F_GETSELCOLUMNFROM	= 40009,	// 選択開始桁の取得
-F_GETSELLINETO		= 40010,	// 選択終了行の取得
-F_GETSELCOLUMNTO	= 40011,	// 選択終了桁の取得
-F_ISINSMODE			= 40012,	// 挿入／上書きモードの取得
-F_GETCHARCODE		= 40013,	// 文字コード取得
-F_GETLINECODE		= 40014,	// 改行コード取得
-F_ISPOSSIBLEUNDO	= 40015,	// Undo可能か調べる
-F_ISPOSSIBLEREDO	= 40016,	// Redo可能か調べる
 F_CHGWRAPCOLUMN		= 40017,	// 折り返し桁を取得、設定する 2008.06.19 ryoji
-F_ISCURTYPEEXT		= 40019,	// 指定した拡張子が現在のタイプ別設定に含まれているかどうかを調べる 2006.09.04 ryoji
-F_ISSAMETYPEEXT		= 40020,	// ２つの拡張子が同じタイプ別設定に含まれているかどうかを調べる 2006.09.04 ryoji
-F_INPUTBOX			= 40021,	// テキスト入力ダイアログの表示
-F_MESSAGEBOX		= 40023,	// メッセージボックスの表示
-F_ERRORMSG			= 40024,	// メッセージボックス（エラー）の表示
-F_WARNMSG			= 40025,	// メッセージボックス（警告）の表示
-F_INFOMSG			= 40026,	// メッセージボックス（情報）の表示
-F_OKCANCELBOX		= 40027,	// メッセージボックス（確認：OK／キャンセル）の表示
-F_YESNOBOX			= 40028,	// メッセージボックス（確認：はい／いいえ）の表示
-F_COMPAREVERSION	= 40029,	// バージョン番号の比較
-F_MACROSLEEP		= 40030,	// 指定した時間（ミリ秒）停止
-F_FILEOPENDIALOG	= 40031,	// ファイルを開くダイアログの表示
-F_FILESAVEDIALOG	= 40032,	// ファイルを保存ダイアログの表示
-F_FOLDERDIALOG		= 40033,	// フォルダを開くダイアログの表示
-F_GETCLIPBOARD		= 40034,	// クリップボードの文字列を取得
-F_SETCLIPBOARD		= 40035,	// クリップボードに文字列を設定
-F_LAYOUTTOLOGICLINENUM	= 40036,	// ロジック行番号取得
-F_LOGICTOLAYOUTLINENUM	= 40037,	// レイアウト行番号取得
-F_LINECOLUMNTOINDEX	= 40038,	// ロジック桁番号取得
-F_LINEINDEXTOCOLUMN	= 40039,	// レイアウト桁番号取得
-F_GETCOOKIE			= 40040,	// Cookie取得
-F_GETCOOKIEDEFAULT	= 40041,	// Cookie取得デフォルト値
-F_SETCOOKIE			= 40042,	// Cookie設定
-F_DELETECOOKIE		= 40043,	// Cookie削除
-F_GETCOOKIENAMES	= 40044,	// Cookie名前取得
 
 
 //	= 2005,.01.10 genta ISearch用補助コード

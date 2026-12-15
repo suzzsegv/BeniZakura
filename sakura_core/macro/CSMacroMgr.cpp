@@ -23,9 +23,7 @@
 */
 #include "StdAfx.h"
 #include "macro/CSMacroMgr.h"
-#include "macro/CPPAMacroMgr.h"
-#include "macro/CWSHManager.h"
-#include "macro/CMacroFactory.h"
+#include "macro/CKeyMacroMgr.h"
 #include "env/CShareData.h"
 #include "view/CEditView.h"
 #include "debug/CRunningTimer.h"
@@ -270,7 +268,6 @@ MacroFuncInfo CSMacroMgr::m_MacroFuncInfoCommandArr[] =
 	{F_CANCEL_MODE,				LTEXT("CancelMode"),		{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_EMPTY,	NULL}, //各種モードの取り消し
 
 	/* マクロ系 */
-	{F_EXECEXTMACRO,			LTEXT("ExecExternalMacro"),	{VT_BSTR, VT_BSTR, VT_EMPTY, VT_EMPTY},	VT_EMPTY,	NULL}, //名前を指定してマクロ実行
 
 	/* 設定系 */
 	{F_SHOWTOOLBAR,				LTEXT("ShowToolbar"),		{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_EMPTY,	NULL}, /* ツールバーの表示 */
@@ -365,52 +362,9 @@ MacroFuncInfo CSMacroMgr::m_MacroFuncInfoCommandArr[] =
 MacroFuncInfo CSMacroMgr::m_MacroFuncInfoArr[] = 
 {
 	//ID					関数名							引数										戻り値の型	m_pszData
-	{F_GETFILENAME,			LTEXT("GetFilename"),			{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_BSTR,	NULL }, //ファイル名を返す
-	{F_GETSAVEFILENAME,		LTEXT("GetSaveFilename"),		{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_BSTR,	NULL }, //保存時のファイル名を返す 2006.09.04 ryoji
-	{F_GETSELECTED,			LTEXT("GetSelectedString"),		{VT_I4,    VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_BSTR,	NULL }, //選択部分
-	{F_EXPANDPARAMETER,		LTEXT("ExpandParameter"),		{VT_BSTR,  VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_BSTR,	NULL }, //特殊文字の展開
-	{F_GETLINESTR,			LTEXT("GetLineStr"),			{VT_I4,    VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_BSTR,	NULL }, // 指定論理行の取得 2003.06.01 Moca
-	{F_GETLINECOUNT,		LTEXT("GetLineCount"),			{VT_I4,    VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, // 全論理行数の取得 2003.06.01 Moca
 	{F_CHGTABWIDTH,			LTEXT("ChangeTabWidth"),		{VT_I4,    VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //タブサイズ変更 2004.03.16 zenryaku
-	{F_ISTEXTSELECTED,		LTEXT("IsTextSelected"),		{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //テキストが選択されているか 2005.7.30 maru
-	{F_GETSELLINEFROM,		LTEXT("GetSelectLineFrom"),		{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, // 選択開始行の取得 2005.7.30 maru
-	{F_GETSELCOLUMNFROM,	LTEXT("GetSelectColmFrom"),		{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, // 選択開始桁の取得 2005.7.30 maru
-	{F_GETSELCOLUMNFROM,	LTEXT("GetSelectColumnFrom"),	{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, // 選択開始桁の取得 2005.7.30 maru
-	{F_GETSELLINETO,		LTEXT("GetSelectLineTo"),		{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, // 選択終了行の取得 2005.7.30 maru
-	{F_GETSELCOLUMNTO,		LTEXT("GetSelectColmTo"),		{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, // 選択終了桁の取得 2005.7.30 maru
-	{F_GETSELCOLUMNTO,		LTEXT("GetSelectColumnTo"),		{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, // 選択終了桁の取得 2005.7.30 maru
-	{F_ISINSMODE,			LTEXT("IsInsMode"),				{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, // 挿入／上書きモードの取得 2005.7.30 maru
-	{F_GETCHARCODE,			LTEXT("GetCharCode"),			{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, // 文字コード取得 2005.07.31 maru
-	{F_GETLINECODE,			LTEXT("GetLineCode"),			{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, // 改行コード取得 2005.08.05 maru
-	{F_ISPOSSIBLEUNDO,		LTEXT("IsPossibleUndo"),		{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, // Undo可能か調べる 2005.08.05 maru
-	{F_ISPOSSIBLEREDO,		LTEXT("IsPossibleRedo"),		{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, // Redo可能か調べる 2005.08.05 maru
 	{F_CHGWRAPCOLUMN,		LTEXT("ChangeWrapColm"),		{VT_I4,    VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //折り返し桁変更 2008.06.19 ryoji
 	{F_CHGWRAPCOLUMN,		LTEXT("ChangeWrapColumn"),		{VT_I4,    VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //折り返し桁変更 2008.06.19 ryoji
-	{F_ISCURTYPEEXT,		LTEXT("IsCurTypeExt"),			{VT_BSTR,  VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, // 指定した拡張子が現在のタイプ別設定に含まれているかどうかを調べる 2006.09.04 ryoji
-	{F_ISSAMETYPEEXT,		LTEXT("IsSameTypeExt"),			{VT_BSTR,  VT_BSTR,  VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, // ２つの拡張子が同じタイプ別設定に含まれているかどうかを調べる 2006.09.04 ryoji
-	{F_INPUTBOX,			LTEXT("InputBox"),				{VT_BSTR,  VT_BSTR,  VT_I4,    VT_EMPTY},	VT_BSTR,	NULL }, //テキスト入力ダイアログの表示
-	{F_MESSAGEBOX,			LTEXT("MessageBox"),			{VT_BSTR,  VT_I4,    VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //メッセージボックスの表示
-	{F_ERRORMSG,			LTEXT("ErrorMsg"),				{VT_BSTR,  VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //メッセージボックス（エラー）の表示
-	{F_WARNMSG,				LTEXT("WarnMsg"),				{VT_BSTR,  VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //メッセージボックス（警告）の表示
-	{F_INFOMSG,				LTEXT("InfoMsg"),				{VT_BSTR,  VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //メッセージボックス（情報）の表示
-	{F_OKCANCELBOX,			LTEXT("OkCancelBox"),			{VT_BSTR,  VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //メッセージボックス（確認：OK／キャンセル）の表示
-	{F_YESNOBOX,			LTEXT("YesNoBox"),				{VT_BSTR,  VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //メッセージボックス（確認：はい／いいえ）の表示
-	{F_COMPAREVERSION,		LTEXT("CompareVersion"),		{VT_BSTR,  VT_BSTR,  VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //バージョン番号の比較
-	{F_MACROSLEEP,			LTEXT("Sleep"),					{VT_I4,    VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //指定した時間（ミリ秒）停止
-	{F_FILEOPENDIALOG,		LTEXT("FileOpenDialog"),		{VT_BSTR,  VT_BSTR,  VT_EMPTY, VT_EMPTY},	VT_BSTR,	NULL }, //ファイルを開くダイアログの表示
-	{F_FILESAVEDIALOG,		LTEXT("FileSaveDialog"),		{VT_BSTR,  VT_BSTR,  VT_EMPTY, VT_EMPTY},	VT_BSTR,	NULL }, //ファイルを保存ダイアログの表示
-	{F_FOLDERDIALOG,		LTEXT("FolderDialog"),			{VT_BSTR,  VT_BSTR,  VT_EMPTY, VT_EMPTY},	VT_BSTR,	NULL }, //フォルダを開くダイアログの表示
-	{F_GETCLIPBOARD,		LTEXT("GetClipboard"),			{VT_I4,    VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_BSTR,	NULL }, //クリップボードの文字列を取得
-	{F_SETCLIPBOARD,		LTEXT("SetClipboard"),			{VT_I4,    VT_BSTR,  VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //クリップボードに文字列を設定
-	{F_LAYOUTTOLOGICLINENUM,LTEXT("LayoutToLogicLineNum"),	{VT_I4,    VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //ロジック行番号取得
-	{F_LOGICTOLAYOUTLINENUM,LTEXT("LogicToLayoutLineNum"),	{VT_I4,    VT_I4,    VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //レイアウト行番号取得
-	{F_LINECOLUMNTOINDEX,	LTEXT("LineColumnToIndex"),		{VT_I4,    VT_I4,    VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //ロジック桁番号取得
-	{F_LINEINDEXTOCOLUMN,	LTEXT("LineIndexToColumn"),		{VT_I4,    VT_I4,    VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //レイアウト桁番号取得
-	{F_GETCOOKIE,			LTEXT("GetCookie"),				{VT_BSTR,  VT_BSTR,  VT_EMPTY, VT_EMPTY},	VT_BSTR,	NULL }, //Cookie取得
-	{F_GETCOOKIEDEFAULT,	LTEXT("GetCookieDefault"),		{VT_BSTR,  VT_BSTR,  VT_BSTR,  VT_EMPTY},	VT_BSTR,	NULL }, //Cookie取得デフォルト値
-	{F_SETCOOKIE,			LTEXT("SetCookie"),				{VT_BSTR,  VT_BSTR,  VT_BSTR,  VT_EMPTY},	VT_I4,		NULL }, //Cookie設定
-	{F_DELETECOOKIE,		LTEXT("DeleteCookie"),			{VT_BSTR,  VT_BSTR,  VT_EMPTY, VT_EMPTY},	VT_I4,		NULL }, //Cookie削除
-	{F_GETCOOKIENAMES,		LTEXT("GetCookieNames"),		{VT_BSTR,  VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_BSTR,	NULL }, //Cookie名前取得
 
 	//	終端
 	//	Jun. 27, 2002 genta
@@ -427,19 +381,8 @@ CSMacroMgr::CSMacroMgr()
 {
 	MY_RUNNINGTIMER( cRunningTimer, "CSMacroMgr::CSMacroMgr" );
 	
-	m_pShareData = CShareData::getInstance()->GetShareData();
-	
-	CPPAMacroMgr::declare();
-	CKeyMacroMgr::declare();
-	CWSHMacroManager::declare();
-	
-	int i;
-	for ( i = 0 ; i < MAX_CUSTMACRO ; i++ ){
-		m_cSavedKeyMacro[i] = NULL;
-	}
 	//	Jun. 16, 2002 genta
 	m_pKeyMacro = NULL;
-	m_pTempMacro = NULL;
 
 	//	Sep. 15, 2005 FILE
 	SetCurrentIdx( INVALID_MACRO_IDX );
@@ -449,25 +392,14 @@ CSMacroMgr::~CSMacroMgr()
 {
 	//- 20011229 add by aroka
 	ClearAll();
-	
-	//	Jun. 16, 2002 genta
-	//	ClearAllと同じ処理だったので削除
 }
 
 /*! キーマクロのバッファをクリアする */
 void CSMacroMgr::ClearAll( void )
 {
-	int i;
-	for (i = 0; i < MAX_CUSTMACRO; i++){
-		//	Apr. 29, 2002 genta
-		delete m_cSavedKeyMacro[i];
-		m_cSavedKeyMacro[i] = NULL;
-	}
 	//	Jun. 16, 2002 genta
 	delete m_pKeyMacro;
 	m_pKeyMacro = NULL;
-	delete m_pTempMacro;
-	m_pTempMacro = NULL;
 }
 
 /*! @briefキーマクロのバッファにデータ追加
@@ -485,16 +417,11 @@ int CSMacroMgr::Append(
 {
 	assert( idx == STAND_KEYMACRO );
 	if (idx == STAND_KEYMACRO){
-		CKeyMacroMgr* pKeyMacro = dynamic_cast<CKeyMacroMgr*>( m_pKeyMacro );
-		if( pKeyMacro == NULL ){
-			//	1. 実体がまだ無い場合
-			//	2. CKeyMacroMgr以外の物が入っていた場合
-			//	いずれにしても再生成する．
-			delete m_pKeyMacro;
+		if( m_pKeyMacro == NULL ){
+			//	実体がまだ無い場合は生成する．
 			m_pKeyMacro = new CKeyMacroMgr;
-			pKeyMacro = dynamic_cast<CKeyMacroMgr*>( m_pKeyMacro );
 		}
-		pKeyMacro->Append( nFuncID, lParams, pcEditView );
+		m_pKeyMacro->Append( nFuncID, lParams, pcEditView );
 	}
 	return TRUE;
 }
@@ -502,156 +429,69 @@ int CSMacroMgr::Append(
 
 /*!	@brief キーボードマクロの実行
 
-	CShareDataからファイル名を取得し、実行する。
-
 	@param hInstance [in] インスタンス
-	@param hwndParent [in] 親ウィンドウの
 	@param pViewClass [in] macro実行対象のView
-	@param idx [in] マクロ番号。
+	@param idx [in] マクロ番号。STAND_KEYMACRO のみ
 	@param flags [in] マクロ実行フラグ．HandleCommandに渡すオプション．
 
 	@date 2007.07.16 genta flags追加
 */
 BOOL CSMacroMgr::Exec( int idx , HINSTANCE hInstance, CEditView* pcEditView, int flags )
 {
-	if( idx == STAND_KEYMACRO ){
-		//	Jun. 16, 2002 genta
-		//	キーマクロ以外のサポートによりNULLの可能性が出てきたので判定追加
-		if( m_pKeyMacro != NULL ){
-			//	Sep. 15, 2005 FILE
-			//	Jul. 01, 2007 マクロの多重実行時に備えて直前のマクロ番号を退避
-			int prevmacro = SetCurrentIdx( idx );
-			m_pKeyMacro->ExecKeyMacro( pcEditView, flags );
-			SetCurrentIdx( prevmacro );
-			return TRUE;
-		}
-		else {
-			return FALSE;
-		}
-	}
-	if( idx == TEMP_KEYMACRO ){		// 一時マクロ
-		if( m_pTempMacro != NULL ){
-			SetCurrentIdx( idx );
-			m_pTempMacro->ExecKeyMacro( pcEditView, flags );
-			SetCurrentIdx( INVALID_MACRO_IDX );
-			return TRUE;
-		}
-		else {
-			return FALSE;
-		}
-	}
-	if( idx < 0 || MAX_CUSTMACRO <= idx )	//	範囲チェック
+	if( idx != STAND_KEYMACRO || m_pKeyMacro == NULL ){
 		return FALSE;
-
-	/* 読み込み前か、毎回読み込む設定の場合は、ファイルを読み込みなおす */
-	//	Apr. 29, 2002 genta
-	if( m_cSavedKeyMacro[idx] == NULL || CShareData::getInstance()->BeReloadWhenExecuteMacro( idx )){
-		//	CShareDataから、マクロファイル名を取得
-		//	Jun. 08, 2003 Moca 呼び出し側でパス名を用意
-		//	Jun. 16, 2003 genta 書式をちょっと変更
-		WCHAR ptr[_MAX_PATH * 2];
-		int n = CShareData::getInstance()->GetMacroFilename( idx, ptr, _countof(ptr) );
-		if ( n <= 0 ){
-			return FALSE;
-		}
-
-		if( !Load( idx, hInstance, ptr, NULL ) )
-			return FALSE;
 	}
 
 	//	Sep. 15, 2005 FILE
 	//	Jul. 01, 2007 マクロの多重実行時に備えて直前のマクロ番号を退避
 	int prevmacro = SetCurrentIdx( idx );
-	SetCurrentIdx( idx );
-	m_cSavedKeyMacro[idx]->ExecKeyMacro(pcEditView, flags);
+	m_pKeyMacro->ExecKeyMacro( pcEditView, flags );
 	SetCurrentIdx( prevmacro );
-
 	return TRUE;
 }
 
 /*! キーボードマクロの読み込み
 
-	@param idx [in] 読み込み先マクロバッファ番号
-	@param pszPath [in] マクロファイル名、またはコード文字列
-	@param pszType [in] 種別。NULLの場合ファイルから読み込む。NULL以外の場合は言語の拡張子
+	@param idx [in] 読み込み先マクロバッファ番号。STAND_KEYMACRO のみ
+	@param pszPath [in] マクロファイル名
 
+	キーマクロ (拡張子 .mac) だけを読み込む。
 	読み込みに失敗したときはマクロバッファのオブジェクトは解放され，
 	NULLが設定される．
 
 	@author Norio Nakatani, YAZAKI, genta
 */
-BOOL CSMacroMgr::Load( int idx, HINSTANCE hInstance, const WCHAR* pszPath, const WCHAR* pszType )
+BOOL CSMacroMgr::Load( int idx, HINSTANCE hInstance, const WCHAR* pszPath )
 {
-	CMacroManagerBase** ppMacro = Idx2Ptr( idx );
-
-	if( ppMacro == NULL ){
+	if( idx != STAND_KEYMACRO ){
 		DEBUG_TRACE( L"CSMacroMgr::Load() Out of range: idx=%d Path=%ts\n", idx, pszPath);
+		return FALSE;
 	}
 
 	//	バッファクリア
-	delete *ppMacro;
-	*ppMacro = NULL;
-	
-	const WCHAR *ext;
-	if( pszType == NULL ){				//ファイル指定
-		//ファイルの拡張子を取得する
-		ext = wcsrchr( pszPath, L'.');
-		//	Feb. 02, 2004 genta .が無い場合にext==NULLとなるのでNULLチェック追加
-		if( ext != NULL ){
-			const WCHAR *chk = wcsrchr( ext, L'\\' );
-			if( chk != NULL ){	//	.のあとに\があったらそれは拡張子の区切りではない
-								//	\が漢字の2バイト目の場合も拡張子ではない。
-				ext = NULL;
-			}
-		}
-		if(ext != NULL){
-			++ext;
-		}
-	}else{								//コード指定
-		ext = pszType;
-	}
-
+	delete m_pKeyMacro;
+	m_pKeyMacro = NULL;
 	m_sMacroPath = L"";
-	*ppMacro = CMacroFactory::getInstance()->Create(ext);
-	if( *ppMacro == NULL )
+
+	//ファイルの拡張子を取得する
+	const WCHAR *ext = wcsrchr( pszPath, L'.');
+	if( ext != NULL && wcschr( ext, L'\\' ) != NULL ){
+		//	.のあとに\があったらそれは拡張子の区切りではない
+		ext = NULL;
+	}
+	if( ext == NULL || _wcsicmp( ext + 1, L"mac" ) != 0 ){
 		return FALSE;
-	BOOL bRet;
-	if( pszType == NULL ){
-		bRet = (*ppMacro)->LoadKeyMacro(hInstance, pszPath);
-		if (idx == STAND_KEYMACRO || idx == TEMP_KEYMACRO) {
-			m_sMacroPath = pszPath;
-		}
-	}else{
-		bRet = (*ppMacro)->LoadKeyMacroStr(hInstance, pszPath);
 	}
 
-	//	From Here Jun. 16, 2002 genta
-	//	読み込みエラー時はインスタンス削除
-	if( bRet ){
-		return TRUE;
+	m_pKeyMacro = new CKeyMacroMgr;
+	if( !m_pKeyMacro->LoadKeyMacro( hInstance, pszPath ) ){
+		//	読み込みエラー時はインスタンス削除
+		delete m_pKeyMacro;
+		m_pKeyMacro = NULL;
+		return FALSE;
 	}
-	else {
-		delete *ppMacro;
-		*ppMacro = NULL;
-	}
-	//	To Here Jun. 16, 2002 genta
-	return FALSE;
-}
-
-/** マクロオブジェクトをすべて破棄する(キーボードマクロ以外)
-
-	マクロの登録を変更した場合に，変更前のマクロが
-	引き続き実行されてしまうのを防ぐ．
-
-	@date 2007.10.19 genta 新規作成
-*/
-void CSMacroMgr::UnloadAll(void)
-{
-	for ( int idx = 0; idx < MAX_CUSTMACRO; idx++ ){
-		delete m_cSavedKeyMacro[idx];
-		m_cSavedKeyMacro[idx] = NULL;
-	}
-
+	m_sMacroPath = pszPath;
+	return TRUE;
 }
 
 /*! キーボードマクロの保存
@@ -666,34 +506,26 @@ BOOL CSMacroMgr::Save( int idx, HINSTANCE hInstance, const WCHAR* pszPath )
 {
 	assert( idx == STAND_KEYMACRO );
 	if ( idx == STAND_KEYMACRO ){
-		CKeyMacroMgr* pKeyMacro = dynamic_cast<CKeyMacroMgr*>( m_pKeyMacro );
-		if( pKeyMacro != NULL ){
-			return pKeyMacro->SaveKeyMacro(hInstance, pszPath );
+		if( m_pKeyMacro != NULL ){
+			return m_pKeyMacro->SaveKeyMacro(hInstance, pszPath );
 		}
 		//	Jun. 27, 2002 genta
 		//	空マクロの場合は正常終了と見なす．
-		if( m_pKeyMacro == NULL ){
-			return TRUE;
-		}
-
+		return TRUE;
 	}
-//	else if ( 0 <= idx && idx < MAX_CUSTMACRO ){
-//		return m_cSavedKeyMacro[idx]->SaveKeyMacro(hInstance, pszPath );
-//	}
 	return FALSE;
 }
 
 /*
 	指定されたマクロをクリアする
 	
-	@param idx [in] マクロ番号(0-), STAND_KEYMACROは標準キーマクロバッファを表す．
+	@param idx [in] マクロ番号。STAND_KEYMACROは標準キーマクロバッファを表す．
 */
 void CSMacroMgr::Clear( int idx )
 {
-	CMacroManagerBase **ppMacro = Idx2Ptr( idx );
-	if( ppMacro != NULL ){
-		delete *ppMacro;
-		*ppMacro = NULL;
+	if( idx == STAND_KEYMACRO ){
+		delete m_pKeyMacro;
+		m_pKeyMacro = NULL;
 	}
 }
 
@@ -1053,7 +885,6 @@ BOOL CSMacroMgr::CanFuncIsKeyMacro( int nFuncID )
 //	case F_SAVEKEYMACRO				://キーマクロの保存
 //	case F_LOADKEYMACRO				://キーマクロの読み込み
 //	case F_EXECKEYMACRO				://キーマクロの実行
-	case F_EXECEXTMACRO				://名前を指定してマクロ実行
 
 	/* 設定系 */
 //	case F_SHOWTOOLBAR				:/* ツールバーの表示 */
@@ -1141,31 +972,6 @@ BOOL CSMacroMgr::CanFuncIsKeyMacro( int nFuncID )
 }
 
 /*!
-	マクロ番号から対応するマクロオブジェクト格納位置へのポインタへの変換
-	
-	@param idx [in] マクロ番号(0-), STAND_KEYMACROは標準キーマクロバッファ、TEMP_KEYMACROは一時マクロバッファを表す．
-	@return オブジェクト位置へのポインタ．マクロ番号が不当な場合はNULL．
-*/
-CMacroManagerBase** CSMacroMgr::Idx2Ptr(int idx)
-{
-	//	Jun. 16, 2002 genta
-	//	キーマクロ以外のマクロを読み込めるように
-	if ( idx == STAND_KEYMACRO ){
-		return &m_pKeyMacro;
-	}
-	else if ( idx == TEMP_KEYMACRO ){
-		return &m_pTempMacro;
-	}
-	else if ( 0 <= idx && idx < MAX_CUSTMACRO ){
-		return &m_cSavedKeyMacro[idx];
-	}
-
-	DEBUG_TRACE( L"CSMacroMgr::Idx2Ptr() Out of range: idx=%d\n", idx);
-
-	return NULL;
-}
-
-/*!
 	キーボードマクロの保存が可能かどうか
 	
 	@retval true 保存可能
@@ -1173,20 +979,5 @@ CMacroManagerBase** CSMacroMgr::Idx2Ptr(int idx)
 */
 bool CSMacroMgr::IsSaveOk(void)
 {
-	return dynamic_cast<CKeyMacroMgr*>( m_pKeyMacro ) == NULL ? false : true;
-}
-
-/*!
-	一時マクロを交換する
-	
-	@param newMacro [in] 新しいマクロバッファのポインタ．
-	@return 前の一時マクロバッファのポインタ．
-*/
-CMacroManagerBase* CSMacroMgr::SetTempMacro( CMacroManagerBase *newMacro )
-{
-	CMacroManagerBase *oldMacro = m_pTempMacro;
-
-	m_pTempMacro = newMacro;
-
-	return oldMacro;
+	return m_pKeyMacro != NULL;
 }

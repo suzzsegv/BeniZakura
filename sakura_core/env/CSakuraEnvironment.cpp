@@ -451,27 +451,9 @@ void CSakuraEnvironment::ExpandParameter(const wchar_t* pszSource, wchar_t* pszB
 			//	現在実行しているマクロファイルパスの取得
 			{
 				// 実行中マクロのインデックス番号 (INVALID_MACRO_IDX:無効 / STAND_KEYMACRO:標準マクロ)
-				switch( CEditApp::getInstance()->m_pcSMacroMgr->GetCurrentIdx() ){
-				case INVALID_MACRO_IDX:
-					break;
-				case TEMP_KEYMACRO:
-					q = wcs_pushW( q, q_max - q, CEditApp::getInstance()->m_pcSMacroMgr->GetFile(TEMP_KEYMACRO) );
-					break;
-				case STAND_KEYMACRO:
-					{
-						WCHAR* pszMacroFilePath = GetDllShareData().m_Common.m_sMacro.m_szKeyMacroFileName;
-						q = wcs_pushW( q, q_max - q, pszMacroFilePath );
-					}
-					break;
-				default:
-					{
-						WCHAR szMacroFilePath[_MAX_PATH * 2];
-						int n = CShareData::getInstance()->GetMacroFilename( CEditApp::getInstance()->m_pcSMacroMgr->GetCurrentIdx(), szMacroFilePath, _countof(szMacroFilePath) );
-						if ( 0 < n ){
-							q = wcs_pushW( q, q_max - q, szMacroFilePath );
-						}
-					}
-					break;
+				if( CEditApp::getInstance()->m_pcSMacroMgr->GetCurrentIdx() == STAND_KEYMACRO ){
+					WCHAR* pszMacroFilePath = GetDllShareData().m_Common.m_sMacro.m_szKeyMacroFileName;
+					q = wcs_pushW( q, q_max - q, pszMacroFilePath );
 				}
 				++p;
 			}

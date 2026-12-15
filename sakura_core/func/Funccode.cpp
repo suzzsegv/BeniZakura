@@ -412,7 +412,6 @@ const EFunctionCode pnFuncList_Macro[] = {	//Oct. 16, 2000 JEPRO 変数名変更
 	F_SAVEKEYMACRO	,	/* キーマクロの保存 */
 	F_LOADKEYMACRO	,	/* キーマクロの読み込み */
 	F_EXECKEYMACRO	,	/* キーマクロの実行 */
-	F_EXECEXTMACRO	,	/* 名前を指定してマクロ実行 */
 //	From Here Sept. 20, 2000 JEPRO 名称CMMANDをCOMMANDに変更
 //	F_EXECCMMAND		/* 外部コマンド実行 */
 	F_EXECMD_DIALOG		/* 外部コマンド実行 */
@@ -618,9 +617,6 @@ bool IsFuncEnable( CEditDoc* pcEditDoc, DLLSHAREDATA* pShareData, EFunctionCode 
 		}else{
 			return true;
 		}
-	case F_EXECEXTMACRO:	/* 名前を指定してマクロ実行 */
-		return true;
-
 	case F_SEARCH_CLEARMARK:	//検索マークのクリア
 		return true;
 

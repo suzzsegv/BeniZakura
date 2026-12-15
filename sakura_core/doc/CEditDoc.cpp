@@ -214,7 +214,6 @@ void CEditDoc::InitDoc()
 	//	Oct. 2, 2005 genta 挿入モード
 	m_cDocEditor.SetInsMode( GetDllShareData().m_Common.m_sGeneral.m_bIsINSMode );
 
-	m_cCookie.DeleteAll(L"document");
 }
 
 void CEditDoc::SetBackgroundImage()
@@ -331,7 +330,7 @@ BOOL CEditDoc::Create(
 	MY_RUNNINGTIMER( cRunningTimer, "CEditDoc::Create" );
 
 	//	Oct. 2, 2001 genta
-	m_cFuncLookup.Init( GetDllShareData().m_Common.m_sMacro.m_MacroTable, &GetDllShareData().m_Common );
+	m_cFuncLookup.Init( &GetDllShareData().m_Common );
 
 	SetBackgroundImage();
 
@@ -608,8 +607,8 @@ void CEditDoc::OnChangeType()
 	m_bTextWrapMethodCurTemp = false;	// 折り返し方法の一時設定適用中を解除	// 2008.06.08 ryoji
 	OnChangeSetting();
 
-	// 2006.09.01 ryoji タイプ変更後自動実行マクロを実行する
-	RunAutoMacro( GetDllShareData().m_Common.m_sMacro.m_nMacroOnTypeChanged );
+	// アウトライン解析の画面を、変更後のタイプ別設定で更新する
+	m_pcEditWnd->m_cDlgFuncList.Refresh();
 }
 
 /*! ビューに設定変更を反映させる
@@ -802,39 +801,5 @@ BOOL CEditDoc::OnFileClose()
 			return FALSE;
 		}
 	}
-}
-
-/*!	@brief マクロ自動実行
-
-	@param type [in] 自動実行マクロ番号
-	@return
-
-	@author ryoji
-	@date 2006.09.01 ryoji 作成
-	@date 2007.07.20 genta HandleCommandに追加情報を渡す．
-		自動実行マクロで発行したコマンドはキーマクロに保存しない
-*/
-void CEditDoc::RunAutoMacro( int idx, LPCWSTR pszSaveFilePath )
-{
-	// 開ファイル／タイプ変更時はアウトラインを再解析する
-	if( pszSaveFilePath == NULL ){
-		m_pcEditWnd->m_cDlgFuncList.Refresh();
-	}
-
-	static bool bRunning = false;
-	if( bRunning )
-		return;	// 再入り実行はしない
-
-	bRunning = true;
-	if( CEditApp::getInstance()->m_pcSMacroMgr->IsEnabled(idx) ){
-		if( !( ::GetAsyncKeyState(VK_SHIFT) & 0x8000 ) ){	// Shift キーが押されていなければ実行
-			if( NULL != pszSaveFilePath )
-				m_cDocFile.SetSaveFilePath(pszSaveFilePath);
-			//	2007.07.20 genta 自動実行マクロで発行したコマンドはキーマクロに保存しない
-			HandleCommand((EFunctionCode)(( F_USERMACRO_0 + idx ) | FA_NONRECORD) );
-			m_cDocFile.SetSaveFilePath(L"");
-		}
-	}
-	bRunning = false;
 }
 

@@ -81,7 +81,6 @@ public:
 	TBBUTTON getButton( int nToolBarNo ) const; // 20050809 aroka
 	
 	// iBitmapに対応する定数
-	static const int TOOLBAR_ICON_MACRO_INTERNAL = 384;		//外部マクロ既定アイコン
 	static const int TOOLBAR_ICON_PLUGCOMMAND_DEFAULT = 283;//プラグインコマンド既定アイコン
 	// m_tbMyButtonのindexに対応する定数
 	static const int TOOLBAR_BUTTON_F_SEPARATOR = 0;		//セパレータ（ダミー）

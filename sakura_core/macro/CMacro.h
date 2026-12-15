@@ -77,8 +77,6 @@ public:
 	void AddIntParam( const int lParam );
 
 	static void HandleCommand( CEditView *View, EFunctionCode ID, const WCHAR* Argument[], const int ArgSize );
-	static bool HandleFunction( CEditView *View, EFunctionCode ID, const VARIANT *Arguments, const int ArgSize, VARIANT &Result);
-	//2009.10.29 syat HandleCommandとHandleFunctionの引数を少しそろえた
 #if 0
 	/*
 	||  Attributes & Operations
@@ -87,6 +85,9 @@ public:
 	static int GetFuncInfoByName( HINSTANCE , const char* , char* );	/* 関数名→機能ID，機能名日本語 */
 	static BOOL CanFuncIsKeyMacro( int );	/* キーマクロに記録可能な機能かどうかを調べる */
 #endif
+
+private:
+	static bool HandleFunction( CEditView *View, EFunctionCode ID, const VARIANT *Arguments, const int ArgSize, VARIANT &Result);
 
 protected:
 	struct CMacroParam{

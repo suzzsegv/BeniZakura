@@ -36,12 +36,10 @@
 #include "func/CFuncLookup.h"
 
 //	オフセット値
-const int LUOFFSET_MACRO = 0;
-const int LUOFFSET_CUSTMENU = 1;
+const int LUOFFSET_CUSTMENU = 0;
 
 //! 動的に内容が変わる分類の名前
 const WCHAR *DynCategory[] = {
-	L"外部マクロ",
 	L"カスタムメニュー",
 };
 
@@ -63,13 +61,6 @@ EFunctionCode CFuncLookup::Pos2FuncCode( int category, int position, bool bGetUn
 	if( category < nsFuncCode::nFuncKindNum ){
 		if( position < nsFuncCode::pnFuncListNumArr[category] )
 			return nsFuncCode::ppnFuncListArr[category][position];
-	}
-	else if( category == nsFuncCode::nFuncKindNum + LUOFFSET_MACRO ){
-		//	キー割り当てマクロ
-		if( position < MAX_CUSTMACRO ){
-			if( bGetUnavailable || m_pMacroRec[position].IsEnabled() )
-				return (EFunctionCode)(F_USERMACRO_0 + position);
-		}
 	}
 	else if( category == nsFuncCode::nFuncKindNum + LUOFFSET_CUSTMENU ){
 		//	カスタムメニュー
@@ -112,19 +103,7 @@ bool CFuncLookup::Pos2FuncName(
 */
 bool CFuncLookup::Funccode2Name( int funccode, WCHAR* ptr, int bufsize ) const
 {
-	if( F_USERMACRO_0 <= funccode && funccode < F_USERMACRO_0 + MAX_CUSTMACRO ){
-		int position = funccode - F_USERMACRO_0;
-		if( m_pMacroRec[position].IsEnabled() ){
-			const WCHAR *p = m_pMacroRec[position].GetTitle();
-			wcsncpy_s(ptr, bufsize - 1, p, _TRUNCATE);
-			ptr[ bufsize - 1 ] = LTEXT('\0');
-		}else{
-			_snwprintf( ptr, bufsize, LTEXT("マクロ %d (未登録)"), position );
-			ptr[ bufsize - 1 ] = LTEXT('\0');
-		}
-		return true;
-	}
-	else if( funccode == F_MENU_RBUTTON ){
+	if( funccode == F_MENU_RBUTTON ){
 		wcsncpy( ptr, m_pCommon->m_sCustomMenu.m_szCustMenuNameArr[0], bufsize );
 		ptr[bufsize-1] = LTEXT('\0');
 		return true;
@@ -162,11 +141,8 @@ const WCHAR* CFuncLookup::Category2Name( int category ) const
 	if( category < nsFuncCode::nFuncKindNum ){
 		return nsFuncCode::ppszFuncKind[category];
 	}
-	else if( category == nsFuncCode::nFuncKindNum + LUOFFSET_MACRO ){
-		return DynCategory[0];
-	}
 	else if( category == nsFuncCode::nFuncKindNum + LUOFFSET_CUSTMENU ){
-		return DynCategory[1];
+		return DynCategory[0];
 	}
 	return NULL;
 }
@@ -187,10 +163,8 @@ void CFuncLookup::SetCategory2Combo( HWND hComboBox ) const
 		Combo_AddString( hComboBox, nsFuncCode::ppszFuncKind[i] );
 	}
 
-	//	ユーザマクロ
-	Combo_AddString( hComboBox, DynCategory[0] );
 	//	カスタムメニュー
-	Combo_AddString( hComboBox, DynCategory[1] );
+	Combo_AddString( hComboBox, DynCategory[0] );
 }
 
 /*!	@brief 指定された分類に属する機能リストをListBoxに登録する．
@@ -230,10 +204,6 @@ int CFuncLookup::GetItemCount(int category) const
 
 	if( category < nsFuncCode::nFuncKindNum ){
 		return nsFuncCode::pnFuncListNumArr[category];
-	}
-	else if( category == nsFuncCode::nFuncKindNum + LUOFFSET_MACRO ){
-		//	マクロ
-		return MAX_CUSTMACRO;
 	}
 	else if( category == nsFuncCode::nFuncKindNum + LUOFFSET_CUSTMENU ){
 		//	カスタムメニュー
