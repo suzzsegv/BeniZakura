@@ -16,6 +16,7 @@
 	Please contact the copyright holders to use this code for other purpose.
 */
 #include "StdAfx.h"
+#include <wincodec.h>
 #include "CImageListMgr.h"
 #include "env/CommonSetting.h"
 #include "util/module.h"
@@ -61,6 +62,79 @@ CImageListMgr::~CImageListMgr()
 	}
 }
 
+/*!
+ * LoadPngResource - PNG 形式のリソースを読み込み、24 ビットのビットマップを作る
+ *
+ * Windows 標準の WIC (Windows Imaging Component) で PNG を展開する。
+ * COM は、呼び出しの前に初期化しておく。
+ *
+ *	@return	作成したビットマップ (呼び出し元が DeleteObject() で破棄する) / NULL: 失敗
+ */
+static HBITMAP LoadPngResource(
+	HINSTANCE	instance,	//!< [in] リソースを持つモジュール
+	int			resourceId	//!< [in] リソース (RCDATA) の ID
+)
+{
+	const HRSRC resource = ::FindResource( instance, MAKEINTRESOURCE( resourceId ), RT_RCDATA );
+	if( NULL == resource ){
+		return NULL;
+	}
+	const HGLOBAL resourceData = ::LoadResource( instance, resource );
+	if( NULL == resourceData ){
+		return NULL;
+	}
+	BYTE* pPngData = static_cast<BYTE*>( ::LockResource( resourceData ) );
+	const DWORD pngSize = ::SizeofResource( instance, resource );
+	if( NULL == pPngData ){
+		return NULL;
+	}
+
+	HBITMAP					bitmap = NULL;
+	IWICImagingFactory*		pFactory = NULL;
+	IWICStream*				pStream = NULL;
+	IWICBitmapDecoder*		pDecoder = NULL;
+	IWICBitmapFrameDecode*	pFrame = NULL;
+	IWICFormatConverter*	pConverter = NULL;
+	UINT					width = 0;
+	UINT					height = 0;
+
+	if( SUCCEEDED( ::CoCreateInstance( CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS( &pFactory ) ) )
+		&& SUCCEEDED( pFactory->CreateStream( &pStream ) )
+		&& SUCCEEDED( pStream->InitializeFromMemory( pPngData, pngSize ) )
+		&& SUCCEEDED( pFactory->CreateDecoderFromStream( pStream, NULL, WICDecodeMetadataCacheOnDemand, &pDecoder ) )
+		&& SUCCEEDED( pDecoder->GetFrame( 0, &pFrame ) )
+		&& SUCCEEDED( pFactory->CreateFormatConverter( &pConverter ) )
+		&& SUCCEEDED( pConverter->Initialize( pFrame, GUID_WICPixelFormat24bppBGR, WICBitmapDitherTypeNone, NULL, 0.0, WICBitmapPaletteTypeCustom ) )
+		&& SUCCEEDED( pConverter->GetSize( &width, &height ) )
+	){
+		BITMAPINFO bitmapInfo = {};
+		bitmapInfo.bmiHeader.biSize = sizeof( bitmapInfo.bmiHeader );
+		bitmapInfo.bmiHeader.biWidth = static_cast<LONG>( width );
+		bitmapInfo.bmiHeader.biHeight = -static_cast<LONG>( height );	// 負の値: 上の行から順に並べる (WIC の出力と同じ並び)
+		bitmapInfo.bmiHeader.biPlanes = 1;
+		bitmapInfo.bmiHeader.biBitCount = 24;
+		bitmapInfo.bmiHeader.biCompression = BI_RGB;
+
+		void* pPixels = NULL;
+		bitmap = ::CreateDIBSection( NULL, &bitmapInfo, DIB_RGB_COLORS, &pPixels, NULL, 0 );
+		if( NULL != bitmap ){
+			const UINT stride = ( width * 3 + 3 ) & ~3u;	// 1 行のバイト数 (4 の倍数に切り上げる)
+			if( FAILED( pConverter->CopyPixels( NULL, stride, stride * height, static_cast<BYTE*>( pPixels ) ) ) ){
+				::DeleteObject( bitmap );
+				bitmap = NULL;
+			}
+		}
+	}
+
+	if( NULL != pConverter )	pConverter->Release();
+	if( NULL != pFrame )		pFrame->Release();
+	if( NULL != pDecoder )		pDecoder->Release();
+	if( NULL != pStream )		pStream->Release();
+	if( NULL != pFactory )		pFactory->Release();
+
+	return bitmap;
+}
+
 /*
 	@brief Image Listの作成
 	
@@ -97,10 +171,7 @@ bool CImageListMgr::Create(HINSTANCE hInstance)
 		if( hRscbmp == NULL ) {	// ローカルファイルの読み込み失敗時はリソースから取得
 			//	このブロック内は従来の処理
 			//	リソースからBitmapを読み込む
-			//	2003.09.29 wmlhq 環境によってアイコンがつぶれる
-			//hRscbmp = ::LoadBitmap( hInstance, MAKEINTRESOURCE( IDB_MYTOOL ) );
-			hRscbmp = (HBITMAP)::LoadImage( hInstance, MAKEINTRESOURCE( IDB_MYTOOL ), IMAGE_BITMAP, 0, 0,
-				LR_CREATEDIBSECTION | LR_LOADMAP3DCOLORS  );
+			hRscbmp = LoadPngResource( hInstance, IDB_MYTOOL );
 			if( hRscbmp == NULL ){
 				//	Oct. 4, 2003 genta エラーコード追加
 				//	正常終了と同じコードだとdcFromを不正に解放してしまう

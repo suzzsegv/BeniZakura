@@ -78,7 +78,7 @@
       <Culture>0x0411</Culture>
     </ResourceCompile>
     <Link>
-      <AdditionalDependencies>comctl32.lib;Imm32.lib;imagehlp.lib;uxtheme.lib;dwmapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>comctl32.lib;Imm32.lib;imagehlp.lib;uxtheme.lib;dwmapi.lib;windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <GenerateMapFile>true</GenerateMapFile>
       <SubSystem>Windows</SubSystem>
       <LargeAddressAware>true</LargeAddressAware>
@@ -113,7 +113,7 @@
       <Culture>0x0411</Culture>
     </ResourceCompile>
     <Link>
-      <AdditionalDependencies>comctl32.lib;Imm32.lib;imagehlp.lib;uxtheme.lib;dwmapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>comctl32.lib;Imm32.lib;imagehlp.lib;uxtheme.lib;dwmapi.lib;windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <RandomizedBaseAddress>false</RandomizedBaseAddress>
@@ -453,7 +453,7 @@
     <None Include="..\resource\icon_grep.ico" />
     <None Include="..\resource\icon_std.ico" />
     <None Include="..\resource\MainMenu.ini" />
-    <None Include="..\resource\mytool.bmp" />
+    <None Include="..\resource\mytool.png" />
     <None Include="..\resource\printer.ico" />
     <None Include="..\sakura_core\util\ReadMe_util.txt" />
   </ItemGroup>

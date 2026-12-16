@@ -1828,7 +1828,7 @@ END
 // Bitmap
 //
 
-IDB_MYTOOL              BITMAP                  "../resource/mytool.bmp"
+IDB_MYTOOL              RCDATA                  "../resource/mytool.png"
 
 IDB_SCROLL_CENTER       BITMAP                  "../resource/auto_scroll_center.bmp"
 
