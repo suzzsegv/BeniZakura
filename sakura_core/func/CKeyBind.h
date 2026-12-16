@@ -78,7 +78,7 @@ public:
 	static void SetDefaultKeyBindToHidemaru(struct CommonSetting_KeyBind* pKeyBind);
 
 private:
-	static void SetDefaultKeyBind(struct CommonSetting_KeyBind* pKeyBind, const KeyData* pKeyData);
+	static void SetDefaultKeyBind(struct CommonSetting_KeyBind* pKeyBind, const WORD (*pFunctionCodes)[8]);
 
 protected:
 	/*

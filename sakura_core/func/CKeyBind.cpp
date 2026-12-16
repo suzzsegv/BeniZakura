@@ -513,378 +513,495 @@ EFunctionCode CKeyBind::GetFuncCodeAt( KeyData& rKeyData, int nState, BOOL bGetD
 
 
 
-const KeyData BenizakuraDefaultKeyBindTable[] = {
+//! 初期値を割り当てるキー
+struct DefaultKey
+{
+	short			keyCode;	//!< キーコード
+	const WCHAR*	pName;		//!< キーの名前
+};
+
+//! 初期値を割り当てるキーの一覧 (3 つのプリセットで共通)
+// 下の機能コードの表 (○○DefaultKeyBindTable) は、この表と同じ順番に並べる
+static const DefaultKey DefaultKeyTable[] = {
+	/* マウスボタン */
+	{ 0,	L"ダブルクリック" },
+	{ 0,	L"右クリック" },
+	{ 0,	L"中クリック" },
+	{ 0,	L"左サイドクリック" },
+	{ 0,	L"右サイドクリック" },
+	{ 0,	L"トリプルクリック" },
+	{ 0,	L"クアドラプルクリック" },
+
+	/* ファンクションキー */
+	{ VK_F1,	L"F1" },
+	{ VK_F2,	L"F2" },
+	{ VK_F3,	L"F3" },
+	{ VK_F4,	L"F4" },
+	{ VK_F5,	L"F5" },
+	{ VK_F6,	L"F6" },
+	{ VK_F7,	L"F7" },
+	{ VK_F8,	L"F8" },
+	{ VK_F9,	L"F9" },
+	{ VK_F10,	L"F10" },
+	{ VK_F11,	L"F11" },
+	{ VK_F12,	L"F12" },
+	{ VK_F13,	L"F13" },
+	{ VK_F14,	L"F14" },
+	{ VK_F15,	L"F15" },
+	{ VK_F16,	L"F16" },
+	{ VK_F17,	L"F17" },
+	{ VK_F18,	L"F18" },
+	{ VK_F19,	L"F19" },
+	{ VK_F20,	L"F20" },
+	{ VK_F21,	L"F21" },
+	{ VK_F22,	L"F22" },
+	{ VK_F23,	L"F23" },
+	{ VK_F24,	L"F24" },
+
+	/* 特殊キー */
+	{ VK_TAB,	L"Tab" },
+	{ VK_RETURN,	L"Enter" },
+	{ VK_ESCAPE,	L"Esc" },
+	{ VK_BACK,	L"BkSp" },
+	{ VK_INSERT,	L"Ins" },
+	{ VK_DELETE,	L"Del" },
+	{ VK_HOME,	L"Home" },
+	{ VK_END,	L"End(Help)" },
+	{ VK_PAUSE,	L"Pause" },
+	{ VK_LEFT,	L"←" },
+	{ VK_UP,	L"↑" },
+	{ VK_RIGHT,	L"→" },
+	{ VK_DOWN,	L"↓" },
+	{ VK_NEXT,	L"PgDn(RollUp)" },
+	{ VK_PRIOR,	L"PgUp(RollDn)" },
+	{ VK_SPACE,	L"Space" },
+
+	/* 数字 */
+	{ '0',	L"0" },
+	{ '1',	L"1" },
+	{ '2',	L"2" },
+	{ '3',	L"3" },
+	{ '4',	L"4" },
+	{ '5',	L"5" },
+	{ '6',	L"6" },
+	{ '7',	L"7" },
+	{ '8',	L"8" },
+	{ '9',	L"9" },
+
+	/* アルファベット */
+	{ 'A',	L"A" },
+	{ 'B',	L"B" },
+	{ 'C',	L"C" },
+	{ 'D',	L"D" },
+	{ 'E',	L"E" },
+	{ 'F',	L"F" },
+	{ 'G',	L"G" },
+	{ 'H',	L"H" },
+	{ 'I',	L"I" },
+	{ 'J',	L"J" },
+	{ 'K',	L"K" },
+	{ 'L',	L"L" },
+	{ 'M',	L"M" },
+	{ 'N',	L"N" },
+	{ 'O',	L"O" },
+	{ 'P',	L"P" },
+	{ 'Q',	L"Q" },
+	{ 'R',	L"R" },
+	{ 'S',	L"S" },
+	{ 'T',	L"T" },
+	{ 'U',	L"U" },
+	{ 'V',	L"V" },
+	{ 'W',	L"W" },
+	{ 'X',	L"X" },
+	{ 'Y',	L"Y" },
+	{ 'Z',	L"Z" },
+
+	/* 記号 */
+	{ 0x00bd,	L"-" },
+	{ 0x00de,	L"^(英語')" },
+	{ 0x00dc,	L"\\" },
+	{ 0x00c0,	L"@(英語`)" },
+	{ 0x00db,	L"[" },
+	{ 0x00bb,	L";" },
+	{ 0x00ba,	L":" },
+	{ 0x00dd,	L"]" },
+	{ 0x00bc,	L"," },
+	{ 0x00be,	L"." },
+	{ 0x00bf,	L"/" },
+	{ 0x00e2,	L"_" },
+	{ 0x00df,	L"_(PC-98)" },
+	{ VK_APPS,	L"アプリキー" },
+};
+static_assert( _countof( DefaultKeyTable ) <= MAX_KEY_BIND, "キーの数が MAX_KEY_BIND を超えています" );
+
+// キー割り当てのプリセットごとの機能コードの表
+// 実行ファイルを小さくするため、機能コードだけを 2 バイトで持つ (行末のコメントは、DefaultKeyTable の同じ行のキーの名前)
+static const WORD BenizakuraDefaultKeyBindTable[][8] = {
 
 	// key binding
 	// 順番は2進で下位3ビット[Alt][Ctrl][Shift]の組合せの順(それに2を加えた値)
 	// 0,		1,		 			2(000),				3(001),				4(010),						5(011),				6(100),					7(101),				8(110),					9(111)			
 
 	/* マウスボタン */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ 0,L"ダブルクリック",		F_SEARCH_WORD,		F_SELECTWORD,		F_SELECTWORD,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0,L"右クリック",			F_MENU_RBUTTON,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0,L"中クリック",			F_AUTOSCROLL,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0,L"左サイドクリック",		F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0,L"右サイドクリック",		F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0,L"トリプルクリック",		F_SELECTLINE,		F_SELECTLINE,		F_SELECTLINE,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0,L"クアドラプルクリック",	F_SELECTALL,		F_SELECTALL,		F_SELECTALL,				F_0,				F_0,					F_0,				F_0,					F_0				},
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_SEARCH_WORD,		F_SELECTWORD,		F_SELECTWORD,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "ダブルクリック"
+	{	F_MENU_RBUTTON,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "右クリック"
+	{	F_AUTOSCROLL,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "中クリック"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "左サイドクリック"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "右サイドクリック"
+	{	F_SELECTLINE,		F_SELECTLINE,		F_SELECTLINE,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "トリプルクリック"
+	{	F_SELECTALL,		F_SELECTALL,		F_SELECTALL,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "クアドラプルクリック"
 
 	/* ファンクションキー */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ VK_F1,	L"F1",			F_CUSTMENU_1,		F_RECKEYMACRO,		F_EXECMD_DIALOG,			F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F2,	L"F2",			F_CUSTMENU_2,		F_EXECKEYMACRO,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F3,	L"F3",			F_CUSTMENU_3,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F4,	L"F4",			F_CUSTMENU_4,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F5,	L"F5",			F_CUSTMENU_5,		F_BOOKMARK_VIEW,	F_OPTION_TYPE,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F6,	L"F6",			F_BEGIN_SEL,		F_BEGIN_BOX,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F7,	L"F7",			F_CUT,				F_EXEC_CALC,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F8,	L"F8",			F_COPY,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F9,	L"F9",			F_PASTE,			F_PASTEBOX,			F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F10,	L"F10",			F_TAGJUMP,			F_TAGJUMPBACK,		F_SYMBOL_SEARCH,			F_0,				F_TAGS_MAKE,			F_0,				F_0,					F_0				},
-	{ VK_F11,	L"F11",			F_OUTLINE,			F_OUTLINE_TOGGLE,	F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F12,	L"F12",			F_BOOKMARK_VIEW,	F_TAB_LIST_MENU,	F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F13,	L"F13",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F14,	L"F14",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F15,	L"F15",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F16,	L"F16",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F17,	L"F17",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F18,	L"F18",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F19,	L"F19",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F20,	L"F20",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F21,	L"F21",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F22,	L"F22",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F23,	L"F23",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F24,	L"F24",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_CUSTMENU_1,		F_RECKEYMACRO,		F_EXECMD_DIALOG,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "F1"
+	{	F_CUSTMENU_2,		F_EXECKEYMACRO,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F2"
+	{	F_CUSTMENU_3,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F3"
+	{	F_CUSTMENU_4,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F4"
+	{	F_CUSTMENU_5,		F_BOOKMARK_VIEW,	F_OPTION_TYPE,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "F5"
+	{	F_BEGIN_SEL,		F_BEGIN_BOX,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F6"
+	{	F_CUT,				F_EXEC_CALC,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F7"
+	{	F_COPY,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F8"
+	{	F_PASTE,			F_PASTEBOX,			F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F9"
+	{	F_TAGJUMP,			F_TAGJUMPBACK,		F_SYMBOL_SEARCH,			F_0,				F_TAGS_MAKE,			F_0,				F_0,					F_0				},	// "F10"
+	{	F_OUTLINE,			F_OUTLINE_TOGGLE,	F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F11"
+	{	F_BOOKMARK_VIEW,	F_TAB_LIST_MENU,	F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F12"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F13"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F14"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F15"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F16"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F17"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F18"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F19"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F20"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F21"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F22"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F23"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F24"
 
 	/* 特殊キー */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ VK_TAB,	L"Tab",			F_INDENT_TAB,		F_UNINDENT_TAB,		F_NEXTWINDOW,				F_PREVWINDOW,		F_0,					F_0,				F_0,					F_0				},
-	{ VK_RETURN,L"Enter",		F_0,				F_0,				F_0,						F_0,				F_MAXIMIZE,				F_0,				F_0,					F_0				},
-	{ VK_ESCAPE,L"Esc",			F_CANCEL_MODE,		F_UNDO,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_BACK,	L"BkSp",			F_DELETE_BACK,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_INSERT,L"Ins",			F_CHGMOD_INS,		F_PASTE,			F_PASTE,					F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_DELETE,L"Del",			F_DELETE,			F_WordDelete,		F_WordDelete,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_HOME,	L"Home",			F_NEXTWINDOW,		F_PREVWINDOW,		F_PREVWINDOW,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_END,	L"End(Help)",	F_PREVWINDOW,		F_NEXTWINDOW,		F_NEXTWINDOW,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_PAUSE,	L"Pause",		F_NEXTWINDOW,		F_PREVWINDOW,		F_PREVWINDOW,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_LEFT,	L"←",			F_LEFT,				F_GOLINETOP,		F_WORDLEFT,					F_WORDLEFT_SEL,		F_LEFT_BOX,				F_0,				F_0,					F_0				},
-	{ VK_UP,	L"↑",			F_UP,				F_UP_SEL,			F_UP2,						F_UP2_SEL,			F_UP_BOX,				F_0,				F_0,					F_0				},
-	{ VK_RIGHT,	L"→",			F_RIGHT,			F_GOLINEEND,		F_WORDRIGHT,				F_WORDRIGHT_SEL,	F_RIGHT_BOX,			F_0,				F_0,					F_0				},
-	{ VK_DOWN,	L"↓",			F_DOWN,				F_DOWN_SEL,			F_DOWN2,					F_DOWN2_SEL,		F_DOWN_BOX,				F_0,				F_0,					F_0				},
-	{ VK_NEXT,	L"PgDn(RollUp)",	F_HalfPageDown,		F_1PageDown,		F_NEXTWINDOW,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_PRIOR,	L"PgUp(RollDn)",	F_HalfPageUp,		F_1PageUp,			F_PREVWINDOW,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_SPACE,	L"Space",		F_INDENT_SPACE,		F_UNINDENT_SPACE,	F_HOKAN,					F_0,				F_0,					F_0,				F_0,					F_0				},
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_INDENT_TAB,		F_UNINDENT_TAB,		F_NEXTWINDOW,				F_PREVWINDOW,		F_0,					F_0,				F_0,					F_0				},	// "Tab"
+	{	F_0,				F_0,				F_0,						F_0,				F_MAXIMIZE,				F_0,				F_0,					F_0				},	// "Enter"
+	{	F_CANCEL_MODE,		F_UNDO,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Esc"
+	{	F_DELETE_BACK,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "BkSp"
+	{	F_CHGMOD_INS,		F_PASTE,			F_PASTE,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "Ins"
+	{	F_DELETE,			F_WordDelete,		F_WordDelete,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "Del"
+	{	F_NEXTWINDOW,		F_PREVWINDOW,		F_PREVWINDOW,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "Home"
+	{	F_PREVWINDOW,		F_NEXTWINDOW,		F_NEXTWINDOW,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "End(Help)"
+	{	F_NEXTWINDOW,		F_PREVWINDOW,		F_PREVWINDOW,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "Pause"
+	{	F_LEFT,				F_GOLINETOP,		F_WORDLEFT,					F_WORDLEFT_SEL,		F_LEFT_BOX,				F_0,				F_0,					F_0				},	// "←"
+	{	F_UP,				F_UP_SEL,			F_UP2,						F_UP2_SEL,			F_UP_BOX,				F_0,				F_0,					F_0				},	// "↑"
+	{	F_RIGHT,			F_GOLINEEND,		F_WORDRIGHT,				F_WORDRIGHT_SEL,	F_RIGHT_BOX,			F_0,				F_0,					F_0				},	// "→"
+	{	F_DOWN,				F_DOWN_SEL,			F_DOWN2,					F_DOWN2_SEL,		F_DOWN_BOX,				F_0,				F_0,					F_0				},	// "↓"
+	{	F_HalfPageDown,		F_1PageDown,		F_NEXTWINDOW,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "PgDn(RollUp)"
+	{	F_HalfPageUp,		F_1PageUp,			F_PREVWINDOW,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "PgUp(RollDn)"
+	{	F_INDENT_SPACE,		F_UNINDENT_SPACE,	F_HOKAN,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "Space"
 
 	/* 数字 */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ '0',		L"0",			F_0,				F_0,				F_FONT_ZOOM_RESET,			F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '1',		L"1",			F_0,				F_0,				F_FONT_MINIMIZE,			F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '2',		L"2",			F_0,				F_0,				F_TAB_WIDTH_2,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '3',		L"3",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '4',		L"4",			F_0,				F_0,				F_TAB_WIDTH_4,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '5',		L"5",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '6',		L"6",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '7',		L"7",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '8',		L"8",			F_0,				F_0,				F_TAB_WIDTH_8,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '9',		L"9",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_0,				F_0,				F_FONT_ZOOM_RESET,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "0"
+	{	F_0,				F_0,				F_FONT_MINIMIZE,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "1"
+	{	F_0,				F_0,				F_TAB_WIDTH_2,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "2"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "3"
+	{	F_0,				F_0,				F_TAB_WIDTH_4,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "4"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "5"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "6"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "7"
+	{	F_0,				F_0,				F_TAB_WIDTH_8,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "8"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "9"
 
 	/* アルファベット */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ 'A',		L"A",			F_0,				F_0,				F_SELECTALL,				F_EXEC_THG_ANNOTATE,F_0,					F_0,				F_0,					F_0				},
-	{ 'B',		L"B",			F_0,				F_0,				F_DUPLICATELINE,			F_CLANG_FORMAT,		F_0,					F_0,				F_0,					F_0				},
-	{ 'C',		L"C",			F_0,				F_0,				F_COPY,						F_GOFILEEND,		F_0,					F_0,				F_0,					F_0				},
-	{ 'D',		L"D",			F_0,				F_0,				F_WordDelete,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'E',		L"E",			F_0,				F_0,				F_WINLIST,					F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'F',		L"F",			F_0,				F_0,				F_SEARCH_DIALOG,			F_EXEC_EXPLORER,	F_0,					F_0,				F_0,					F_0				},
-	{ 'G',		L"G",			F_0,				F_0,				F_GREP_DIALOG,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'H',		L"H",			F_0,				F_0,				F_OPEN_HfromtoC,			F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'I',		L"I",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'J',		L"J",			F_0,				F_0,				F_JUMP_DIALOG,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'K',		L"K",			F_0,				F_0,				F_BRACKETPAIR,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'L',		L"L",			F_0,				F_0,				F_SEARCH_WORD,				F_0,				F_SEARCH_WORDEND,		F_0,				F_0,					F_0				},
-	{ 'M',		L"M",			F_0,				F_0,				F_BOOKMARK_SET,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'N',		L"N",			F_0,				F_0,				F_SEARCH_NEXT,				F_0,				F_NEXTWINDOW,			F_0,				F_0,					F_0				},
-	{ 'O',		L"O",			F_0,				F_0,				F_SYMBOL_SEARCH,			F_SYMBOL_SEARCH,	F_0,					F_0,				F_0,					F_0				},
-	{ 'P',		L"P",			F_0,				F_0,				F_SEARCH_PREV,				F_0,				F_PREVWINDOW,			F_0,				F_0,					F_0				},
-	{ 'Q',		L"Q",			F_0,				F_0,				F_CUSTMENU_6,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'R',		L"R",			F_0,				F_0,				F_REPLACE_DIALOG,			F_GOFILETOP,		F_0,					F_0,				F_0,					F_0				},
-	{ 'S',		L"S",			F_0,				F_0,				F_FILESAVE,					F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'T',		L"T",			F_0,				F_0,				F_LineDeleteToEnd,			F_LineDeleteToEnd,	F_0,					F_0,				F_0,					F_0				},
-	{ 'U',		L"U",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'V',		L"V",			F_0,				F_0,				F_PASTE,					F_LineDeleteToStart,F_0,					F_0,				F_0,					F_0				},
-	{ 'W',		L"W",			F_0,				F_0,				F_WINCLOSE,					F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'X',		L"X",			F_0,				F_0,				F_CUT,						F_EXEC_CMD_PROMPT,	F_0,					F_0,				F_0,					F_0				},
-	{ 'Y',		L"Y",			F_0,				F_0,				F_CUT_LINE,					F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'Z',		L"Z",			F_0,				F_0,				F_UNDO,						F_REDO,				F_REDO,					F_0,				F_0,					F_0				},
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_0,				F_0,				F_SELECTALL,				F_EXEC_THG_ANNOTATE,F_0,					F_0,				F_0,					F_0				},	// "A"
+	{	F_0,				F_0,				F_DUPLICATELINE,			F_CLANG_FORMAT,		F_0,					F_0,				F_0,					F_0				},	// "B"
+	{	F_0,				F_0,				F_COPY,						F_GOFILEEND,		F_0,					F_0,				F_0,					F_0				},	// "C"
+	{	F_0,				F_0,				F_WordDelete,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "D"
+	{	F_0,				F_0,				F_WINLIST,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "E"
+	{	F_0,				F_0,				F_SEARCH_DIALOG,			F_EXEC_EXPLORER,	F_0,					F_0,				F_0,					F_0				},	// "F"
+	{	F_0,				F_0,				F_GREP_DIALOG,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "G"
+	{	F_0,				F_0,				F_OPEN_HfromtoC,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "H"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "I"
+	{	F_0,				F_0,				F_JUMP_DIALOG,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "J"
+	{	F_0,				F_0,				F_BRACKETPAIR,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "K"
+	{	F_0,				F_0,				F_SEARCH_WORD,				F_0,				F_SEARCH_WORDEND,		F_0,				F_0,					F_0				},	// "L"
+	{	F_0,				F_0,				F_BOOKMARK_SET,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "M"
+	{	F_0,				F_0,				F_SEARCH_NEXT,				F_0,				F_NEXTWINDOW,			F_0,				F_0,					F_0				},	// "N"
+	{	F_0,				F_0,				F_SYMBOL_SEARCH,			F_SYMBOL_SEARCH,	F_0,					F_0,				F_0,					F_0				},	// "O"
+	{	F_0,				F_0,				F_SEARCH_PREV,				F_0,				F_PREVWINDOW,			F_0,				F_0,					F_0				},	// "P"
+	{	F_0,				F_0,				F_CUSTMENU_6,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "Q"
+	{	F_0,				F_0,				F_REPLACE_DIALOG,			F_GOFILETOP,		F_0,					F_0,				F_0,					F_0				},	// "R"
+	{	F_0,				F_0,				F_FILESAVE,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "S"
+	{	F_0,				F_0,				F_LineDeleteToEnd,			F_LineDeleteToEnd,	F_0,					F_0,				F_0,					F_0				},	// "T"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "U"
+	{	F_0,				F_0,				F_PASTE,					F_LineDeleteToStart,F_0,					F_0,				F_0,					F_0				},	// "V"
+	{	F_0,				F_0,				F_WINCLOSE,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "W"
+	{	F_0,				F_0,				F_CUT,						F_EXEC_CMD_PROMPT,	F_0,					F_0,				F_0,					F_0				},	// "X"
+	{	F_0,				F_0,				F_CUT_LINE,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "Y"
+	{	F_0,				F_0,				F_UNDO,						F_REDO,				F_REDO,					F_0,				F_0,					F_0				},	// "Z"
 
 	/* 記号 */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ 0x00bd,	L"-",			F_0,				F_0,				F_FONT_ZOOM_OUT,			F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00de,	L"^(英語')",		F_0,				F_0,				F_COPYTAG,					F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00dc,	L"\\",			F_0,				F_0,				F_COPYPATH,					F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00c0,	L"@(英語`)",		F_0,				F_0,				F_COPYLINES,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00db,	L"[",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00bb,	L";",			F_0,				F_0,				F_FONT_ZOOM_IN,				F_FONT_ZOOM_IN,		F_0,					F_0,				F_0,					F_0				},
-	{ 0x00ba,	L":",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00dd,	L"]",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00bc,	L",",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00be,	L".",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00bf,	L"/",			F_0,				F_0,				F_SHOW_TAB_EOL_CHAR_CYCLE,	F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00e2,	L"_",			F_0,				F_0,				F_SHOW_LINE_NUMBER,			F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00df,	L"_(PC-98)",		F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_APPS,	L"アプリキー",	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-
-	/* 終端マーク */
-	{ -1,		L"",				F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				}
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_0,				F_0,				F_FONT_ZOOM_OUT,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "-"
+	{	F_0,				F_0,				F_COPYTAG,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "^(英語')"
+	{	F_0,				F_0,				F_COPYPATH,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "\\"
+	{	F_0,				F_0,				F_COPYLINES,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "@(英語`)"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "["
+	{	F_0,				F_0,				F_FONT_ZOOM_IN,				F_FONT_ZOOM_IN,		F_0,					F_0,				F_0,					F_0				},	// ";"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// ":"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "]"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// ","
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "."
+	{	F_0,				F_0,				F_SHOW_TAB_EOL_CHAR_CYCLE,	F_0,				F_0,					F_0,				F_0,					F_0				},	// "/"
+	{	F_0,				F_0,				F_SHOW_LINE_NUMBER,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "_"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "_(PC-98)"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "アプリキー"
 };
+static_assert( _countof( BenizakuraDefaultKeyBindTable ) == _countof( DefaultKeyTable ), "DefaultKeyTable と行数が異なります" );
 
 #define _SQL_RUN F_PLSQL_COMPILE_ON_SQLPLUS
 #define _COPYWITHLINENUM F_COPYLINESWITHLINENUMBER
 
-const KeyData SakuraDefaultKeyBindTable[] = {
+static const WORD SakuraDefaultKeyBindTable[][8] = {
 
 	// key binding
 	// 順番は2進で下位3ビット[Alt][Ctrl][Shift]の組合せの順(それに2を加えた値)
 	// 0,		1,		 			2(000),				3(001),				4(010),						5(011),				6(100),					7(101),				8(110),					9(111)			
 
 	/* マウスボタン */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ 0,L"ダブルクリック",		F_SELECTWORD,		F_SELECTWORD,		F_SELECTWORD,				F_SELECTWORD,		F_SELECTWORD,			F_SELECTWORD,		F_SELECTWORD,			F_SELECTWORD	},
-	{ 0,L"右クリック",			F_MENU_RBUTTON,		F_MENU_RBUTTON,		F_MENU_RBUTTON,				F_MENU_RBUTTON,		F_0,					F_0,				F_0,					F_0				},
-	{ 0,L"中クリック",			F_AUTOSCROLL,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0,L"左サイドクリック",		F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0,L"右サイドクリック",		F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0,L"トリプルクリック",		F_SELECTLINE,		F_SELECTLINE,		F_SELECTLINE,				F_SELECTLINE,		F_SELECTLINE,			F_SELECTLINE,		F_SELECTLINE,			F_SELECTLINE	},
-	{ 0,L"クアドラプルクリック",	F_SELECTALL,		F_SELECTALL,		F_SELECTALL,				F_SELECTALL,		F_SELECTALL,			F_SELECTALL,		F_SELECTALL,			F_SELECTALL		},
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_SELECTWORD,		F_SELECTWORD,		F_SELECTWORD,				F_SELECTWORD,		F_SELECTWORD,			F_SELECTWORD,		F_SELECTWORD,			F_SELECTWORD	},	// "ダブルクリック"
+	{	F_MENU_RBUTTON,		F_MENU_RBUTTON,		F_MENU_RBUTTON,				F_MENU_RBUTTON,		F_0,					F_0,				F_0,					F_0				},	// "右クリック"
+	{	F_AUTOSCROLL,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "中クリック"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "左サイドクリック"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "右サイドクリック"
+	{	F_SELECTLINE,		F_SELECTLINE,		F_SELECTLINE,				F_SELECTLINE,		F_SELECTLINE,			F_SELECTLINE,		F_SELECTLINE,			F_SELECTLINE	},	// "トリプルクリック"
+	{	F_SELECTALL,		F_SELECTALL,		F_SELECTALL,				F_SELECTALL,		F_SELECTALL,			F_SELECTALL,		F_SELECTALL,			F_SELECTALL		},	// "クアドラプルクリック"
 
 	/* ファンクションキー */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ VK_F1,	L"F1",			F_0,				F_MENU_ALLFUNC,		F_0,						F_ABOUT,			F_0,					F_0,				F_0,					F_0				},
-	{ VK_F2,	L"F2",			F_BOOKMARK_NEXT,	F_BOOKMARK_PREV,	F_BOOKMARK_SET,				F_BOOKMARK_RESET,	F_BOOKMARK_VIEW,		F_0,				F_0,					F_0				},
-	{ VK_F3,	L"F3",			F_SEARCH_NEXT,		F_SEARCH_PREV,		F_SEARCH_CLEARMARK,			F_JUMP_SRCHSTARTPOS,F_0,					F_0,				F_0,					F_0				},
-	{ VK_F4,	L"F4",			F_SPLIT_V,			F_SPLIT_H,			F_0,						F_FILECLOSE_OPEN,	F_0,					F_EXITALLEDITORS,	F_EXITALL,				F_0				},
-	{ VK_F5,	L"F5",			F_REDRAW,			F_0,				F_EXECMD_DIALOG,			F_0,				F_UUDECODE,				F_0,				F_TABTOSPACE,			F_SPACETOTAB	},
-	{ VK_F6,	L"F6",			F_BEGIN_SEL,		F_BEGIN_BOX,		F_TOLOWER,					F_0,				F_BASE64DECODE,			F_0,				F_0,					F_0				},
-	{ VK_F7,	L"F7",			F_CUT,				F_0,				F_TOUPPER,					F_0,				F_CODECNV_UTF72SJIS,	F_CODECNV_SJIS2UTF7,F_FILE_REOPEN_UTF7,		F_0				},
-	{ VK_F8,	L"F8",			F_COPY,				F_COPY_CRLF,		F_TOHANKAKU,				F_0,				F_CODECNV_UTF82SJIS,	F_CODECNV_SJIS2UTF8,F_FILE_REOPEN_UTF8,		F_0				},
-	{ VK_F9,	L"F9",			F_PASTE,			F_PASTEBOX,			F_TOZENKAKUKATA,			F_0,				F_CODECNV_UNICODE2SJIS,	F_0,				F_FILE_REOPEN_UNICODE,	F_0				},
-	{ VK_F10,	L"F10",			_SQL_RUN,			F_DUPLICATELINE,	F_TOZENKAKUHIRA,			F_0,				F_CODECNV_EUC2SJIS,		F_CODECNV_SJIS2EUC,	F_FILE_REOPEN_EUC,		F_0				},
-	{ VK_F11,	L"F11",			F_OUTLINE,			F_ACTIVATE_SQLPLUS,	F_HANKATATOZENKATA,			F_0,				F_CODECNV_EMAIL,		F_CODECNV_SJIS2JIS,	F_FILE_REOPEN_JIS,		F_0				},
-	{ VK_F12,	L"F12",			F_TAGJUMP,			F_TAGJUMPBACK,		F_HANKATATOZENHIRA,			F_0,				F_CODECNV_AUTO2SJIS,	F_0,				F_FILE_REOPEN_SJIS,		F_0				},
-	{ VK_F13,	L"F13",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F14,	L"F14",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F15,	L"F15",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F16,	L"F16",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F17,	L"F17",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F18,	L"F18",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F19,	L"F19",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F20,	L"F20",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F21,	L"F21",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F22,	L"F22",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F23,	L"F23",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F24,	L"F24",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_0,				F_MENU_ALLFUNC,		F_0,						F_ABOUT,			F_0,					F_0,				F_0,					F_0				},	// "F1"
+	{	F_BOOKMARK_NEXT,	F_BOOKMARK_PREV,	F_BOOKMARK_SET,				F_BOOKMARK_RESET,	F_BOOKMARK_VIEW,		F_0,				F_0,					F_0				},	// "F2"
+	{	F_SEARCH_NEXT,		F_SEARCH_PREV,		F_SEARCH_CLEARMARK,			F_JUMP_SRCHSTARTPOS,F_0,					F_0,				F_0,					F_0				},	// "F3"
+	{	F_SPLIT_V,			F_SPLIT_H,			F_0,						F_FILECLOSE_OPEN,	F_0,					F_EXITALLEDITORS,	F_EXITALL,				F_0				},	// "F4"
+	{	F_REDRAW,			F_0,				F_EXECMD_DIALOG,			F_0,				F_UUDECODE,				F_0,				F_TABTOSPACE,			F_SPACETOTAB	},	// "F5"
+	{	F_BEGIN_SEL,		F_BEGIN_BOX,		F_TOLOWER,					F_0,				F_BASE64DECODE,			F_0,				F_0,					F_0				},	// "F6"
+	{	F_CUT,				F_0,				F_TOUPPER,					F_0,				F_CODECNV_UTF72SJIS,	F_CODECNV_SJIS2UTF7,F_FILE_REOPEN_UTF7,		F_0				},	// "F7"
+	{	F_COPY,				F_COPY_CRLF,		F_TOHANKAKU,				F_0,				F_CODECNV_UTF82SJIS,	F_CODECNV_SJIS2UTF8,F_FILE_REOPEN_UTF8,		F_0				},	// "F8"
+	{	F_PASTE,			F_PASTEBOX,			F_TOZENKAKUKATA,			F_0,				F_CODECNV_UNICODE2SJIS,	F_0,				F_FILE_REOPEN_UNICODE,	F_0				},	// "F9"
+	{	_SQL_RUN,			F_DUPLICATELINE,	F_TOZENKAKUHIRA,			F_0,				F_CODECNV_EUC2SJIS,		F_CODECNV_SJIS2EUC,	F_FILE_REOPEN_EUC,		F_0				},	// "F10"
+	{	F_OUTLINE,			F_ACTIVATE_SQLPLUS,	F_HANKATATOZENKATA,			F_0,				F_CODECNV_EMAIL,		F_CODECNV_SJIS2JIS,	F_FILE_REOPEN_JIS,		F_0				},	// "F11"
+	{	F_TAGJUMP,			F_TAGJUMPBACK,		F_HANKATATOZENHIRA,			F_0,				F_CODECNV_AUTO2SJIS,	F_0,				F_FILE_REOPEN_SJIS,		F_0				},	// "F12"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F13"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F14"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F15"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F16"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F17"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F18"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F19"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F20"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F21"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F22"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F23"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F24"
 
 	/* 特殊キー */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ VK_TAB,	L"Tab",			F_INDENT_TAB,		F_UNINDENT_TAB,		F_NEXTWINDOW,				F_PREVWINDOW,		F_0,					F_0,				F_0,					F_0				},
-	{ VK_RETURN,L"Enter",		F_0,				F_0,				F_COMPARE,					F_0,				F_PROPERTY_FILE,		F_0,				F_0,					F_0				},
-	{ VK_ESCAPE,L"Esc",			F_CANCEL_MODE,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_BACK,	L"BkSp",			F_DELETE_BACK,		F_0,				F_WordDeleteToStart,		F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_INSERT,L"Ins",			F_CHGMOD_INS,		F_PASTE,			F_COPY,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_DELETE,L"Del",			F_DELETE,			F_CUT,				F_WordDeleteToEnd,			F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_HOME,	L"Home",			F_GOLINETOP,		F_GOLINETOP_SEL,	F_GOFILETOP,				F_GOFILETOP_SEL,	F_GOLINETOP_BOX,		F_0,				F_GOFILETOP_BOX,		F_0				},
-	{ VK_END,	L"End(Help)",	F_GOLINEEND,		F_GOLINEEND_SEL,	F_GOFILEEND,				F_GOFILEEND_SEL,	F_GOLINEEND_BOX,		F_0,				F_GOFILEEND_BOX,		F_0				},
-	{ VK_PAUSE,	L"Pause",		F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_LEFT,	L"←",			F_LEFT,				F_LEFT_SEL,			F_WORDLEFT,					F_WORDLEFT_SEL,		F_LEFT_BOX,				F_0,				F_WORDLEFT_BOX,			F_0				},
-	{ VK_UP,	L"↑",			F_UP,				F_UP_SEL,			F_WndScrollDown,			F_UP2_SEL,			F_UP_BOX,				F_0,				F_UP2_BOX,				F_MAXIMIZE_V	},
-	{ VK_RIGHT,	L"→",			F_RIGHT,			F_RIGHT_SEL,		F_WORDRIGHT,				F_WORDRIGHT_SEL,	F_RIGHT_BOX,			F_0,				F_WORDRIGHT_BOX,		F_MAXIMIZE_H	},
-	{ VK_DOWN,	L"↓",			F_DOWN,				F_DOWN_SEL,			F_WndScrollUp,				F_DOWN2_SEL,		F_DOWN_BOX,				F_0,				F_DOWN2_BOX,			F_MINIMIZE_ALL	},
-	{ VK_NEXT,	L"PgDn(RollUp)",	F_1PageDown,		F_1PageDown_Sel,	F_HalfPageDown,				F_HalfPageDown_Sel,	F_1PageDown_BOX,		F_0,				F_HalfPageDown_BOX,		F_0				},
-	{ VK_PRIOR,	L"PgUp(RollDn)",	F_1PageUp,			F_1PageUp_Sel,		F_HalfPageUp,				F_HalfPageUp_Sel,	F_1PageUp_BOX,			F_0,				F_HalfPageUp_BOX,		F_0				},
-	{ VK_SPACE,	L"Space",		F_INDENT_SPACE,		F_UNINDENT_SPACE,	F_HOKAN,					F_0,				F_0,					F_0,				F_0,					F_0				},
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_INDENT_TAB,		F_UNINDENT_TAB,		F_NEXTWINDOW,				F_PREVWINDOW,		F_0,					F_0,				F_0,					F_0				},	// "Tab"
+	{	F_0,				F_0,				F_COMPARE,					F_0,				F_PROPERTY_FILE,		F_0,				F_0,					F_0				},	// "Enter"
+	{	F_CANCEL_MODE,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Esc"
+	{	F_DELETE_BACK,		F_0,				F_WordDeleteToStart,		F_0,				F_0,					F_0,				F_0,					F_0				},	// "BkSp"
+	{	F_CHGMOD_INS,		F_PASTE,			F_COPY,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Ins"
+	{	F_DELETE,			F_CUT,				F_WordDeleteToEnd,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "Del"
+	{	F_GOLINETOP,		F_GOLINETOP_SEL,	F_GOFILETOP,				F_GOFILETOP_SEL,	F_GOLINETOP_BOX,		F_0,				F_GOFILETOP_BOX,		F_0				},	// "Home"
+	{	F_GOLINEEND,		F_GOLINEEND_SEL,	F_GOFILEEND,				F_GOFILEEND_SEL,	F_GOLINEEND_BOX,		F_0,				F_GOFILEEND_BOX,		F_0				},	// "End(Help)"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Pause"
+	{	F_LEFT,				F_LEFT_SEL,			F_WORDLEFT,					F_WORDLEFT_SEL,		F_LEFT_BOX,				F_0,				F_WORDLEFT_BOX,			F_0				},	// "←"
+	{	F_UP,				F_UP_SEL,			F_WndScrollDown,			F_UP2_SEL,			F_UP_BOX,				F_0,				F_UP2_BOX,				F_MAXIMIZE_V	},	// "↑"
+	{	F_RIGHT,			F_RIGHT_SEL,		F_WORDRIGHT,				F_WORDRIGHT_SEL,	F_RIGHT_BOX,			F_0,				F_WORDRIGHT_BOX,		F_MAXIMIZE_H	},	// "→"
+	{	F_DOWN,				F_DOWN_SEL,			F_WndScrollUp,				F_DOWN2_SEL,		F_DOWN_BOX,				F_0,				F_DOWN2_BOX,			F_MINIMIZE_ALL	},	// "↓"
+	{	F_1PageDown,		F_1PageDown_Sel,	F_HalfPageDown,				F_HalfPageDown_Sel,	F_1PageDown_BOX,		F_0,				F_HalfPageDown_BOX,		F_0				},	// "PgDn(RollUp)"
+	{	F_1PageUp,			F_1PageUp_Sel,		F_HalfPageUp,				F_HalfPageUp_Sel,	F_1PageUp_BOX,			F_0,				F_HalfPageUp_BOX,		F_0				},	// "PgUp(RollDn)"
+	{	F_INDENT_SPACE,		F_UNINDENT_SPACE,	F_HOKAN,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "Space"
 
 	/* 数字 */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ '0',		L"0",			F_0,				F_0,				F_0,						F_0,				F_CUSTMENU_10,			F_CUSTMENU_20,		F_0,					F_0				},
-	{ '1',		L"1",			F_0,				F_0,				F_SHOWTOOLBAR,				F_CUSTMENU_21,		F_CUSTMENU_1,			F_CUSTMENU_11,		F_0,					F_0				},
-	{ '2',		L"2",			F_0,				F_0,				F_SHOWFUNCKEY,				F_CUSTMENU_22,		F_CUSTMENU_2,			F_CUSTMENU_12,		F_0,					F_0				},
-	{ '3',		L"3",			F_0,				F_0,				F_SHOWSTATUSBAR,			F_CUSTMENU_23,		F_CUSTMENU_3,			F_CUSTMENU_13,		F_0,					F_0				},
-	{ '4',		L"4",			F_0,				F_0,				F_TYPE_LIST,				F_CUSTMENU_24,		F_CUSTMENU_4,			F_CUSTMENU_14,		F_0,					F_0				},
-	{ '5',		L"5",			F_0,				F_0,				F_OPTION_TYPE,				F_0,				F_CUSTMENU_5,			F_CUSTMENU_15,		F_0,					F_0				},
-	{ '6',		L"6",			F_0,				F_0,				F_OPTION,					F_0,				F_CUSTMENU_6,			F_CUSTMENU_16,		F_0,					F_0				},
-	{ '7',		L"7",			F_0,				F_0,				F_FONT,						F_0,				F_CUSTMENU_7,			F_CUSTMENU_17,		F_0,					F_0				},
-	{ '8',		L"8",			F_0,				F_0,				F_0,						F_0,				F_CUSTMENU_8,			F_CUSTMENU_18,		F_0,					F_0				},
-	{ '9',		L"9",			F_0,				F_0,				F_0,						F_0,				F_CUSTMENU_9,			F_CUSTMENU_19,		F_0,					F_0				},
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_0,				F_0,				F_0,						F_0,				F_CUSTMENU_10,			F_CUSTMENU_20,		F_0,					F_0				},	// "0"
+	{	F_0,				F_0,				F_SHOWTOOLBAR,				F_CUSTMENU_21,		F_CUSTMENU_1,			F_CUSTMENU_11,		F_0,					F_0				},	// "1"
+	{	F_0,				F_0,				F_SHOWFUNCKEY,				F_CUSTMENU_22,		F_CUSTMENU_2,			F_CUSTMENU_12,		F_0,					F_0				},	// "2"
+	{	F_0,				F_0,				F_SHOWSTATUSBAR,			F_CUSTMENU_23,		F_CUSTMENU_3,			F_CUSTMENU_13,		F_0,					F_0				},	// "3"
+	{	F_0,				F_0,				F_TYPE_LIST,				F_CUSTMENU_24,		F_CUSTMENU_4,			F_CUSTMENU_14,		F_0,					F_0				},	// "4"
+	{	F_0,				F_0,				F_OPTION_TYPE,				F_0,				F_CUSTMENU_5,			F_CUSTMENU_15,		F_0,					F_0				},	// "5"
+	{	F_0,				F_0,				F_OPTION,					F_0,				F_CUSTMENU_6,			F_CUSTMENU_16,		F_0,					F_0				},	// "6"
+	{	F_0,				F_0,				F_FONT,						F_0,				F_CUSTMENU_7,			F_CUSTMENU_17,		F_0,					F_0				},	// "7"
+	{	F_0,				F_0,				F_0,						F_0,				F_CUSTMENU_8,			F_CUSTMENU_18,		F_0,					F_0				},	// "8"
+	{	F_0,				F_0,				F_0,						F_0,				F_CUSTMENU_9,			F_CUSTMENU_19,		F_0,					F_0				},	// "9"
 
 	/* アルファベット */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ 'A',		L"A",			F_0,				F_0,				F_SELECTALL,				F_0,				F_SORT_ASC,				F_0,				F_0,					F_0				},
-	{ 'B',		L"B",			F_0,				F_0,				F_BROWSE,					F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'C',		L"C",			F_0,				F_0,				F_COPY,						F_OPEN_HfromtoC,	F_0,					F_0,				F_0,					F_0				},
-	{ 'D',		L"D",			F_0,				F_0,				F_WordCut,					F_WordDelete,		F_SORT_DESC,			F_0,				F_0,					F_0				},
-	{ 'E',		L"E",			F_0,				F_0,				F_CUT_LINE,					F_DELETE_LINE,		F_0,					F_0,				F_CASCADE,				F_0				},
-	{ 'F',		L"F",			F_0,				F_0,				F_SEARCH_DIALOG,			F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'G',		L"G",			F_0,				F_0,				F_GREP_DIALOG,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'H',		L"H",			F_0,				F_0,				F_CURLINECENTER,			F_OPEN_HfromtoC,	F_0,					F_0,				F_TILE_V,				F_0				},
-	{ 'I',		L"I",			F_0,				F_0,				F_DUPLICATELINE,			F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'J',		L"J",			F_0,				F_0,				F_JUMP_DIALOG,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'K',		L"K",			F_0,				F_0,				F_LineCutToEnd,				F_LineDeleteToEnd,	F_0,					F_0,				F_0,					F_0				},
-	{ 'L',		L"L",			F_0,				F_0,				F_LOADKEYMACRO,				F_EXECKEYMACRO,		F_LTRIM,				F_0,				F_TOLOWER,				F_TOUPPER		},
-	{ 'M',		L"M",			F_0,				F_0,				F_SAVEKEYMACRO,				F_RECKEYMACRO,		F_MERGE,				F_0,				F_0,					F_0				},
-	{ 'N',		L"N",			F_0,				F_0,				F_FILENEW,					F_0,				F_JUMPHIST_NEXT,		F_0,				F_0,					F_0				},
-	{ 'O',		L"O",			F_0,				F_0,				F_FILEOPEN,					F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'P',		L"P",			F_0,				F_0,				F_PRINT,					F_PRINT_PREVIEW,	F_JUMPHIST_PREV,		F_0,				F_PRINT_PAGESETUP,		F_0				},
-	{ 'Q',		L"Q",			F_0,				F_0,				F_CREATEKEYBINDLIST,		F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'R',		L"R",			F_0,				F_0,				F_REPLACE_DIALOG,			F_0,				F_RTRIM,				F_0,				F_0,					F_0				},
-	{ 'S',		L"S",			F_0,				F_0,				F_FILESAVE,					F_FILESAVEAS_DIALOG,F_0,					F_0,				F_TMPWRAPSETTING,		F_0				},
-	{ 'T',		L"T",			F_0,				F_0,				F_TAGJUMP,					F_TAGJUMPBACK,		F_0,					F_0,				F_TILE_H,				F_0				},
-	{ 'U',		L"U",			F_0,				F_0,				F_LineCutToStart,			F_LineDeleteToStart,F_0,					F_0,				F_WRAPWINDOWWIDTH,		F_0				},
-	{ 'V',		L"V",			F_0,				F_0,				F_PASTE,					F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'W',		L"W",			F_0,				F_0,				F_SELECTWORD,				F_0,				F_0,					F_0,				F_TMPWRAPWINDOW,		F_0				},
-	{ 'X',		L"X",			F_0,				F_0,				F_CUT,						F_0,				F_0,					F_0,				F_TMPWRAPNOWRAP,		F_0				},
-	{ 'Y',		L"Y",			F_0,				F_0,				F_REDO,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'Z',		L"Z",			F_0,				F_0,				F_UNDO,						F_0,				F_0,					F_0,				F_0,					F_0				},
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_0,				F_0,				F_SELECTALL,				F_0,				F_SORT_ASC,				F_0,				F_0,					F_0				},	// "A"
+	{	F_0,				F_0,				F_BROWSE,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "B"
+	{	F_0,				F_0,				F_COPY,						F_OPEN_HfromtoC,	F_0,					F_0,				F_0,					F_0				},	// "C"
+	{	F_0,				F_0,				F_WordCut,					F_WordDelete,		F_SORT_DESC,			F_0,				F_0,					F_0				},	// "D"
+	{	F_0,				F_0,				F_CUT_LINE,					F_DELETE_LINE,		F_0,					F_0,				F_CASCADE,				F_0				},	// "E"
+	{	F_0,				F_0,				F_SEARCH_DIALOG,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "F"
+	{	F_0,				F_0,				F_GREP_DIALOG,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "G"
+	{	F_0,				F_0,				F_CURLINECENTER,			F_OPEN_HfromtoC,	F_0,					F_0,				F_TILE_V,				F_0				},	// "H"
+	{	F_0,				F_0,				F_DUPLICATELINE,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "I"
+	{	F_0,				F_0,				F_JUMP_DIALOG,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "J"
+	{	F_0,				F_0,				F_LineCutToEnd,				F_LineDeleteToEnd,	F_0,					F_0,				F_0,					F_0				},	// "K"
+	{	F_0,				F_0,				F_LOADKEYMACRO,				F_EXECKEYMACRO,		F_LTRIM,				F_0,				F_TOLOWER,				F_TOUPPER		},	// "L"
+	{	F_0,				F_0,				F_SAVEKEYMACRO,				F_RECKEYMACRO,		F_MERGE,				F_0,				F_0,					F_0				},	// "M"
+	{	F_0,				F_0,				F_FILENEW,					F_0,				F_JUMPHIST_NEXT,		F_0,				F_0,					F_0				},	// "N"
+	{	F_0,				F_0,				F_FILEOPEN,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "O"
+	{	F_0,				F_0,				F_PRINT,					F_PRINT_PREVIEW,	F_JUMPHIST_PREV,		F_0,				F_PRINT_PAGESETUP,		F_0				},	// "P"
+	{	F_0,				F_0,				F_CREATEKEYBINDLIST,		F_0,				F_0,					F_0,				F_0,					F_0				},	// "Q"
+	{	F_0,				F_0,				F_REPLACE_DIALOG,			F_0,				F_RTRIM,				F_0,				F_0,					F_0				},	// "R"
+	{	F_0,				F_0,				F_FILESAVE,					F_FILESAVEAS_DIALOG,F_0,					F_0,				F_TMPWRAPSETTING,		F_0				},	// "S"
+	{	F_0,				F_0,				F_TAGJUMP,					F_TAGJUMPBACK,		F_0,					F_0,				F_TILE_H,				F_0				},	// "T"
+	{	F_0,				F_0,				F_LineCutToStart,			F_LineDeleteToStart,F_0,					F_0,				F_WRAPWINDOWWIDTH,		F_0				},	// "U"
+	{	F_0,				F_0,				F_PASTE,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "V"
+	{	F_0,				F_0,				F_SELECTWORD,				F_0,				F_0,					F_0,				F_TMPWRAPWINDOW,		F_0				},	// "W"
+	{	F_0,				F_0,				F_CUT,						F_0,				F_0,					F_0,				F_TMPWRAPNOWRAP,		F_0				},	// "X"
+	{	F_0,				F_0,				F_REDO,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Y"
+	{	F_0,				F_0,				F_UNDO,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Z"
 
 	/* 記号 */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ 0x00bd,	L"-",			F_0,				F_0,				F_COPYFNAME,				F_SPLIT_V,			F_0,					F_0,				F_0,					F_0				},
-	{ 0x00de,	L"^(英語')",		F_0,				F_0,				F_COPYTAG,					F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00dc,	L"\\",			F_0,				F_0,				F_COPYPATH,					F_SPLIT_H,			F_0,					F_0,				F_0,					F_0				},
-	{ 0x00c0,	L"@(英語`)",		F_0,				F_0,				F_COPYLINES,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00db,	L"[",			F_0,				F_0,				F_BRACKETPAIR,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00bb,	L";",			F_0,				F_0,				F_0,						F_SPLIT_VH,			F_INS_DATE,				F_0,				F_0,					F_0				},
-	{ 0x00ba,	L":",			F_0,				F_0,				_COPYWITHLINENUM,			F_0,				F_INS_TIME,				F_0,				F_0,					F_0				},
-	{ 0x00dd,	L"]",			F_0,				F_0,				F_BRACKETPAIR,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00bc,	L",",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00be,	L".",			F_0,				F_0,				F_COPYLINESASPASSAGE,		F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00bf,	L"/",			F_0,				F_0,				F_HOKAN,					F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00e2,	L"_",			F_0,				F_0,				F_UNDO,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00df,	L"_(PC-98)",		F_0,				F_0,				F_UNDO,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_APPS,	L"アプリキー",	F_MENU_RBUTTON,		F_MENU_RBUTTON,		F_MENU_RBUTTON,				F_MENU_RBUTTON,		F_MENU_RBUTTON,			F_MENU_RBUTTON,		F_MENU_RBUTTON,			F_MENU_RBUTTON	},
-
-	/* 終端マーク */
-	{ -1,		L"",				F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				}
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_0,				F_0,				F_COPYFNAME,				F_SPLIT_V,			F_0,					F_0,				F_0,					F_0				},	// "-"
+	{	F_0,				F_0,				F_COPYTAG,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "^(英語')"
+	{	F_0,				F_0,				F_COPYPATH,					F_SPLIT_H,			F_0,					F_0,				F_0,					F_0				},	// "\\"
+	{	F_0,				F_0,				F_COPYLINES,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "@(英語`)"
+	{	F_0,				F_0,				F_BRACKETPAIR,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "["
+	{	F_0,				F_0,				F_0,						F_SPLIT_VH,			F_INS_DATE,				F_0,				F_0,					F_0				},	// ";"
+	{	F_0,				F_0,				_COPYWITHLINENUM,			F_0,				F_INS_TIME,				F_0,				F_0,					F_0				},	// ":"
+	{	F_0,				F_0,				F_BRACKETPAIR,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "]"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// ","
+	{	F_0,				F_0,				F_COPYLINESASPASSAGE,		F_0,				F_0,					F_0,				F_0,					F_0				},	// "."
+	{	F_0,				F_0,				F_HOKAN,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "/"
+	{	F_0,				F_0,				F_UNDO,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "_"
+	{	F_0,				F_0,				F_UNDO,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "_(PC-98)"
+	{	F_MENU_RBUTTON,		F_MENU_RBUTTON,		F_MENU_RBUTTON,				F_MENU_RBUTTON,		F_MENU_RBUTTON,			F_MENU_RBUTTON,		F_MENU_RBUTTON,			F_MENU_RBUTTON	},	// "アプリキー"
 };
+static_assert( _countof( SakuraDefaultKeyBindTable ) == _countof( DefaultKeyTable ), "DefaultKeyTable と行数が異なります" );
 
-const KeyData HidemaruDefaultKeyBindTable[] = {
+static const WORD HidemaruDefaultKeyBindTable[][8] = {
 	/* マウスボタン */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ 0,L"ダブルクリック",		F_SELECTWORD,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0,L"右クリック",			F_MENU_RBUTTON,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0,L"中クリック",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0,L"左サイドクリック",		F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0,L"右サイドクリック",		F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0,L"トリプルクリック",		F_SELECTLINE,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0,L"クアドラプルクリック",	F_SELECTALL,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_SELECTWORD,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "ダブルクリック"
+	{	F_MENU_RBUTTON,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "右クリック"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "中クリック"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "左サイドクリック"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "右サイドクリック"
+	{	F_SELECTLINE,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "トリプルクリック"
+	{	F_SELECTALL,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "クアドラプルクリック"
 
 	/* ファンクションキー */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ VK_F1,	L"F1",			F_0,				F_RECKEYMACRO,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F2,	L"F2",			F_0,				F_EXECKEYMACRO,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F3,	L"F3",			F_SEARCH_NEXT,		F_SEARCH_PREV,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F4,	L"F4",			/* N/A */ F_0, 		/* N/A */ F_0,		F_FILECLOSE,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F5,	L"F5",			F_WordCopy,			F_COPYLINES,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F6,	L"F6",			/* N/A */ F_0,		F_BEGIN_SEL,		F_NEXTWINDOW,				F_PREVWINDOW,		F_0,					F_0,				F_0,					F_0				},
-	{ VK_F7,	L"F7",			F_CUT,				/* N/A */ F_0,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F8,	L"F8",			F_COPY,				/* N/A */ F_0,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F9,	L"F9",			F_PASTE,			F_PASTEBOX,			F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F10,	L"F10",			F_TAGJUMP,			F_MENU_RBUTTON,		F_DIRECT_TAGJUMP,			F_TAGJUMPBACK,		F_0,					F_0,				F_0,					F_0				},
-	{ VK_F11,	L"F11",			F_OUTLINE,			F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F12,	L"F12",			/* N/A */ F_0,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F13,	L"F13",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F14,	L"F14",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F15,	L"F15",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F16,	L"F16",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F17,	L"F17",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F18,	L"F18",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F19,	L"F19",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F20,	L"F20",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F21,	L"F21",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F22,	L"F22",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F23,	L"F23",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_F24,	L"F24",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_0,				F_RECKEYMACRO,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F1"
+	{	F_0,				F_EXECKEYMACRO,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F2"
+	{	F_SEARCH_NEXT,		F_SEARCH_PREV,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F3"
+	{ /* N/A */ F_0, 		/* N/A */ F_0,		F_FILECLOSE,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "F4"
+	{	F_WordCopy,			F_COPYLINES,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F5"
+	{ /* N/A */ F_0,		F_BEGIN_SEL,		F_NEXTWINDOW,				F_PREVWINDOW,		F_0,					F_0,				F_0,					F_0				},	// "F6"
+	{	F_CUT,				/* N/A */ F_0,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F7"
+	{	F_COPY,				/* N/A */ F_0,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F8"
+	{	F_PASTE,			F_PASTEBOX,			F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F9"
+	{	F_TAGJUMP,			F_MENU_RBUTTON,		F_DIRECT_TAGJUMP,			F_TAGJUMPBACK,		F_0,					F_0,				F_0,					F_0				},	// "F10"
+	{	F_OUTLINE,			F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F11"
+	{ /* N/A */ F_0,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F12"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F13"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F14"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F15"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F16"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F17"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F18"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F19"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F20"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F21"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F22"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F23"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F24"
 
 	/* 特殊キー */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ VK_TAB,	L"Tab",			F_INDENT_TAB,		F_UNINDENT_TAB,		F_NEXTWINDOW,				F_PREVWINDOW,		F_0,					F_0,				F_0,					F_0				},
-	{ VK_RETURN,L"Enter",		F_0,				/* N/A */ F_0,		F_DELETE_LINE,				F_0,				F_HOKAN,				F_0,				F_0,					F_0				},
-	{ VK_ESCAPE,L"Esc",			F_CANCEL_MODE,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_BACK,	L"BkSp",			F_DELETE_BACK,		F_0,				F_DELETE_BACK,				F_0,				F_UNDO,					F_REDO,				F_0,					F_0				},
-	{ VK_INSERT,L"Ins",			F_CHGMOD_INS,		F_PASTE,			F_COPY,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_DELETE,L"Del",			F_DELETE,			F_CUT,				F_WordDeleteToEnd,			F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_HOME,	L"Home",			F_GOLINETOP,		F_GOLINETOP_SEL,	F_GOFILETOP,				F_GOFILETOP_SEL,	F_0,					F_0,				F_0,					F_0				},
-	{ VK_END,	L"End(Help)",	F_GOLINEEND,		F_GOLINEEND_SEL,	F_GOFILEEND,				F_GOFILEEND_SEL,	F_0,					F_0,				F_0,					F_0				},
-	{ VK_PAUSE,	L"Pause",		F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_LEFT,	L"←",			F_LEFT,				F_LEFT_SEL,			F_WORDLEFT,					F_WORDLEFT_SEL,		/* N/A */ F_0,			F_0,				F_0,					F_0				},
-	{ VK_UP,	L"↑",			F_UP,				F_UP_SEL,			F_UP2,						F_UP2_SEL,			F_GOPREVPARAGRAPH,		F_0,				F_0,					F_0				},
-	{ VK_RIGHT,	L"→",			F_RIGHT,			F_RIGHT_SEL,		F_WORDRIGHT,				F_WORDRIGHT_SEL,	/* N/A */ F_0,			F_0,				F_0,					F_0				},
-	{ VK_DOWN,	L"↓",			F_DOWN,				F_DOWN_SEL,			F_DOWN2,					F_DOWN2_SEL,		F_GONEXTPARAGRAPH,		F_0,				F_0,					F_0				},
-	{ VK_NEXT,	L"PgDn(RollUp)",	F_1PageDown,		F_1PageDown_Sel,	F_0,						F_1PageDown_Sel,	F_0,					F_0,				F_0,					F_0				},
-	{ VK_PRIOR,	L"PgUp(RollDn)",	F_1PageUp,			F_1PageUp_Sel,		F_0,						F_1PageUp_Sel,		F_0,					F_0,				F_0,					F_0				},
-	{ VK_SPACE,	L"Space",		F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_INDENT_TAB,		F_UNINDENT_TAB,		F_NEXTWINDOW,				F_PREVWINDOW,		F_0,					F_0,				F_0,					F_0				},	// "Tab"
+	{	F_0,				/* N/A */ F_0,		F_DELETE_LINE,				F_0,				F_HOKAN,				F_0,				F_0,					F_0				},	// "Enter"
+	{	F_CANCEL_MODE,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Esc"
+	{	F_DELETE_BACK,		F_0,				F_DELETE_BACK,				F_0,				F_UNDO,					F_REDO,				F_0,					F_0				},	// "BkSp"
+	{	F_CHGMOD_INS,		F_PASTE,			F_COPY,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Ins"
+	{	F_DELETE,			F_CUT,				F_WordDeleteToEnd,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "Del"
+	{	F_GOLINETOP,		F_GOLINETOP_SEL,	F_GOFILETOP,				F_GOFILETOP_SEL,	F_0,					F_0,				F_0,					F_0				},	// "Home"
+	{	F_GOLINEEND,		F_GOLINEEND_SEL,	F_GOFILEEND,				F_GOFILEEND_SEL,	F_0,					F_0,				F_0,					F_0				},	// "End(Help)"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Pause"
+	{	F_LEFT,				F_LEFT_SEL,			F_WORDLEFT,					F_WORDLEFT_SEL,		/* N/A */ F_0,			F_0,				F_0,					F_0				},	// "←"
+	{	F_UP,				F_UP_SEL,			F_UP2,						F_UP2_SEL,			F_GOPREVPARAGRAPH,		F_0,				F_0,					F_0				},	// "↑"
+	{	F_RIGHT,			F_RIGHT_SEL,		F_WORDRIGHT,				F_WORDRIGHT_SEL,	/* N/A */ F_0,			F_0,				F_0,					F_0				},	// "→"
+	{	F_DOWN,				F_DOWN_SEL,			F_DOWN2,					F_DOWN2_SEL,		F_GONEXTPARAGRAPH,		F_0,				F_0,					F_0				},	// "↓"
+	{	F_1PageDown,		F_1PageDown_Sel,	F_0,						F_1PageDown_Sel,	F_0,					F_0,				F_0,					F_0				},	// "PgDn(RollUp)"
+	{	F_1PageUp,			F_1PageUp_Sel,		F_0,						F_1PageUp_Sel,		F_0,					F_0,				F_0,					F_0				},	// "PgUp(RollDn)"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Space"
 
 	/* 数字 */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ '0',		L"0",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '1',		L"1",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '2',		L"2",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '3',		L"3",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '4',		L"4",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '5',		L"5",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '6',		L"6",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '7',		L"7",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '8',		L"8",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ '9',		L"9",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "0"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "1"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "2"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "3"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "4"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "5"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "6"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "7"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "8"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "9"
 
 	/* アルファベット */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ 'A',		L"A",			F_0,				F_0,				F_SELECTALL,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'B',		L"B",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'C',		L"C",			F_0,				F_0,				F_COPY,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'D',		L"D",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'E',		L"E",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'F',		L"F",			F_0,				F_0,				F_SEARCH_DIALOG,			F_GREP_DIALOG,		F_0,					F_0,				F_0,					F_0				},
-	{ 'G',		L"G",			F_0,				F_0,				F_JUMP_DIALOG,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'H',		L"H",			F_0,				F_0,				F_DELETE_BACK,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'I',		L"I",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'J',		L"J",			F_0,				F_0,				F_INSERT_NEWLINE,			F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'K',		L"K",			F_0,				F_0,				F_BRACKETPAIR,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'L',		L"L",			F_0,				F_0,				F_JUMP_LASTEDITPOS,			F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'M',		L"M",			F_0,				F_0,				F_INSERT_NEWLINE,			F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'N',		L"N",			F_0,				F_0,				F_FILENEW,					/* N/A */ F_0,		F_0,					F_0,				F_0,					F_0				},
-	{ 'O',		L"O",			F_0,				F_0,				F_FILEOPEN,					F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'P',		L"P",			F_0,				F_0,				F_PRINT,					/* N/A */ F_0,		F_0,					F_0,				F_0,					F_0				},
-	{ 'Q',		L"Q",			F_0,				F_0,				F_CUSTMENU_6,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'R',		L"R",			F_0,				F_0,				F_REPLACE_DIALOG,			F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'S',		L"S",			F_0,				F_0,				F_FILESAVE,					F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'T',		L"T",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'U',		L"U",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'V',		L"V",			F_0,				F_0,				F_PASTE,					F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'W',		L"W",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'X',		L"X",			F_0,				F_0,				F_CUT,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'Y',		L"Y",			F_0,				F_0,				F_REDO,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 'Z',		L"Z",			F_0,				F_0,				F_UNDO,						F_0,				F_0,					F_0,				F_0,					F_0				},
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_0,				F_0,				F_SELECTALL,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "A"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "B"
+	{	F_0,				F_0,				F_COPY,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "C"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "D"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "E"
+	{	F_0,				F_0,				F_SEARCH_DIALOG,			F_GREP_DIALOG,		F_0,					F_0,				F_0,					F_0				},	// "F"
+	{	F_0,				F_0,				F_JUMP_DIALOG,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "G"
+	{	F_0,				F_0,				F_DELETE_BACK,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "H"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "I"
+	{	F_0,				F_0,				F_INSERT_NEWLINE,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "J"
+	{	F_0,				F_0,				F_BRACKETPAIR,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "K"
+	{	F_0,				F_0,				F_JUMP_LASTEDITPOS,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "L"
+	{	F_0,				F_0,				F_INSERT_NEWLINE,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "M"
+	{	F_0,				F_0,				F_FILENEW,					/* N/A */ F_0,		F_0,					F_0,				F_0,					F_0				},	// "N"
+	{	F_0,				F_0,				F_FILEOPEN,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "O"
+	{	F_0,				F_0,				F_PRINT,					/* N/A */ F_0,		F_0,					F_0,				F_0,					F_0				},	// "P"
+	{	F_0,				F_0,				F_CUSTMENU_6,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "Q"
+	{	F_0,				F_0,				F_REPLACE_DIALOG,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "R"
+	{	F_0,				F_0,				F_FILESAVE,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "S"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "T"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "U"
+	{	F_0,				F_0,				F_PASTE,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "V"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "W"
+	{	F_0,				F_0,				F_CUT,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "X"
+	{	F_0,				F_0,				F_REDO,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Y"
+	{	F_0,				F_0,				F_UNDO,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Z"
 
 	/* 記号 */
-	//keycode,	keyname,			なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
-	{ 0x00bd,	L"-",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00de,	L"^(英語')",		F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00dc,	L"\\",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00c0,	L"@(英語`)",		F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00db,	L"[",			F_0,				F_0,				F_BRACKETPAIR,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00bb,	L";", /* + */	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00ba,	L":", /* * */	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00dd,	L"]",			F_0,				F_0,				F_BRACKETPAIR,				F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00bc,	L",", /* < */	F_0,				F_0,				F_WORDLEFT,					/* N/A */ F_0,		F_0,					F_0,				F_0,					F_0				},
-	{ 0x00be,	L".", /* > */	F_0,				F_0,				F_WORDRIGHT,				/* N/A */ F_0,		F_0,					F_0,				F_0,					F_0				},
-	{ 0x00bf,	L"/",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00e2,	L"_",			F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ 0x00df,	L"_(PC-98)",		F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-	{ VK_APPS,	L"アプリキー",	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},
-
-	/* 終端マーク */
-	{ -1,		L"",				F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				}
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "-"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "^(英語')"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "\\"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "@(英語`)"
+	{	F_0,				F_0,				F_BRACKETPAIR,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "["
+	{ /* + */	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// ";"
+	{ /* * */	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// ":"
+	{	F_0,				F_0,				F_BRACKETPAIR,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "]"
+	{ /* < */	F_0,				F_0,				F_WORDLEFT,					/* N/A */ F_0,		F_0,					F_0,				F_0,					F_0				},	// ","
+	{ /* > */	F_0,				F_0,				F_WORDRIGHT,				/* N/A */ F_0,		F_0,					F_0,				F_0,					F_0				},	// "."
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "/"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "_"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "_(PC-98)"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "アプリキー"
 };
+static_assert( _countof( HidemaruDefaultKeyBindTable ) == _countof( DefaultKeyTable ), "DefaultKeyTable と行数が異なります" );
 
 bool CKeyBind::InitKeyAssign(DLLSHAREDATA* pShareData)
 {
@@ -911,27 +1028,16 @@ void CKeyBind::SetDefaultKeyBindToHidemaru(struct CommonSetting_KeyBind* pKeyBin
 }
 
 
-void CKeyBind::SetDefaultKeyBind(struct CommonSetting_KeyBind* pKeyBind, const KeyData* pKeyData)
+void CKeyBind::SetDefaultKeyBind(struct CommonSetting_KeyBind* pKeyBind, const WORD (*pFunctionCodes)[8])
 {
-	int i;
-
-	for( i = 0; i < MAX_KEY_BIND; i++ ){
-		if( pKeyData->m_nKeyCode == -1 ){
-			break;
+	for( int i = 0; i < _countof( DefaultKeyTable ); i++ ){
+		KeyData& rKeyData = pKeyBind->m_pKeyNameArr[i];
+		rKeyData.m_nKeyCode = DefaultKeyTable[i].keyCode;
+		wcscpy( rKeyData.m_szKeyName, DefaultKeyTable[i].pName );
+		for( int j = 0; j < _countof( rKeyData.m_nFuncCodeArr ); j++ ){
+			rKeyData.m_nFuncCodeArr[j] = static_cast<EFunctionCode>( pFunctionCodes[i][j] );
 		}
-		pKeyBind->m_pKeyNameArr[i].m_nKeyCode = pKeyData->m_nKeyCode;
-		wcscpy( pKeyBind->m_pKeyNameArr[i].m_szKeyName, pKeyData->m_szKeyName );
-		pKeyBind->m_pKeyNameArr[i].m_nFuncCodeArr[0] = pKeyData->m_nFuncCodeArr[0];
-		pKeyBind->m_pKeyNameArr[i].m_nFuncCodeArr[1] = pKeyData->m_nFuncCodeArr[1];
-		pKeyBind->m_pKeyNameArr[i].m_nFuncCodeArr[2] = pKeyData->m_nFuncCodeArr[2];
-		pKeyBind->m_pKeyNameArr[i].m_nFuncCodeArr[3] = pKeyData->m_nFuncCodeArr[3];
-		pKeyBind->m_pKeyNameArr[i].m_nFuncCodeArr[4] = pKeyData->m_nFuncCodeArr[4];
-		pKeyBind->m_pKeyNameArr[i].m_nFuncCodeArr[5] = pKeyData->m_nFuncCodeArr[5];
-		pKeyBind->m_pKeyNameArr[i].m_nFuncCodeArr[6] = pKeyData->m_nFuncCodeArr[6];
-		pKeyBind->m_pKeyNameArr[i].m_nFuncCodeArr[7] = pKeyData->m_nFuncCodeArr[7];
-
-		pKeyData++;
 	}
-	pKeyBind->m_nKeyNameArrNum = i;
+	pKeyBind->m_nKeyNameArrNum = _countof( DefaultKeyTable );
 }
 
