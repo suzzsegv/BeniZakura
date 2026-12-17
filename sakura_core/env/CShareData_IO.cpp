@@ -47,9 +47,9 @@ void ShareData_IO_Sub_LogFont( CDataProfile& cProfile, const WCHAR* pszSecName,
 /*!
  * IsRemovedFunctionCode - 削除したマクロ機能の機能番号かどうかを返す
  *
- * 既存の ini に数値で残っている、名前を指定してマクロ実行 (31254)・
- * 登録マクロ (31600〜31649)・登録済みマクロリスト (29005) の機能番号を判定する。
- * 機能番号の定義からは削除しているため、値は関数の中に定数として持つ。
+ * 既存の ini に数値で残っている、名前を指定してマクロ実行・登録マクロ 0～49・
+ * 登録済みマクロリストの機能番号を判定する。これらの番号は、Funccode_x.hsrc に
+ * __REMOVED__ で始まる名前で予約として残している。
  *
  *	@return true: 削除した機能の機能番号 / false: それ以外
  */
@@ -57,15 +57,10 @@ static bool IsRemovedFunctionCode(
 	int		functionCode		//!< [in] 機能番号
 )
 {
-	const int REMOVED_EXEC_EXTERNAL_MACRO	= 31254;	// 名前を指定してマクロ実行
-	const int REMOVED_USER_MACRO_FIRST		= 31600;	// 登録マクロ 0
-	const int REMOVED_USER_MACRO_COUNT		= 50;		// 登録マクロの数
-	const int REMOVED_USER_MACRO_LIST		= 29005;	// 登録済みマクロリスト
-
-	if( functionCode == REMOVED_EXEC_EXTERNAL_MACRO || functionCode == REMOVED_USER_MACRO_LIST ){
+	if( functionCode == __REMOVED__EXEC_EXTERNAL_MACRO || functionCode == __REMOVED__USER_MACRO_LIST ){
 		return true;
 	}
-	return REMOVED_USER_MACRO_FIRST <= functionCode && functionCode < REMOVED_USER_MACRO_FIRST + REMOVED_USER_MACRO_COUNT;
+	return __REMOVED__USER_MACRO_FIRST <= functionCode && functionCode <= __REMOVED__USER_MACRO_LAST;
 }
 
 template <typename T>

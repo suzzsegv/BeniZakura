@@ -16,6 +16,10 @@
 //	HandleCommandの引数としては32bit幅だが，上位16bitはコマンドが送られた状況を
 //	通知するために使用する．
 //
+//	名前が __REMOVED__ で始まる定義は、削除した機能の番号である。既存の設定ファイルに
+//	残っている番号と衝突しないように、番号を再利用しないための予約として残している。
+//	これらの番号を新しい機能に割り当てないこと。
+//
 //	[参考]
 //	10000- : ウィンドウ一覧で使用する
 //	11000- : 最近使ったファイルで使用する
@@ -40,12 +44,14 @@ F_DUMMY_MAX_CODE    = 10,	//特別10である必要はないけど 10まで予�
 //	コマンドが送られた状況をコマンドと併せて通知する．
 FA_FROMKEYBOARD		 = 0x00010000,	//!< キーボードアクセラレータからのコマンド
 FA_FROMMACRO		 = 0x00020000,	//!< マクロからのコマンド実行
+__REMOVED__NO_MACRO_RECORDING	= 0x00040000,	//!< (削除) マクロへの記録を抑制する
 
 // Main Menu 特殊機能
 F_WINDOW_LIST				= 29001,	// ウィンドウリスト
 F_FILE_USED_RECENTLY		= 29002,	// 最近使ったファイル
 F_FOLDER_USED_RECENTLY		= 29003,	// 最近使ったフォルダ
 F_CUSTMENU_LIST				= 29004,	// カスタムメニューリスト
+__REMOVED__USER_MACRO_LIST	= 29005,	// (削除) 登録済みマクロリスト
 F_SPECIAL_FIRST				= F_WINDOW_LIST,
 F_SPECIAL_LAST				= F_CUSTMENU_LIST,
 
@@ -377,6 +383,7 @@ F_OPTION_CUSTMENU		= 32009,	// 共通設定『カスタムメニュー』			？
 F_OPTION_TOOLBAR		= 32010,	// 共通設定『ツールバー』				？
 F_OPTION_KEYWORD		= 32011,	// 共通設定『強調キーワード』			？
 F_OPTION_HELPER			= 32012,	// 共通設定『支援』						？
+__REMOVED__OPTION_MACRO	= 32013,	// (削除) 共通設定『マクロ』
 F_OPTION_FNAME			= 32014,	// 共通設定『ファイル名表示』			？
 F_OPTION_TAB			= 32015,	// 共通設定『タブ』						？
 F_OPTION_STATUSBAR		= 32016,	// 共通設定『ステータスバー』			？
@@ -387,6 +394,7 @@ F_RECKEYMACRO			= 31250,	// キーマクロの記録開始／終了		なし
 F_SAVEKEYMACRO			= 31251,	// キーマクロの保存					なし
 F_LOADKEYMACRO			= 31252,	// キーマクロの読み込み				なし
 F_EXECKEYMACRO			= 31253,	// キーマクロの実行					なし
+__REMOVED__EXEC_EXTERNAL_MACRO	= 31254,	// (削除) 名前を指定してマクロ実行
 F_EXECMD_DIALOG			= 31270,	// 外部コマンド実行					const WCHAR* command
 F_EXECMD				= 31271,	// 外部コマンド実行					const WCHAR* command
 F_EXEC_THG_ANNOTATE		= 31272,	// TortoiseHg annotate を起動する	なし
@@ -435,6 +443,9 @@ F_TOGGLE_KEY_SEARCH	= 31431,	// キーワードヘルプ自動表示							な�
 F_MENU_ALLFUNC		= 31445,	// コマンド一覧										なし
 F_ABOUT				= 31455,	// バージョン情報									なし
 
+// (削除) 登録マクロ 0～49
+__REMOVED__USER_MACRO_FIRST	= 31600,	// (削除) 登録マクロ 0
+__REMOVED__USER_MACRO_LAST	= 31649,	// (削除) 登録マクロ 49
 
 
 
@@ -487,8 +498,49 @@ F_MOVECURSORLAYOUT		= 32808,		// カーソル移動(レイアウト)
 
 F_FUNCTION_FIRST	= 40000,	// 2003-02-21 鬼 これ以上だと関数
 
+__REMOVED__GET_FILE_NAME	= 40001,	// (削除) 編集中のファイル名を取得する
+__REMOVED__GET_SAVE_FILE_NAME	= 40018,	// (削除) 保存時のファイル名を取得する
+__REMOVED__GET_SELECTED	= 40002,	// (削除) 選択範囲の取得
+__REMOVED__EXPAND_PARAMETER	= 40003,	// (削除) コマンドラインパラメータ展開
+__REMOVED__GET_LINE_STRING	= 40004,	// (削除) 指定行論理データを取得する
+__REMOVED__GET_LINE_COUNT	= 40005,	// (削除) 論理行数を取得する
 F_CHGTABWIDTH		= 40006,	// タブサイズを取得、設定する
+__REMOVED__IS_TEXT_SELECTED	= 40007,	// (削除) テキストが選択されているか
+__REMOVED__GET_SELECTION_LINE_FROM	= 40008,	// (削除) 選択開始行の取得
+__REMOVED__GET_SELECTION_COLUMN_FROM	= 40009,	// (削除) 選択開始桁の取得
+__REMOVED__GET_SELECTION_LINE_TO	= 40010,	// (削除) 選択終了行の取得
+__REMOVED__GET_SELECTION_COLUMN_TO	= 40011,	// (削除) 選択終了桁の取得
+__REMOVED__IS_INSERT_MODE	= 40012,	// (削除) 挿入／上書きモードの取得
+__REMOVED__GET_CHAR_CODE	= 40013,	// (削除) 文字コード取得
+__REMOVED__GET_LINE_CODE	= 40014,	// (削除) 改行コード取得
+__REMOVED__IS_POSSIBLE_UNDO	= 40015,	// (削除) Undo可能か調べる
+__REMOVED__IS_POSSIBLE_REDO	= 40016,	// (削除) Redo可能か調べる
 F_CHGWRAPCOLUMN		= 40017,	// 折り返し桁を取得、設定する 2008.06.19 ryoji
+__REMOVED__IS_CURRENT_TYPE_EXTENSION	= 40019,	// (削除) 指定した拡張子が現在のタイプ別設定に含まれているかどうかを調べる
+__REMOVED__IS_SAME_TYPE_EXTENSION	= 40020,	// (削除) ２つの拡張子が同じタイプ別設定に含まれているかどうかを調べる
+__REMOVED__INPUT_BOX	= 40021,	// (削除) テキスト入力ダイアログの表示
+__REMOVED__MESSAGE_BOX	= 40023,	// (削除) メッセージボックスの表示
+__REMOVED__ERROR_MESSAGE	= 40024,	// (削除) メッセージボックス（エラー）の表示
+__REMOVED__WARNING_MESSAGE	= 40025,	// (削除) メッセージボックス（警告）の表示
+__REMOVED__INFORMATION_MESSAGE	= 40026,	// (削除) メッセージボックス（情報）の表示
+__REMOVED__OK_CANCEL_BOX	= 40027,	// (削除) メッセージボックス（確認：OK／キャンセル）の表示
+__REMOVED__YES_NO_BOX	= 40028,	// (削除) メッセージボックス（確認：はい／いいえ）の表示
+__REMOVED__COMPARE_VERSION	= 40029,	// (削除) バージョン番号の比較
+__REMOVED__MACRO_SLEEP	= 40030,	// (削除) 指定した時間（ミリ秒）停止
+__REMOVED__FILE_OPEN_DIALOG	= 40031,	// (削除) ファイルを開くダイアログの表示
+__REMOVED__FILE_SAVE_DIALOG	= 40032,	// (削除) ファイルを保存ダイアログの表示
+__REMOVED__FOLDER_DIALOG	= 40033,	// (削除) フォルダを開くダイアログの表示
+__REMOVED__GET_CLIPBOARD	= 40034,	// (削除) クリップボードの文字列を取得
+__REMOVED__SET_CLIPBOARD	= 40035,	// (削除) クリップボードに文字列を設定
+__REMOVED__LAYOUT_TO_LOGIC_LINE_NUMBER	= 40036,	// (削除) ロジック行番号取得
+__REMOVED__LOGIC_TO_LAYOUT_LINE_NUMBER	= 40037,	// (削除) レイアウト行番号取得
+__REMOVED__LINE_COLUMN_TO_INDEX	= 40038,	// (削除) ロジック桁番号取得
+__REMOVED__LINE_INDEX_TO_COLUMN	= 40039,	// (削除) レイアウト桁番号取得
+__REMOVED__GET_COOKIE	= 40040,	// (削除) Cookie取得
+__REMOVED__GET_COOKIE_DEFAULT	= 40041,	// (削除) Cookie取得デフォルト値
+__REMOVED__SET_COOKIE	= 40042,	// (削除) Cookie設定
+__REMOVED__DELETE_COOKIE	= 40043,	// (削除) Cookie削除
+__REMOVED__GET_COOKIE_NAMES	= 40044,	// (削除) Cookie名前取得
 
 
 //	= 2005,.01.10 genta ISearch用補助コード
