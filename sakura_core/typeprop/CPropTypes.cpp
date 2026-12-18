@@ -79,7 +79,6 @@ GEN_PROPTYPES_CALLBACK(PropTypesWindow,		CPropTypesWindow)
 GEN_PROPTYPES_CALLBACK(PropTypesColor,		CPropTypesColor)
 GEN_PROPTYPES_CALLBACK(PropTypesSupport,	CPropTypesSupport)
 GEN_PROPTYPES_CALLBACK(PropTypesRegex,		CPropTypesRegex)
-GEN_PROPTYPES_CALLBACK(PropTypesKeyHelp,	CPropTypesKeyHelp)
 
 
 
@@ -195,20 +194,6 @@ int CPropTypes::DoPropertySheet( int nPageNum )
 	psp[nIdx].pfnCallback = NULL;
 	nIdx++;
 	// 2001.11.17 add end MIK
-
-	// 2006.04.10 fon ADD-start タイプ別設定に「キーワードヘルプ」タブを追加
-	memset_raw( &psp[nIdx], 0, sizeof_raw( psp[nIdx] ) );
-	psp[nIdx].dwSize      = sizeof_raw( psp[nIdx] );
-	psp[nIdx].dwFlags     = PSP_USETITLE;
-	psp[nIdx].hInstance   = m_hInstance;
-	psp[nIdx].pszTemplate = MAKEINTRESOURCE( IDD_PROP_KEYHELP );
-	psp[nIdx].pszIcon     = NULL;
-	psp[nIdx].pfnDlgProc  = PropTypesKeyHelp;
-	psp[nIdx].pszTitle    = L"キーワードヘルプ";
-	psp[nIdx].lParam      = (LPARAM)this;
-	psp[nIdx].pfnCallback = NULL;
-	nIdx++;
-	// 2006.04.10 fon ADD-end
 
 	PROPSHEETHEADER		psh;
 	memset_raw( &psh, 0, sizeof_raw( psh ) );

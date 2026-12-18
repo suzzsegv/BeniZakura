@@ -26,57 +26,13 @@
 void CViewCommander::Command_MENU_RBUTTON( void )
 {
 	int			nId;
-	int			nLength;
-//	HGLOBAL		hgClip;
-//	char*		pszClip;
-	int			i;
 	/* ポップアップメニュー(右クリック) */
 	nId = m_pCommanderView->CreatePopUpMenu_R();
 	if( 0 == nId ){
 		return;
 	}
-	switch( nId ){
-	case IDM_COPYDICINFO:
-		const WCHAR*	pszStr;
-		pszStr = m_pCommanderView->m_cTipWnd.m_cInfo.GetStringPtr( &nLength );
-
-		WCHAR*		pszWork;
-		pszWork = new WCHAR[nLength + 1];
-		auto_memcpy( pszWork, pszStr, nLength );
-		pszWork[nLength] = L'\0';
-
-		// 見た目と同じように、\n を CR+LFへ変換する
-		for( i = 0; i < nLength ; ++i){
-			if( pszWork[i] == L'\\' && pszWork[i + 1] == L'n'){
-				pszWork[i] =     WCODE::CR;
-				pszWork[i + 1] = WCODE::LF;
-			}
-		}
-		/* クリップボードにデータを設定 */
-		m_pCommanderView->MySetClipboardData( pszWork, nLength, false );
-		delete[] pszWork;
-
-		break;
-
-	case IDM_JUMPDICT:
-		/* キーワード辞書ファイルを開く */
-		if(GetDocument()->m_cDocType.GetDocumentAttribute().m_bUseKeyWordHelp){		/* キーワード辞書セレクトを使用する */	// 2006.04.10 fon
-			//	Feb. 17, 2007 genta 相対パスを実行ファイル基準で開くように
-			m_pCommanderView->TagJumpSub(
-				GetDocument()->m_cDocType.GetDocumentType()->m_KeyHelpArr[m_pCommanderView->m_cTipWnd.m_nSearchDict].m_szPath,
-				CMyPoint(1, m_pCommanderView->m_cTipWnd.m_nSearchLine),
-				0,
-				true
-			);
-		}
-		break;
-
-	default:
-		/* コマンドコードによる処理振り分け */
-//		HandleCommand( nId, true, 0, 0, 0, 0 );
-		::PostMessageCmd( GetMainWindow(), WM_COMMAND, MAKELONG( nId, 0 ),  (LPARAM)NULL );
-		break;
-	}
+	/* コマンドコードによる処理振り分け */
+	::PostMessageCmd( GetMainWindow(), WM_COMMAND, MAKELONG( nId, 0 ),  (LPARAM)NULL );
 	return;
 }
 

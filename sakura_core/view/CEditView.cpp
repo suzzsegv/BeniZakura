@@ -226,8 +226,6 @@ BOOL CEditView::Create(
 	m_CurRegexp.InitDll(GetDllShareData().m_Common.m_sSearch.m_szRegexpLib );
 
 	// 2004.02.08 m_hFont_ZENは未使用により削除
-	m_dwTipTimer = ::GetTickCount();	/* 辞書Tip起動タイマー */
-	m_bInMenuLoop = FALSE;				/* メニュー モーダル ループに入っています */
 //	MYTRACE( L"CEditView::CEditView()おわり\n" );
 	m_bHokan = FALSE;
 
@@ -311,9 +309,6 @@ BOOL CEditView::Create(
 	}
 
 	m_pcDropTarget->Register_DropTarget( GetHwnd() );
-
-	/* 辞書Tip表示ウィンドウ作成 */
-	m_cTipWnd.Create( G_AppInstance(), GetHwnd()/*GetDllShareData().m_sHandles.m_hwndControlProcessWnd*/ );
 
 	/* 再描画用コンパチブルＤＣ */
 	// 2007.09.09 Moca 互換BMPによる画面バッファ
@@ -662,22 +657,10 @@ LRESULT CEditView::DispatchEvent(
 		return 0L;
 
 	case WM_ENTERMENULOOP:
-		m_bInMenuLoop = TRUE;	/* メニュー モーダル ループに入っています */
-
-		/* 辞書Tipが起動されている */
-		if( 0 == m_dwTipTimer ){
-			/* 辞書Tipを消す */
-			m_cTipWnd.Hide();
-			m_dwTipTimer = ::GetTickCount();	/* 辞書Tip起動タイマー */
-		}
 		if( m_bHokan ){
 			m_pcEditDoc->m_pcEditWnd->m_cHokanMgr.Hide();
 			m_bHokan = FALSE;
 		}
-		return 0L;
-
-	case WM_EXITMENULOOP:
-		m_bInMenuLoop = FALSE;	/* メニュー モーダル ループに入っています */
 		return 0L;
 
 
@@ -998,13 +981,6 @@ void CEditView::OnKillFocus( void )
 	GetRuler().DispRuler( hdc );
 	::ReleaseDC( GetHwnd(), hdc );
 
-	/* 辞書Tipが起動されている */
-	if( 0 == m_dwTipTimer ){
-		/* 辞書Tipを消す */
-		m_cTipWnd.Hide();
-		m_dwTipTimer = ::GetTickCount();	/* 辞書Tip起動タイマー */
-	}
-
 	if( m_bHokan ){
 		m_pcEditDoc->m_pcEditWnd->m_cHokanMgr.Hide();
 		m_bHokan = FALSE;
@@ -1214,14 +1190,8 @@ VOID CEditView::OnTimer(
 			return;
 		}
 	}
-	/* 範囲選択中でない場合 */
-	if(!GetSelectionInfo().IsMouseSelecting()){
-		if(TRUE == KeyWordHelpSearchDict( LID_SKH_ONTIMER, &po, &rc ) ){	// 2006.04.10 fon
-			/* 辞書Tipを表示 */
-			m_cTipWnd.Show( po.x, po.y + GetTextMetrics().GetHankakuHeight(), NULL );
-		}
-	}
-	else{
+	/* 範囲選択中の場合 */
+	if( GetSelectionInfo().IsMouseSelecting() ){
 		::GetCursorPos( &po );
 		::GetWindowRect(GetHwnd(), &rc );
 		if( !PtInRect( &rc, po ) ){
@@ -1410,7 +1380,6 @@ int	CEditView::CreatePopUpMenu_R( void )
 	int			nId;
 	HMENU		hMenu;
 	POINT		po;
-	RECT		rc;
 	CMemory		cmemCurText;
 	int			i;
 	int			nMenuIdx;
@@ -1432,15 +1401,6 @@ int	CEditView::CreatePopUpMenu_R( void )
 	// Note: CViewCommander::Command_CUSTMENU と大体同じ
 
 	hMenu = ::CreatePopupMenu();
-
-	// 2010.07.24 Moca オーナードロー対応のために前に移動してCMenuDrawer経由で追加する
-	if( !GetSelectionInfo().IsMouseSelecting() ){
-		if( TRUE == KeyWordHelpSearchDict( LID_SKH_POPUPMENU_R, &po, &rc ) ){	// 2006.04.10 fon
-			cMenuDrawer.MyAppendMenu( hMenu, 0, IDM_COPYDICINFO, L"キーワードの説明をクリップボードにコピー", L"K" );	// 2006.04.10 fon ToolTip内容を直接表示するのをやめた
-			cMenuDrawer.MyAppendMenu( hMenu, 0, IDM_JUMPDICT, L"キーワード辞書を開く", L"L" );	// 2006.04.10 fon
-			cMenuDrawer.MyAppendMenuSep( hMenu, MF_SEPARATOR, F_0, L"" );
-		}
-	}
 
 	for( i = 0; i < GetDllShareData().m_Common.m_sCustomMenu.m_nCustMenuItemNumArr[nMenuIdx]; ++i ){
 		if( F_0 == GetDllShareData().m_Common.m_sCustomMenu.m_nCustMenuItemFuncArr[nMenuIdx][i] ){
@@ -1533,10 +1493,6 @@ void CEditView::OnChangeSetting()
 	/* ウィンドウサイズの変更処理 */
 	::GetClientRect( GetHwnd(), &rc );
 	OnSize( rc.right, rc.bottom );
-
-	/* フォントが変わった */
-	m_cTipWnd.ChangeFont( &(GetDllShareData().m_Common.m_sHelper.m_lf) );
-
 
 	/* 再描画 */
 	::InvalidateRect( GetHwnd(), NULL, TRUE );
@@ -2425,67 +2381,6 @@ void CEditView::AddCurrentLineToHistory( void )
 	m_cHistory->Add( m );
 }
 
-
-//	2001/06/18 Start by asa-o: 補完ウィンドウ用のキーワードヘルプ表示
-bool  CEditView::ShowKeywordHelp( POINT po, LPCWSTR pszHelp, LPRECT prcHokanWin)
-{
-	CNativeW	cmemCurText;
-	RECT		rcTipWin,
-				rcDesktop;
-
-	if( m_pTypeData->m_bUseKeyWordHelp ){ /* キーワードヘルプを使用する */
-		if( m_bInMenuLoop == FALSE	&&	/* メニュー モーダル ループに入っていない */
-			0 != m_dwTipTimer			/* 辞書Tipを表示していない */
-		){
-			cmemCurText.SetString( pszHelp );
-
-			/* 既に検索済みか */
-			if( CNativeW::IsEqual( cmemCurText, m_cTipWnd.m_cKey ) ){
-				/* 該当するキーがなかった */
-				if( !m_cTipWnd.m_KeyWasHit ){
-					return false;
-				}
-			}else{
-				m_cTipWnd.m_cKey = cmemCurText;
-				/* 検索実行 */
-				if(!KeySearchCore(&m_cTipWnd.m_cKey))	// 2006.04.10 fon
-					return FALSE;
-			}
-			m_dwTipTimer = 0;	/* 辞書Tipを表示している */
-
-		// 2001/06/19 Start by asa-o: 辞書Tipの表示位置調整
-			// 辞書Tipのサイズを取得
-			m_cTipWnd.GetWindowSize(&rcTipWin);
-
-			//	May 01, 2004 genta マルチモニタ対応
-			::GetMonitorWorkRect( m_cTipWnd.GetHwnd(), &rcDesktop );
-
-			// 右に入る
-			if(prcHokanWin->right + rcTipWin.right < rcDesktop.right){
-				// そのまま
-			}else
-			// 左に入る
-			if(rcDesktop.left < prcHokanWin->left - rcTipWin.right ){
-				// 左に表示
-				po.x = prcHokanWin->left - (rcTipWin.right + 8);
-			}else
-			// どちらもスペースが無いとき広いほうに表示
-			if(rcDesktop.right - prcHokanWin->right > prcHokanWin->left ){
-				// 右に表示 そのまま
-			}else{
-				// 左に表示
-				po.x = prcHokanWin->left - (rcTipWin.right + 8);
-			}
-		// 2001/06/19 End
-
-			/* 辞書Tipを表示 */
-			m_cTipWnd.Show( po.x, po.y , NULL , &rcTipWin);
-			return true;
-		}
-	}
-	return false;
-}
-//	2001/06/18 End
 
 /*!
 	@brief 指定位置または指定範囲がテキストの存在しないエリアかチェックする

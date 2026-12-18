@@ -17,6 +17,7 @@
 */
 #include "StdAfx.h"
 #include "CHokanMgr.h"
+#include "CDicMgr.h"
 #include "env/CShareData.h"
 #include "view/CEditView.h"
 #include "util/input.h"
@@ -305,9 +306,6 @@ int CHokanMgr::Search(
 //	::SetFocus( ::GetParent( ::GetParent( m_hwndParent ) ) );
 
 
-//	2001/06/18 asa-o:
-	ShowTip();	// 補完ウィンドウで選択中の単語にキーワードヘルプを表示
-
 //	2003.06.25 Moca 他のメソッドで使っていないので、とりあえず削除しておく
 	int kouhoNum = m_vKouho.size();
 	m_vKouho.clear();
@@ -424,9 +422,6 @@ BOOL CHokanMgr::OnSize( WPARAM wParam, LPARAM lParam )
 		}
 	}
 
-//	2001/06/18 asa-o:
-	ShowTip();	// 補完ウィンドウで選択中の単語にキーワードヘルプを表示
-
 	return TRUE;
 
 }
@@ -469,8 +464,6 @@ BOOL CHokanMgr::OnKeyDown( WPARAM wParam, LPARAM lParam )
 
 BOOL CHokanMgr::OnLbnSelChange( HWND hwndCtl, int wID )
 {
-//	2001/06/18 asa-o:
-	ShowTip();	// 補完ウィンドウで選択中の単語にキーワードヘルプを表示
 	return TRUE;
 }
 
@@ -608,51 +601,6 @@ int CHokanMgr::KeyProc( WPARAM wParam, LPARAM lParam )
 	}
 	return -2;
 }
-
-//	2001/06/18 Start by asa-o: 補完ウィンドウで選択中の単語にキーワードヘルプを表示
-void CHokanMgr::ShowTip()
-{
-	INT			nItem,
-				nTopItem,
-				nItemHeight;
-	POINT		point;
-	CEditView*	pcEditView;
-	HWND		hwndCtrl;
-	RECT		rcHokanWin;
-
-	hwndCtrl = ::GetDlgItem( GetHwnd(), IDC_LIST_WORDS );
-
-	nItem = List_GetCurSel( hwndCtrl );
-	if( LB_ERR == nItem )	return ;
-
-	int nLabelLen = List_GetTextLen( hwndCtrl, nItem );
-	auto_array_ptr<WCHAR> szLabel( new WCHAR [nLabelLen + 1] );
-	List_GetText( hwndCtrl, nItem, &szLabel[0] );	// 選択中の単語を取得
-
-	pcEditView = (CEditView*)m_lParam;
-
-	// すでに辞書Tipが表示されていたら
-	if( pcEditView->m_dwTipTimer == 0 )
-	{
-		// 辞書Tipを消す
-		pcEditView -> m_cTipWnd.Hide();
-		pcEditView -> m_dwTipTimer = ::GetTickCount();
-	}
-
-	// 表示する位置を決定
-	nTopItem = List_GetTopIndex( hwndCtrl );
-	nItemHeight = List_GetItemHeight( hwndCtrl, 0 );
-	point.x = m_poWin.x + m_nWidth;
-	point.y = m_poWin.y + 4 + (nItem - nTopItem) * nItemHeight;
-	// 2001/06/19 asa-o 選択中の単語が補完ウィンドウに表示されているなら辞書Tipを表示
-	if( point.y > m_poWin.y && point.y < m_poWin.y + m_nHeight )
-	{
-		::SetRect( &rcHokanWin , m_poWin.x, m_poWin.y, m_poWin.x + m_nWidth, m_poWin.y + m_nHeight );
-		if( !pcEditView -> ShowKeywordHelp( point, &szLabel[0], &rcHokanWin ) )
-			pcEditView -> m_dwTipTimer = ::GetTickCount();	// 表示するべきキーワードヘルプが無い
-	}
-}
-//	2001/06/18 End
 
 bool CHokanMgr::AddKouhoUnique(vector_ex<std::wstring>& kouhoList, const std::wstring& strWord)
 {

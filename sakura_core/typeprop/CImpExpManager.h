@@ -171,32 +171,6 @@ private:
 
 
 // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
-//                     キーワードヘルプ                        //
-// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
-class CImpExpKeyHelp : public CImpExpManager
-{
-public:
-	// Constructor
-	CImpExpKeyHelp( STypeConfig& types )
-		: m_Types( types )
-	{
-	}
-
-public:
-	bool Import( const wstring&, wstring& );
-	bool Export( const wstring&, wstring& );
-
-public:
-	// デフォルト拡張子の取得
-	const WCHAR* GetDefaultExtension()	{ return L"*.txt"; }
-	const wchar_t* GetOriginExtension()	{ return L"txt"; }
-
-private:
-	STypeConfig&	m_Types;
-};
-
-
-// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 //                     キー割り当て                            //
 // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 class CImpExpKeybind : public CImpExpManager

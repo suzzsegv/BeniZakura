@@ -179,15 +179,6 @@ struct STypeConfig{
 	wchar_t				m_RegexKeywordList[MAX_REGEX_KEYWORDLISTLEN];	// 正規表現キーワード
 //@@@ 2001.11.17 add end MIK
 
-//@@@ 2006.04.10 fon ADD-start
-	bool				m_bUseKeyWordHelp;				// キーワード辞書セレクト機能を使うか
-	int					m_nKeyHelpNum;					/* キーワード辞書の冊数 */
-	KeyHelpInfo			m_KeyHelpArr[MAX_KEYHELP_FILE];	/* キーワード辞書ファイル */
-	bool				m_bUseKeyHelpAllSearch;			// ヒットした次の辞書も検索(&A)
-	bool				m_bUseKeyHelpKeyDisp;			// 1行目にキーワードも表示する(&W)
-	bool				m_bUseKeyHelpPrefix;			// 選択範囲で前方一致検索(&P)
-//@@@ 2006.04.10 fon ADD-end
-
 	//	2002/04/30 YAZAKI Commonから移動。
 	bool				m_bAutoIndent;					/* オートインデント */
 	bool				m_bAutoIndent_ZENSPACE;			/* 日本語空白もインデント */

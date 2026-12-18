@@ -243,7 +243,7 @@ bool CShareData::InitShareData()
 		// LoadShareDataでフォントが変わる可能性があるので、ここでは不要 // 2013.04.08 aroka
 		//InitCharWidthCacheCommon();								// 2008/5/17 Uchi
 
-		// キーワードヘルプのフォント ai 02/05/21 Add S
+		// タブのフォント
 		LOGFONT lfIconTitle;	// エクスプローラのファイル名表示に使用されるフォント
 		::SystemParametersInfo(
 			SPI_GETICONTITLELOGFONT,				// system parameter to query or set
@@ -251,16 +251,12 @@ bool CShareData::InitShareData()
 			(PVOID)&lfIconTitle,					// depends on action to be taken
 			0										// user profile update flag
 		);
-		// ai 02/05/21 Add E
 		INT		nIconPointSize = lfIconTitle.lfHeight >=0 ? lfIconTitle.lfHeight : DpiPixelsToPoints( -lfIconTitle.lfHeight, 10 );	// フォントサイズ（1/10ポイント単位）
-		m_pShareData->m_Common.m_sHelper.m_lf = lfIconTitle;
-		m_pShareData->m_Common.m_sHelper.m_nPointSize = nIconPointSize;	// フォントサイズ（1/10ポイント単位） ※古いバージョンからの移行を考慮して無効値で初期化	// 2009.10.01 ryoji
 
 //	To Here Sept. 19,2000
 
 		m_pShareData->m_Common.m_sView.m_bFontIs_FIXED_PITCH = TRUE;				/* 現在のフォントは固定幅フォントである */
 
-//		m_pShareData->m_Common.m_bUseCaretKeyWord = FALSE;		/* キャレット位置の単語を辞書検索-機能OFF */	// 2006.03.24 fon sakura起動ごとFALSEとし、初期化しない
 
 
 		/* バックアップ */

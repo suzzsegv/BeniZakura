@@ -91,25 +91,6 @@ INT_PTR CPropHelper::DispatchEvent(
 			/* ダイアログデータの取得 Helper */
 			GetData( hwndDlg );
 			switch( wID ){
-			// ai 02/05/21 Add S
-			case IDC_BUTTON_KEYWORDHELPFONT:	/* キーワードヘルプの「フォント」ボタン */
-				{
-					LOGFONT   lf = m_Common.m_sHelper.m_lf;
-					INT nPointSize = m_Common.m_sHelper.m_nPointSize;
-
-					if( MySelectFont( &lf, &nPointSize, hwndDlg, false) ){
-						m_Common.m_sHelper.m_lf = lf;
-						m_Common.m_sHelper.m_nPointSize = nPointSize;	// 2009.10.01 ryoji
-						// キーワードヘルプ フォント表示	// 2013/4/24 Uchi
-						HFONT hFont = SetFontLabel( hwndDlg, IDC_STATIC_KEYWORDHELPFONT, m_Common.m_sHelper.m_lf, m_Common.m_sHelper.m_nPointSize);
-						if(m_hKeywordHelpFont != NULL){
-							::DeleteObject( m_hKeywordHelpFont );
-						}
-						m_hKeywordHelpFont = hFont;
-					}
-				}
-				return TRUE;
-			// ai 02/05/21 Add E
 			case IDC_BUTTON_OPENMDLL:	/* MIGEMODLL場所指定「参照...」ボタン */
 				{
 					CDlgOpenFile	cDlgOpenFile;
@@ -182,14 +163,6 @@ INT_PTR CPropHelper::DispatchEvent(
 //		MYTRACE( L"pMNUD->iPos    =%d\n", pMNUD->iPos );
 //		MYTRACE( L"pMNUD->iDelta  =%d\n", pMNUD->iDelta );
 		break;	/* WM_NOTIFY */
-
-	case WM_DESTROY:
-		// キーワードヘルプ フォント破棄	// 2013/4/24 Uchi
-		if (m_hKeywordHelpFont != NULL) {
-			::DeleteObject( m_hKeywordHelpFont );
-			m_hKeywordHelpFont = NULL;
-		}
-		return TRUE;
 	}
 	return FALSE;
 }
@@ -201,9 +174,6 @@ void CPropHelper::SetData( HWND hwndDlg )
 	::CheckDlgButton( hwndDlg, IDC_CHECK_m_bHokanKey_RETURN, m_Common.m_sHelper.m_bHokanKey_RETURN );	//VK_RETURN 補完決定キーが有効/無効
 	::CheckDlgButton( hwndDlg, IDC_CHECK_m_bHokanKey_TAB, m_Common.m_sHelper.m_bHokanKey_TAB );		//VK_TAB    補完決定キーが有効/無効
 	::CheckDlgButton( hwndDlg, IDC_CHECK_m_bHokanKey_RIGHT, m_Common.m_sHelper.m_bHokanKey_RIGHT );	//VK_RIGHT  補完決定キーが有効/無効
-
-	// キーワードヘルプ フォント	// 2013/4/24 Uchi
-	m_hKeywordHelpFont = SetFontLabel( hwndDlg, IDC_STATIC_KEYWORDHELPFONT, m_Common.m_sHelper.m_lf, m_Common.m_sHelper.m_nPointSize);
 
 	//migemo dict
 	::DlgItem_SetText( hwndDlg, IDC_EDIT_MIGEMO_DLL, m_Common.m_sHelper.m_szMigemoDll);

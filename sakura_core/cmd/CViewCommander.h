@@ -404,7 +404,6 @@ public:
 	void Command_TAB_CLOSERIGHT( void );/* 右をすべて閉じる */		// 2008.11.22 syat
 
 
-	void Command_ToggleKeySearch( void );	/* キャレット位置の単語を辞書検索する機能ON-OFF */	// 2006.03.24 fon
 
 	void Command_HOKAN( void );			/* 入力補完 */
 	void Command_MENU_ALLFUNC( void );	/* コマンド一覧 */

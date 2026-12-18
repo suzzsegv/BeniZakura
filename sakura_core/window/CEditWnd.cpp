@@ -110,7 +110,6 @@ static SFuncMenuName	sFuncMenuName[] = {
 	{F_SHOWFUNCKEY,			{L"ファンクションキーを表示",		L"ファンクションキーを表示",		L"表示中のファンクションキーを隠す"}},
 	{F_SHOWTAB,				{L"タブバーを表示",					L"タブバーを表示",					L"表示中のタブバーを隠す"}},
 	{F_SHOWSTATUSBAR,		{L"ステータスバーを表示",			L"ステータスバーを表示",			L"表示中のステータスバーを隠す"}},
-	{F_TOGGLE_KEY_SEARCH,	{L"キーワードヘルプ自動表示",		L"キーワードヘルプ自動表示する",	L"キーワードヘルプ自動表示しない"}},
 };
 
 void ShowCodeBox(HWND hWnd)
@@ -2437,10 +2436,6 @@ void CEditWnd::InitMenu( HMENU hMenu, UINT uPos, BOOL fSystemMenu )
 				case F_SHOWSTATUSBAR:
 					SetMenuFuncSel( hMenu, cMainMenu->m_nFunc, cMainMenu->m_sKey, 
 						!m_pShareData->m_Common.m_sWindow.m_bMenuIcon, m_cStatusBar.GetStatusHwnd() == NULL );
-					break;
-				case F_TOGGLE_KEY_SEARCH:
-					SetMenuFuncSel( hMenu, cMainMenu->m_nFunc, cMainMenu->m_sKey, 
-						!m_pShareData->m_Common.m_sWindow.m_bMenuIcon, !IsFuncChecked( &GetDocument(), m_pShareData, F_TOGGLE_KEY_SEARCH ) );
 					break;
 				case F_WRAPWINDOWWIDTH:
 					{

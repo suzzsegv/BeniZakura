@@ -81,21 +81,6 @@ retry:;
 
 
 
-/*! キャレット位置の単語を辞書検索ON-OFF
-
-	@date 2006.03.24 fon 新規作成
-*/
-void CViewCommander::Command_ToggleKeySearch( void )
-{	/* 共通設定ダイアログの設定をキー割り当てでも切り替えられるように */
-	if( GetDllShareData().m_Common.m_sSearch.m_bUseCaretKeyWord ){
-		GetDllShareData().m_Common.m_sSearch.m_bUseCaretKeyWord = FALSE;
-	}else{
-		GetDllShareData().m_Common.m_sSearch.m_bUseCaretKeyWord = TRUE;
-	}
-}
-
-
-
 /* コマンド一覧 */
 void CViewCommander::Command_MENU_ALLFUNC( void )
 {

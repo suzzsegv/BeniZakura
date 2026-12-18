@@ -369,7 +369,7 @@ F_TYPE_COLOR			= 31116,	// タイプ別設定『カラー』				？
 F_TYPE_WINDOW			= 31114,	// タイプ別設定『ウィンドウ』			？
 F_TYPE_HELPER			= 31117,	// タイプ別設定『支援』					？
 F_TYPE_REGEX_KEYWORD	= 31118,	// タイプ別設定『正規表現キーワード』	？
-F_TYPE_KEYHELP			= 31119,	// タイプ別設定『キーワードヘルプ』		？
+__REMOVED__TYPE_KEYWORD_HELP	= 31119,	// (削除) タイプ別設定『キーワードヘルプ』
 F_OPTION_GENERAL		= 32000,	// 共通設定『全般』 					？
 F_OPTION_WINDOW			= 32001,	// 共通設定『ウィンドウ』				？ 
 F_OPTION_EDIT			= 32002,	// 共通設定『編集』 					？
@@ -439,7 +439,7 @@ F_TAB_LIST_MENU		= 31391,	// タブ名一覧								なし
 
 // 支援
 F_HOKAN				= 31430,	// 入力補完											なし
-F_TOGGLE_KEY_SEARCH	= 31431,	// キーワードヘルプ自動表示							なし
+__REMOVED__TOGGLE_KEYWORD_SEARCH	= 31431,	// (削除) キーワードヘルプ自動表示
 F_MENU_ALLFUNC		= 31445,	// コマンド一覧										なし
 F_ABOUT				= 31455,	// バージョン情報									なし
 

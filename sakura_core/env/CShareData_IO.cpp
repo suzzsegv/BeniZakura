@@ -45,11 +45,12 @@ void ShareData_IO_Sub_LogFont( CDataProfile& cProfile, const WCHAR* pszSecName,
 	const WCHAR* pszKeyLf, const WCHAR* pszKeyPointSize, const WCHAR* pszKeyFaceName, LOGFONT& lf, INT& nPointSize );
 
 /*!
- * IsRemovedFunctionCode - 削除したマクロ機能の機能番号かどうかを返す
+ * IsRemovedFunctionCode - 削除した機能の機能番号かどうかを返す
  *
  * 既存の ini に数値で残っている、名前を指定してマクロ実行・登録マクロ 0～49・
- * 登録済みマクロリストの機能番号を判定する。これらの番号は、Funccode_x.hsrc に
- * __REMOVED__ で始まる名前で予約として残している。
+ * 登録済みマクロリスト・キーワードヘルプ自動表示・タイプ別設定『キーワードヘルプ』の
+ * 機能番号を判定する。これらの番号は、Funccode_x.hsrc に __REMOVED__ で始まる名前で
+ * 予約として残している。
  *
  *	@return true: 削除した機能の機能番号 / false: それ以外
  */
@@ -57,7 +58,11 @@ static bool IsRemovedFunctionCode(
 	int		functionCode		//!< [in] 機能番号
 )
 {
-	if( functionCode == __REMOVED__EXEC_EXTERNAL_MACRO || functionCode == __REMOVED__USER_MACRO_LIST ){
+	switch( functionCode ){
+	case __REMOVED__EXEC_EXTERNAL_MACRO:
+	case __REMOVED__USER_MACRO_LIST:
+	case __REMOVED__TOGGLE_KEYWORD_SEARCH:
+	case __REMOVED__TYPE_KEYWORD_HELP:
 		return true;
 	}
 	return __REMOVED__USER_MACRO_FIRST <= functionCode && functionCode <= __REMOVED__USER_MACRO_LAST;
@@ -577,12 +582,6 @@ void CShareData_IO::ShareData_IO_Common( CDataProfile& cProfile )
 	cProfile.IOProfileData_WrapInt( pszSecName, LTEXT("nFileShareMode")			, common.m_sFile.m_nFileShareMode );
 	cProfile.IOProfileData( pszSecName, LTEXT("szMigemoDll"), MakeStringBufferW(common.m_sHelper.m_szMigemoDll) );
 	cProfile.IOProfileData( pszSecName, LTEXT("szMigemoDict"), MakeStringBufferW(common.m_sHelper.m_szMigemoDict) );
-	
-	// ai 02/05/23 Add S
-	{// Keword Help Font
-		ShareData_IO_Sub_LogFont( cProfile, pszSecName, L"khlf", L"khps", L"khlfFaceName",
-			common.m_sHelper.m_lf, common.m_sHelper.m_nPointSize );
-	}// Keword Help Font
 	
 	
 	cProfile.IOProfileData( pszSecName, LTEXT("nMRUArrNum_MAX")			, common.m_sGeneral.m_nMRUArrNum_MAX );
@@ -1586,60 +1585,6 @@ void CShareData_IO::ShareData_IO_Type_One( CDataProfile& cProfile, int nType, co
 	cProfile.IOProfileData( pszSecName, LTEXT("szKinsokuTail")	, MakeStringBufferW(types.m_szKinsokuTail) );
 	cProfile.IOProfileData( pszSecName, LTEXT("szKinsokuKuto")	, MakeStringBufferW(types.m_szKinsokuKuto) );	// 2009.08.07 ryoji
 	cProfile.IOProfileData( pszSecName, LTEXT("bUseDocumentIcon")	, types.m_bUseDocumentIcon );	// Sep. 19 ,2002 genta 変数名誤り修正
-
-//@@@ 2006.04.10 fon ADD-start
-	{	/* キーワード辞書 */
-		WCHAR	*pH, *pT;	/* <pH>keyword<pT> */
-		cProfile.IOProfileData( pszSecName, LTEXT("bUseKeyWordHelp"), types.m_bUseKeyWordHelp );	/* キーワード辞書選択を使用するか？ */
-//		cProfile.IOProfileData( pszSecName, LTEXT("nKeyHelpNum"), types.m_nKeyHelpNum );				/* 登録辞書数 */
-		cProfile.IOProfileData( pszSecName, LTEXT("bUseKeyHelpAllSearch"), types.m_bUseKeyHelpAllSearch );	/* ヒットした次の辞書も検索(&A) */
-		cProfile.IOProfileData( pszSecName, LTEXT("bUseKeyHelpKeyDisp"), types.m_bUseKeyHelpKeyDisp );		/* 1行目にキーワードも表示する(&W) */
-		cProfile.IOProfileData( pszSecName, LTEXT("bUseKeyHelpPrefix"), types.m_bUseKeyHelpPrefix );		/* 選択範囲で前方一致検索(&P) */
-		for(j = 0; j < MAX_KEYHELP_FILE; j++){
-			auto_sprintf( szKeyName, LTEXT("KDct[%02d]"), j );
-			/* 読み出し */
-			if( cProfile.IsReadingMode() ){
-				types.m_KeyHelpArr[j].m_bUse = false;
-				types.m_KeyHelpArr[j].m_szAbout[0] = L'\0';
-				types.m_KeyHelpArr[j].m_szPath[0] = L'\0';
-				if( cProfile.IOProfileData( pszSecName, szKeyName, MakeStringBufferW(szKeyData)) ){
-					pH = szKeyData;
-					if( NULL != (pT=wcschr(pH, L',')) ){
-						*pT = L'\0';
-						types.m_KeyHelpArr[j].m_bUse = (_wtoi( pH )!=0);
-						pH = pT+1;
-						if( NULL != (pT=wcschr(pH, L',')) ){
-							*pT = L'\0';
-							wcsncpy_s(types.m_KeyHelpArr[j].m_szAbout, _countof(types.m_KeyHelpArr[j].m_szAbout), pH, _TRUNCATE);
-							pH = pT+1;
-							if( L'\0' != (*pH) ){
-								wcsncpy_s(types.m_KeyHelpArr[j].m_szPath, _countof2(types.m_KeyHelpArr[j].m_szPath), pH, _TRUNCATE);
-								types.m_nKeyHelpNum = j+1;	// iniに保存せずに、読み出せたファイル分を辞書数とする
-							}
-						}
-					}
-				}
-			}/* 書き込み */
-			else{
-				if(types.m_KeyHelpArr[j].m_szPath[0] != L'\0'){
-					auto_sprintf( szKeyData, LTEXT("%d,%ts,%ts"),
-						types.m_KeyHelpArr[j].m_bUse?1:0,
-						types.m_KeyHelpArr[j].m_szAbout,
-						types.m_KeyHelpArr[j].m_szPath.c_str()
-					);
-					cProfile.IOProfileData( pszSecName, szKeyName, MakeStringBufferW(szKeyData) );
-				}
-			}
-		}
-		/* 旧バージョンiniファイルの読み出しサポート */
-		if( cProfile.IsReadingMode() ){
-			SFilePath tmp;
-			if(cProfile.IOProfileData( pszSecName, LTEXT("szKeyWordHelpFile"), tmp )){
-				types.m_KeyHelpArr[0].m_szPath = tmp;
-			}
-		}
-	}
-//@@@ 2006.04.10 fon ADD-end
 
 	// 終了時、改行の一致を検査する	2013/4/14 Uchi
 	cProfile.IOProfileData( pszSecName, LTEXT("bChkEnterAtEnd")	, types.m_bChkEnterAtEnd );

@@ -79,16 +79,6 @@ void CEditView::OnLBUTTONDOWN( WPARAM fwKeys, int _xPos , int _yPos )
 		return;
 	}
 
-	/* 辞書Tipが起動されている */
-	if( 0 == m_dwTipTimer ){
-		/* 辞書Tipを消す */
-		m_cTipWnd.Hide();
-		m_dwTipTimer = ::GetTickCount();	/* 辞書Tip起動タイマー */
-	}
-	else{
-		m_dwTipTimer = ::GetTickCount();		/* 辞書Tip起動タイマー */
-	}
-
 	// 2007.12.02 nasukoji	トリプルクリックをチェック
 	tripleClickMode = CheckTripleClick(ptMouse);
 
@@ -960,21 +950,6 @@ void CEditView::OnMOUSEMOVE( WPARAM fwKeys, int xPos_, int yPos_ )
 
 	if( !GetSelectionInfo().IsMouseSelecting() ){
 		// マウスによる範囲選択中でない場合
-		POINT		po;
-		::GetCursorPos( &po );
-		//	2001/06/18 asa-o: 補完ウィンドウが表示されていない
-		if(!m_bHokan){
-			/* 辞書Tipが起動されている */
-			if( 0 == m_dwTipTimer ){
-				if( (m_poTipCurPos.x != po.x || m_poTipCurPos.y != po.y ) ){
-					/* 辞書Tipを消す */
-					m_cTipWnd.Hide();
-					m_dwTipTimer = ::GetTickCount();	/* 辞書Tip起動タイマー */
-				}
-			}else{
-				m_dwTipTimer = ::GetTickCount();		/* 辞書Tip起動タイマー */
-			}
-		}
 		/* 現在のマウスカーソル位置→レイアウト位置 */
 		CLayoutPoint ptNew;
 		GetTextArea().ClientToLayout(ptMouse, &ptNew);
@@ -1191,7 +1166,6 @@ void CEditView::OnMOUSEMOVE( WPARAM fwKeys, int xPos_, int yPos_ )
 	}
 	return;
 }
-//m_dwTipTimerm_dwTipTimerm_dwTipTimer
 
 
 

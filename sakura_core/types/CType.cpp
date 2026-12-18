@@ -200,19 +200,6 @@ void _DefaultConfig(STypeConfig* pType)
 //		pType->m_nRegexKeyMagicNumber = 1;
 //@@@ 2001.11.17 add end MIK
 
-//@@@ 2006.04.10 fon ADD-start
-	for(int i = 0; i < MAX_KEYHELP_FILE; i++){
-		pType->m_KeyHelpArr[i].m_bUse = false;
-		pType->m_KeyHelpArr[i].m_szAbout[0] = L'\0';
-		pType->m_KeyHelpArr[i].m_szPath[0] = L'\0';
-	}
-	pType->m_bUseKeyWordHelp = false;		// 辞書選択機能の使用可否
-	pType->m_nKeyHelpNum = 0;				// 登録辞書数
-	pType->m_bUseKeyHelpAllSearch = false;	// ヒットした次の辞書も検索(&A)
-	pType->m_bUseKeyHelpKeyDisp = false;	// 1行目にキーワードも表示する(&W)
-	pType->m_bUseKeyHelpPrefix = false;		// 選択範囲で前方一致検索(&P)
-//@@@ 2006.04.10 fon ADD-end
-
 	// 2005.11.08 Moca 指定位置縦線の設定
 	for(int i = 0; i < MAX_VERTLINES; i++ ){
 		pType->m_nVertLineIdx[i] = CLayoutInt(0);

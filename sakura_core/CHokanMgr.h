@@ -70,9 +70,6 @@ public:
 
 	int KeyProc( WPARAM, LPARAM );
 
-//	2001/06/18 asa-o
-	void ShowTip();	// 補完ウィンドウで選択中の単語にキーワードヘルプの表示
-
 	static bool AddKouhoUnique(vector_ex<std::wstring>&, const std::wstring&);
 
 	CNativeW		m_cmemCurWord;

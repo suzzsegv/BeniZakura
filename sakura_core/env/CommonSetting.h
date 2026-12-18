@@ -381,9 +381,6 @@ struct CommonSetting_Search
 	BOOL			m_bAutoCloseDlgFind;		// 検索ダイアログを自動的に閉じる
 	BOOL			m_bAutoCloseDlgReplace;		// 置換 ダイアログを自動的に閉じる
 	BOOL			m_bSearchAll;				// 先頭（末尾）から再検索 2002.01.26 hor
-
-	//INI内設定のみ
-	BOOL			m_bUseCaretKeyWord;			// キャレット位置の単語を辞書検索		// 2006.03.24 fon
 };
 
 // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
@@ -443,10 +440,6 @@ struct CommonSetting_Helper
 	//migemo設定
 	WCHAR		m_szMigemoDll[_MAX_PATH];		// migemo dll
 	WCHAR		m_szMigemoDict[_MAX_PATH];		// migemo dict
-
-	//キーワードヘルプ
-	LOGFONT		m_lf;							// キーワードヘルプのフォント情報		// ai 02/05/21 Add
-	INT			m_nPointSize;					// キーワードヘルプのフォントサイズ（1/10ポイント単位）	// 2009.10.01 ryoji
 
 	//INI内設定のみ
 	int			m_bUseHokan;					// 入力補完機能を使用する

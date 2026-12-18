@@ -375,7 +375,6 @@
     <ClInclude Include="..\sakura_core\window\CSplitBoxWnd.h" />
     <ClInclude Include="..\sakura_core\window\CSplitterWnd.h" />
     <ClInclude Include="..\sakura_core\window\CTabWnd.h" />
-    <ClInclude Include="..\sakura_core\window\CTipWnd.h" />
     <ClInclude Include="..\sakura_core\window\CWnd.h" />
     <ClInclude Include="..\sakura_core\docplus\CBookmarkManager.h" />
     <ClInclude Include="..\sakura_core\docplus\CDiffManager.h" />
@@ -613,7 +612,6 @@
     <ClCompile Include="..\sakura_core\typeprop\CPropTypes.cpp" />
     <ClCompile Include="..\sakura_core\typeprop\CPropTypesColor.cpp" />
     <ClCompile Include="..\sakura_core\typeprop\CColorListUi.cpp" />
-    <ClCompile Include="..\sakura_core\typeprop\CPropTypesKeyHelp.cpp" />
     <ClCompile Include="..\sakura_core\typeprop\CPropTypesRegex.cpp" />
     <ClCompile Include="..\sakura_core\typeprop\CPropTypesScreen.cpp" />
     <ClCompile Include="..\sakura_core\typeprop\CPropTypesSupport.cpp" />
@@ -757,7 +755,6 @@
     <ClCompile Include="..\sakura_core\window\CSplitBoxWnd.cpp" />
     <ClCompile Include="..\sakura_core\window\CSplitterWnd.cpp" />
     <ClCompile Include="..\sakura_core\window\CTabWnd.cpp" />
-    <ClCompile Include="..\sakura_core\window\CTipWnd.cpp" />
     <ClCompile Include="..\sakura_core\window\CWnd.cpp" />
     <ClCompile Include="..\sakura_core\docplus\CBookmarkManager.cpp" />
     <ClCompile Include="..\sakura_core\docplus\CDiffManager.cpp" />

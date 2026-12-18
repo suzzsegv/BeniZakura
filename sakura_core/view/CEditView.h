@@ -53,9 +53,7 @@
 #include "CViewParser.h"
 #include "CViewSelect.h"
 #include "view/colors/EColorIndexType.h"
-#include "window/CTipWnd.h"
 #include "window/CAutoScrollWnd.h"
-#include "CDicMgr.h"
 //	Jun. 26, 2001 genta	正規表現ライブラリの差し替え
 #include "extmodule/CBregexp.h"
 #include "CEol.h"				// EEolType
@@ -81,13 +79,6 @@ struct SColorStrategyInfo;
 // struct DispPos; //	誰かがincludeしてます
 // class CColorStrategy;	// 誰かがincludeしてます
 class CColor_Found;
-
-#ifndef IDM_COPYDICINFO
-#define IDM_COPYDICINFO 2000
-#endif
-#ifndef IDM_JUMPDICT
-#define IDM_JUMPDICT 2001	// 2006.04.10 fon
-#endif
 
 ///	マウスからコマンドが実行された場合の上位ビット
 ///	@date 2006.05.19 genta
@@ -432,17 +423,6 @@ public:
 	//	Jan. 10, 2005 インクリメンタルサーチ
 	bool IsISearchEnabled(int nCommand) const;
 
-	BOOL KeySearchCore( const CNativeW* pcmemCurText );	// 2006.04.10 fon
-
-	/*!	CEditView::KeyWordHelpSearchDictのコール元指定用ローカルID
-		@date 2006.04.10 fon 新規作成
-	*/
-	enum LID_SKH {
-		LID_SKH_ONTIMER		= 1,	/*!< CEditView::OnTimer */
-		LID_SKH_POPUPMENU_R = 2,	/*!< CEditView::CreatePopUpMenu_R */
-	};
-	BOOL KeyWordHelpSearchDict( LID_SKH nID, POINT* po, RECT* rc );	// 2006.04.10 fon
-
 	int IsSearchString( const CStringRef& cStr, CLogicInt, CLogicInt*, CLogicInt* ) const;	/* 現在位置が検索文字列に該当するか */	//2002.02.08 hor 引数追加
 
 	void GetCurrentTextForSearch( CNativeW&, bool bStripMaxPath = true, bool bTrimSpaceTab = false );			/* 現在カーソル位置単語または選択範囲より検索等のキーを取得 */
@@ -544,8 +524,6 @@ public:
 	void SetFont( void );										/* フォントの変更 */
 	void SplitBoxOnOff( BOOL, BOOL, BOOL );						/* 縦・横の分割ボックス・サイズボックスのＯＮ／ＯＦＦ */
 
-//	2001/06/18 asa-o
-	bool  ShowKeywordHelp( POINT po, LPCWSTR pszHelp, LPRECT prcHokanWin);	// 補完ウィンドウ用のキーワードヘルプ表示
 	void SetUndoBuffer( bool bPaintLineNumber = false );			// アンドゥバッファの処理
 
 
@@ -698,13 +676,6 @@ public:
 
 	//編集
 	bool			m_bDoing_UndoRedo;	/* アンドゥ・リドゥの実行中か */
-
-	// 辞書Tip関連
-	DWORD			m_dwTipTimer;			/* Tip起動タイマー */
-	CTipWnd			m_cTipWnd;				/* Tip表示ウィンドウ */
-	POINT			m_poTipCurPos;			/* Tip起動時のマウスカーソル位置 */
-	BOOL			m_bInMenuLoop;			/* メニュー モーダル ループに入っています */
-	CDicMgr			m_cDicMgr;				/* 辞書マネージャ */
 
 	WCHAR			m_szComposition[512]; // IMR_DOCUMENTFEED用入力中文字列データ
 

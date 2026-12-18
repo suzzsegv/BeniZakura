@@ -80,11 +80,6 @@ BOOL CViewCommander::HandleCommand(
 	}
 
 	++GetDocument()->m_nCommandExecNum;		/* コマンド実行回数 */
-//	if( nCommand != F_COPY ){
-		/* 辞書Tipを消す */
-		m_pCommanderView->m_cTipWnd.Hide();
-		m_pCommanderView->m_dwTipTimer = ::GetTickCount();	/* 辞書Tip起動タイマー */
-//	}
 	/* 印刷プレビューモードか */
 //@@@ 2002.01.14 YAZAKI 印刷プレビューをCPrintPreviewに独立させたことによる変更
 	CEditWnd*	pCEditWnd = GetDocument()->m_pcEditWnd;	//	Sep. 10, 2002 genta
@@ -633,7 +628,6 @@ BOOL CViewCommander::HandleCommand(
 
 	/* 支援 */
 	case F_HOKAN:			Command_HOKAN();break;			//入力補完
-	case F_TOGGLE_KEY_SEARCH:	Command_ToggleKeySearch();break;	/* キャレット位置の単語を辞書検索する機能ON-OFF */	// 2006.03.24 fon
 	case F_MENU_ALLFUNC:									/* コマンド一覧 */
 		/* 再帰処理対策 */
 		m_pCommanderView->SetUndoBuffer( true );
