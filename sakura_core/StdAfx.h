@@ -124,7 +124,6 @@
 #include "CEditApp.h"
 #include "doc/CDocReader.h"
 #include "docplus/CModifyManager.h"
-#include "docplus/CDiffManager.h"
 #include "docplus/CBookmarkManager.h"
 #include "CReadManager.h"
 #include "CWriteManager.h"

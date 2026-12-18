@@ -54,7 +54,6 @@
 #include "CGrepAgent.h"
 #include "macro/CSMacroMgr.h"
 #include "window/CEditWnd.h"
-#include "docplus/CDiffManager.h"
 #include "CMarkMgr.h"	// CAutoMarkMgr
 
 //using namespace nsFuncCode;
@@ -341,11 +340,6 @@ const EFunctionCode pnFuncList_Search[] = {	//Oct. 16, 2000 JEPRO 変数名変�
 	F_TAGS_MAKE			,	//タグファイルの作成	//@@@ 2003.04.13 MIK
 	F_DIRECT_TAGJUMP	,	//ダイレクトタグジャンプ	//@@@ 2003.04.15 MIK
 	F_SYMBOL_SEARCH		,	//シンボル検索(キーワード指定タグジャンプ)
-	F_COMPARE			,	//ファイル内容比較
-	F_DIFF_DIALOG		,	//DIFF差分表示(ダイアログ)
-	F_DIFF_NEXT			,	//次の差分へ
-	F_DIFF_PREV			,	//前の差分へ
-	F_DIFF_RESET		,	//差分の全解除
 	F_BRACKETPAIR		,	//対括弧の検索
 	F_BOOKMARK_SET		,	//ブックマーク設定・解除
 	F_BOOKMARK_NEXT		,	//次のブックマークへ
@@ -631,22 +625,6 @@ bool IsFuncEnable( CEditDoc* pcEditDoc, DLLSHAREDATA* pShareData, EFunctionCode 
 			return pcEditDoc->m_lastEditPositionTracker.GetLastEditPosition( &lastEditPosition );
 		}
 
-	case F_COMPARE:	/* ファイル内容比較 */
-		if( 2 <= pShareData->m_sNodes.m_nEditArrNum ){
-			return true;
-		}else{
-			return false;
-		}
-
-	case F_DIFF_NEXT:	/* 次の差分へ */	//@@@ 2002.05.25 MIK
-	case F_DIFF_PREV:	/* 前の差分へ */	//@@@ 2002.05.25 MIK
-	case F_DIFF_RESET:	/* 差分の全解除 */	//@@@ 2002.05.25 MIK
-		if( !CDiffManager::getInstance()->IsDiffUse() ) return false;
-		return true;
-	case F_DIFF_DIALOG:	/* DIFF差分表示 */	//@@@ 2002.05.25 MIK
-		//if( pcEditDoc->IsModified() ) return false;
-		//if( ! pcEditDoc->m_cDocFile.GetFilePathClass().IsValidPath() ) return false;
-		return true;
 
 	case F_BEGIN_BOX:	//矩形範囲選択開始
 	case F_UP_BOX:

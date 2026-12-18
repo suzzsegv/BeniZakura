@@ -289,12 +289,6 @@ public:
 
 	bool Command_TagsMake( void );						//タグファイルの作成	//@@@ 2003.04.13 MIK
 	bool Command_TagJumpByTagsFileKeyword( const wchar_t* keyword );	//	@@ 2005.03.31 MIK
-	void Command_COMPARE( void );						/* ファイル内容比較 */
-	void Command_Diff_Dialog( void );					/* DIFF差分表示ダイアログ */	//@@@ 2002.05.25 MIK
-	void Command_Diff( const WCHAR* szTmpFile2, int nFlgOpt );	/* DIFF差分表示 */	//@@@ 2002.05.25 MIK	// 2005.10.03 maru
-	void Command_Diff_Next( void );						/* 次の差分へ */	//@@@ 2002.05.25 MIK
-	void Command_Diff_Prev( void );						/* 前の差分へ */	//@@@ 2002.05.25 MIK
-	void Command_Diff_Reset( void );					/* 差分の全解除 */	//@@@ 2002.05.25 MIK
 	void Command_BRACKETPAIR( void );					/* 対括弧の検索 */
 // From Here 2001.12.03 hor
 	void Command_BOOKMARK_SET( void );					/* ブックマーク設定・解除 */

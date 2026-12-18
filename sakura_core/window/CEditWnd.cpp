@@ -1208,8 +1208,6 @@ LRESULT CEditWnd::DispatchEvent(
 	LPNMHDR				pnmh;
 	int					nPane;
 	EditInfo*			pfi;
-	const wchar_t*		pLine;
-	CLogicInt			nLineLen;
 
 	UINT				idCtl;	/* コントロールのID */
 	MEASUREITEMSTRUCT*	lpmis;
@@ -1954,18 +1952,6 @@ LRESULT CEditWnd::DispatchEvent(
 			);
 		}
 		return 0L;
-
-	case MYWM_GETLINEDATA:	/* 行(改行単位)データの要求 */
-		pLine = GetDocument().m_cDocLineMgr.GetLine(CLogicInt(wParam))->GetDocLineStrWithEOL( &nLineLen );
-		if( NULL == pLine ){
-			return 0;
-		}
-		if( nLineLen > (int)m_pShareData->m_sWorkBuffer.GetWorkBufferCount<EDIT_CHAR>() ){
-			auto_memcpy( m_pShareData->m_sWorkBuffer.GetWorkBuffer<EDIT_CHAR>(), pLine, m_pShareData->m_sWorkBuffer.GetWorkBufferCount<EDIT_CHAR>() );
-		}else{
-			auto_memcpy( m_pShareData->m_sWorkBuffer.GetWorkBuffer<EDIT_CHAR>(), pLine, nLineLen );
-		}
-		return nLineLen;
 
 
 	case MYWM_ADDSTRING:

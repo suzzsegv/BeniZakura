@@ -332,9 +332,6 @@ const SColorAttributeData g_ColorAttributeArr[] =
 	{L"RK8", 0},	//@@@ 2001.11.17 add MIK
 	{L"RK9", 0},	//@@@ 2001.11.17 add MIK
 	{L"RKA", 0},	//@@@ 2001.11.17 add MIK
-	{L"DFA", 0},	//DIFF追加	//@@@ 2002.06.01 MIK
-	{L"DFC", 0},	//DIFF変更	//@@@ 2002.06.01 MIK
-	{L"DFD", 0},	//DIFF削除	//@@@ 2002.06.01 MIK
 	{L"MRK", 0},	//ブックマーク	// 02/10/16 ai Add
 	{L"LAST", 0}	// Not Used
 };

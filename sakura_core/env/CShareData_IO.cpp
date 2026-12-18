@@ -49,7 +49,8 @@ void ShareData_IO_Sub_LogFont( CDataProfile& cProfile, const WCHAR* pszSecName,
  *
  * 既存の ini に数値で残っている、名前を指定してマクロ実行・登録マクロ 0～49・
  * 登録済みマクロリスト・キーワードヘルプ自動表示・タイプ別設定『キーワードヘルプ』・
- * MIGEMO前方／後方インクリメンタルサーチの機能番号を判定する。これらの番号は、Funccode_x.hsrc に __REMOVED__ で始まる名前で
+ * MIGEMO前方／後方インクリメンタルサーチ・ファイル内容比較・DIFF差分表示 (画面あり／なし)・
+ * 次の差分へ・前の差分へ・差分表示の全解除の機能番号を判定する。これらの番号は、Funccode_x.hsrc に __REMOVED__ で始まる名前で
  * 予約として残している。
  *
  *	@return true: 削除した機能の機能番号 / false: それ以外
@@ -65,6 +66,12 @@ static bool IsRemovedFunctionCode(
 	case __REMOVED__TYPE_KEYWORD_HELP:
 	case __REMOVED__ISEARCH_MIGEMO_NEXT:
 	case __REMOVED__ISEARCH_MIGEMO_PREVIOUS:
+	case __REMOVED__COMPARE:
+	case __REMOVED__DIFF_DIALOG:
+	case __REMOVED__DIFF:
+	case __REMOVED__DIFF_NEXT:
+	case __REMOVED__DIFF_PREVIOUS:
+	case __REMOVED__DIFF_RESET:
 		return true;
 	}
 	return __REMOVED__USER_MACRO_FIRST <= functionCode && functionCode <= __REMOVED__USER_MACRO_LAST;
@@ -647,7 +654,6 @@ void CShareData_IO::ShareData_IO_Common( CDataProfile& cProfile )
 	cProfile.IOProfileData( pszSecName, LTEXT("bEnableNoSelectCopy")		, common.m_sEdit.m_bEnableNoSelectCopy );/* 選択なしでコピーを可能にする */	// 2007.11.18 ryoji
 	cProfile.IOProfileData( pszSecName, LTEXT("bEnableLineModePaste")		, common.m_sEdit.m_bEnableLineModePaste );/* ラインモード貼り付けを可能にする */	// 2007.10.08 ryoji
 	cProfile.IOProfileData( pszSecName, LTEXT("bConvertEOLPaste")			, common.m_sEdit.m_bConvertEOLPaste );	/* 改行コードを変換して貼り付ける */	// 2009.02.28 salarm
-	cProfile.IOProfileData( pszSecName, LTEXT("bCompareAndTileHorz")		, common.m_sCompare.m_bCompareAndTileHorz );/* 文書比較後、左右に並べて表示 */	//Oct. 10, 2000 JEPRO チェックボックスをボタン化すればこの行は不要のはず
 	cProfile.IOProfileData( pszSecName, LTEXT("bDropFileAndClose")			, common.m_sFile.m_bDropFileAndClose );/* ファイルをドロップしたときは閉じて開く */
 	cProfile.IOProfileData( pszSecName, LTEXT("nDropFileNumMax")			, common.m_sFile.m_nDropFileNumMax );/* 一度にドロップ可能なファイル数 */
 	cProfile.IOProfileData( pszSecName, LTEXT("bCheckFileTimeStamp")		, common.m_sFile.m_bCheckFileTimeStamp );/* 更新の監視 */
@@ -685,8 +691,6 @@ void CShareData_IO::ShareData_IO_Common( CDataProfile& cProfile )
 	
 	/* 「開く」ダイアログのサイズと位置 */
 	ShareData_IO_RECT( cProfile,  pszSecName, LTEXT("rcOpenDialog"), common.m_sOthers.m_rcOpenDialog );
-	ShareData_IO_RECT( cProfile,  pszSecName, LTEXT("rcCompareDialog"), common.m_sOthers.m_rcCompareDialog );
-	ShareData_IO_RECT( cProfile,  pszSecName, LTEXT("rcDiffDialog"), common.m_sOthers.m_rcDiffDialog );
 	ShareData_IO_RECT( cProfile,  pszSecName, LTEXT("rcFavoriteDialog"), common.m_sOthers.m_rcFavoriteDialog );
 	ShareData_IO_RECT( cProfile,  pszSecName, LTEXT("rcTagJumpDialog"), common.m_sOthers.m_rcTagJumpDialog );
 	
@@ -1901,9 +1905,6 @@ void CShareData_IO::ShareData_IO_Other( CDataProfile& cProfile )
 
 	/* 指定行へジャンプの「改行単位の行番号」か「折り返し単位の行番号」か */
 	cProfile.IOProfileData( pszSecName, LTEXT("bLineNumIsCRLF")	, pShare->m_bLineNumIsCRLF_ForJump );
-	
-	/* DIFF差分表示 */	//@@@ 2002.05.27 MIK
-	cProfile.IOProfileData( pszSecName, LTEXT("nDiffFlgOpt")	, pShare->m_nDiffFlgOpt );
 	
 	/* CTAGS */	//@@@ 2003.05.12 MIK
 	cProfile.IOProfileData( pszSecName, LTEXT("nTagsOpt")		, pShare->m_nTagsOpt );

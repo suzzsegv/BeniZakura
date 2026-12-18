@@ -617,19 +617,6 @@ void CMacro::HandleCommand(
 			pcEditView->GetCommander().HandleCommand( Index, false, 0, 0, 0, 0);
 		}
 		break;
-	case F_DIFF:
-		//	Argument[0]とDiff差分表示。オプションはArgument[1]に。
-		//	Argument[1]:
-		//		次の数値の和。
-		//		0x0001 -i ignore-case         大文字小文字同一視
-		//		0x0002 -w ignore-all-space    空白無視
-		//		0x0004 -b ignore-space-change 空白変更無視
-		//		0x0008 -B ignore-blank-lines  空行無視
-		//		0x0010 -t expand-tabs         TAB-SPACE変換
-		//		0x0020    (編集中のファイルが旧ファイル)
-		//		0x0040    (DIFF差分がないときにメッセージ表示)
-		/* NO BREAK */
-
 	case F_EXECMD:
 		//	Argument[0]を実行。オプションはArgument[1]に。
 		//	Argument[1]:

@@ -24,7 +24,6 @@ class CDocLine;
 #include "mem/CMemory.h"
 
 #include "docplus/CBookmarkManager.h"
-#include "docplus/CDiffManager.h"
 #include "docplus/CModifyManager.h"
 
 class COpeBlk;
@@ -101,7 +100,6 @@ public:
 	struct MarkType{
 		CLineModified	m_cModified;	//変更フラグ
 		CLineBookmarked	m_cBookmarked;	//ブックマーク
-		CLineDiffed		m_cDiffmarked;	//DIFF差分情報
 	};
 	MarkType m_sMark;
 };

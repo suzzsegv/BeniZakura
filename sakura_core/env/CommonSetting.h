@@ -504,15 +504,6 @@ struct CommonSetting_OutLine
 };
 
 // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
-//                     ファイル内容比較                        //
-// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
-struct CommonSetting_Compare
-{
-	//ファイル内容比較ダイアログ
-	BOOL		m_bCompareAndTileHorz;		// 文書比較後、左右に並べて表示
-};
-
-// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 //                          ビュー                             //
 // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 struct CommonSetting_View
@@ -530,8 +521,6 @@ struct CommonSetting_Others
 {
 	//INI内設定のみ
 	RECT		m_rcOpenDialog;				// 「開く」ダイアログのサイズと位置
-	RECT		m_rcCompareDialog;
-	RECT		m_rcDiffDialog;
 	RECT		m_rcFavoriteDialog;
 	RECT		m_rcTagJumpDialog;
 };
@@ -620,7 +609,6 @@ struct CommonSetting
 	CommonSetting_FileName			m_sFileName;		// ファイル名表示
 	//
 	CommonSetting_OutLine			m_sOutline;
-	CommonSetting_Compare			m_sCompare;
 	CommonSetting_View				m_sView;
 	CommonSetting_Others			m_sOthers;
 	//

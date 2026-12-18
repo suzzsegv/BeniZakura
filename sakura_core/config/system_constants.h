@@ -434,7 +434,7 @@
 	-- バージョン1000以降を本家統合までの間、使わせてください。かなり頻繁に構成が変更されると思われるので。by kobake 2008.03.02
 
 */
-#define N_SHAREDATA_VERSION		2026121802
+#define N_SHAREDATA_VERSION		2026121803
 #define STR_SHAREDATA_VERSION	NUM_TO_STR(N_SHAREDATA_VERSION)
 #define	GSTR_SHAREDATA	(L"BeniZakuraShareData" _CRT_WIDE(CON_SKR_MACHINE_SUFFIX_) _CRT_WIDE(_CODE_SUFFIX_) _CRT_WIDE(_DEBUG_SUFFIX_) _CRT_WIDE(STR_SHAREDATA_VERSION))
 
@@ -538,7 +538,7 @@ enum e_PM_CHANGESETTING_SELECT {
 #define	MYWM_ALLOWACTIVATE	(WM_APP+201)
 #define	MYWM_GREP_CLOSE		(WM_APP+202)
 
-/*! エディタへの編集ファイル情報 要求通知 (比較・DIFF ダイアログ、ウィンドウ一覧などから送る) */
+/*! エディタへの編集ファイル情報 要求通知 (ウィンドウ一覧などから送る) */
 #define	MYWM_GETFILEINFO	(WM_APP+203)
 
 /*! カーソル位置変更通知 */
@@ -560,9 +560,6 @@ enum e_PM_SETCARETPOS_SELECTSTATE {
 
 /*! タグジャンプ元通知 */
 #define	MYWM_SETREFERER		(WM_APP+207)
-
-/*! 行(改行単位)データの要求 */
-#define	MYWM_GETLINEDATA	(WM_APP+208)
 
 
 /*! 編集ウィンドウオブジェクトからのオブジェクト削除要求 */

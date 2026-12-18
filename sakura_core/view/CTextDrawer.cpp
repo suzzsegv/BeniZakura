@@ -363,9 +363,6 @@ void CTextDrawer::DispLineNumber(
 	}
 
 	if(pCDocLine){
-		//DIFF色設定
-		CDiffLineGetter(pCDocLine).GetDiffColor(&nColorIndex);
-
 		// 02/10/16 ai
 		// ブックマークの表示
 		if(CBookmarkGetter(pCDocLine).IsBookmarked()){
@@ -477,8 +474,6 @@ void CTextDrawer::DispLineNumber(
 			gr.PopPen();
 		}
 
-		//DIFFマーク描画
-		CDiffLineGetter(pCDocLine).DrawDiffMark(gr,y,nLineHeight,cColorType);
 	}
 
 	// 行番号とテキストの隙間の描画

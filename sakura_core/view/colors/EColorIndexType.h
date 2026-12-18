@@ -89,9 +89,6 @@ enum EColorIndexType {
 	COLORIDX_REGEX8,		//!< 正規表現キーワード8  //@@@ 2001.11.17 add MIK
 	COLORIDX_REGEX9,		//!< 正規表現キーワード9  //@@@ 2001.11.17 add MIK
 	COLORIDX_REGEX10,		//!< 正規表現キーワード10	//@@@ 2001.11.17 add MIK
-	COLORIDX_DIFF_APPEND,	//!< DIFF追加  //@@@ 2002.06.01 MIK
-	COLORIDX_DIFF_CHANGE,	//!< DIFF追加  //@@@ 2002.06.01 MIK
-	COLORIDX_DIFF_DELETE,	//!< DIFF追加  //@@@ 2002.06.01 MIK
 	COLORIDX_MARK,			//!< ブックマーク  // 02/10/16 ai Add
 
 	//カラーの最後

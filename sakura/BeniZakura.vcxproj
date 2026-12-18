@@ -350,9 +350,7 @@
     <ClInclude Include="..\sakura_core\dlg\CDialog.h" />
     <ClInclude Include="..\sakura_core\dlg\CDlgAbout.h" />
     <ClInclude Include="..\sakura_core\dlg\CDlgCancel.h" />
-    <ClInclude Include="..\sakura_core\dlg\CDlgCompare.h" />
     <ClInclude Include="..\sakura_core\dlg\CDlgCtrlCode.h" />
-    <ClInclude Include="..\sakura_core\dlg\CDlgDiff.h" />
     <ClInclude Include="..\sakura_core\dlg\CDlgExec.h" />
     <ClInclude Include="..\sakura_core\dlg\CDlgFavorite.h" />
     <ClInclude Include="..\sakura_core\dlg\CDlgFileUpdateQuery.h" />
@@ -377,7 +375,6 @@
     <ClInclude Include="..\sakura_core\window\CTabWnd.h" />
     <ClInclude Include="..\sakura_core\window\CWnd.h" />
     <ClInclude Include="..\sakura_core\docplus\CBookmarkManager.h" />
-    <ClInclude Include="..\sakura_core\docplus\CDiffManager.h" />
     <ClInclude Include="..\sakura_core\docplus\CModifyManager.h" />
     <ClInclude Include="..\sakura_core\docplus\LastEditPositionTracker.h" />
     <ClInclude Include="..\sakura_core\debug\CRunningTimer.h" />
@@ -633,7 +630,6 @@
     <ClCompile Include="..\sakura_core\view\CEditView_Cmdisrch.cpp" />
     <ClCompile Include="..\sakura_core\view\CEditView_Command.cpp" />
     <ClCompile Include="..\sakura_core\view\CEditView_Command_New.cpp" />
-    <ClCompile Include="..\sakura_core\view\CEditView_Diff.cpp" />
     <ClCompile Include="..\sakura_core\view\CEditView_ExecCmd.cpp" />
     <ClCompile Include="..\sakura_core\view\CEditView_Ime.cpp" />
     <ClCompile Include="..\sakura_core\view\CEditView_Mouse.cpp" />
@@ -729,9 +725,7 @@
     <ClCompile Include="..\sakura_core\dlg\CDialog.cpp" />
     <ClCompile Include="..\sakura_core\dlg\CDlgAbout.cpp" />
     <ClCompile Include="..\sakura_core\dlg\CDlgCancel.cpp" />
-    <ClCompile Include="..\sakura_core\dlg\CDlgCompare.cpp" />
     <ClCompile Include="..\sakura_core\dlg\CDlgCtrlCode.cpp" />
-    <ClCompile Include="..\sakura_core\dlg\CDlgDiff.cpp" />
     <ClCompile Include="..\sakura_core\dlg\CDlgExec.cpp" />
     <ClCompile Include="..\sakura_core\dlg\CDlgFavorite.cpp" />
     <ClCompile Include="..\sakura_core\dlg\CDlgFileUpdateQuery.cpp" />
@@ -756,7 +750,6 @@
     <ClCompile Include="..\sakura_core\window\CTabWnd.cpp" />
     <ClCompile Include="..\sakura_core\window\CWnd.cpp" />
     <ClCompile Include="..\sakura_core\docplus\CBookmarkManager.cpp" />
-    <ClCompile Include="..\sakura_core\docplus\CDiffManager.cpp" />
     <ClCompile Include="..\sakura_core\docplus\CModifyManager.cpp" />
     <ClCompile Include="..\sakura_core\docplus\LastEditPositionTracker.cpp" />
     <ClCompile Include="..\sakura_core\debug\CRunningTimer.cpp" />
@@ -792,7 +785,6 @@
     <ClCompile Include="..\sakura_core\cmd\CViewCommander_Convert.cpp" />
     <ClCompile Include="..\sakura_core\cmd\CViewCommander_Cursor.cpp" />
     <ClCompile Include="..\sakura_core\cmd\CViewCommander_CustMenu.cpp" />
-    <ClCompile Include="..\sakura_core\cmd\CViewCommander_Diff.cpp" />
     <ClCompile Include="..\sakura_core\cmd\CViewCommander_Edit.cpp" />
     <ClCompile Include="..\sakura_core\cmd\CViewCommander_Edit_advanced.cpp" />
     <ClCompile Include="..\sakura_core\cmd\CViewCommander_Edit_word_line.cpp" />
