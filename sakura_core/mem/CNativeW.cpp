@@ -59,20 +59,28 @@ void CNativeW::AllocStringBuffer( int nDataLen )
 	CNative::AllocBuffer(nDataLen * sizeof(wchar_t));
 }
 
+/*
+	文字列を追加する関数 (AppendString・AppendNativeData・AppendStringOld) には
+	__declspec(noinline) を指定し、呼び出し箇所に展開させない。
+	これらの関数は多くの箇所から呼ばれるため、展開されるとメモリの拡張・文字列の
+	コピーの処理が呼び出し箇所ごとに複製され、実行ファイルが約 39KB 大きくなる。
+	Grep の速度は、指定の有無で変わらないことを確認している。
+*/
+
 //! バッファの最後にデータを追加する
-void CNativeW::AppendString( const wchar_t* pszData )
+__declspec(noinline) void CNativeW::AppendString( const wchar_t* pszData )
 {
 	AppendString(pszData,wcslen(pszData));
 }
 
 //! バッファの最後にデータを追加する。nLengthは文字単位。
-void CNativeW::AppendString( const wchar_t* pszData, int nLength )
+__declspec(noinline) void CNativeW::AppendString( const wchar_t* pszData, int nLength )
 {
 	CNative::AppendRawData(pszData, nLength * sizeof(wchar_t));
 }
 
 //! バッファの最後にデータを追加する
-void CNativeW::AppendNativeData( const CNativeW& cmemData )
+__declspec(noinline) void CNativeW::AppendNativeData( const CNativeW& cmemData )
 {
 	AppendString(cmemData.GetStringPtr(),cmemData.GetStringLength());
 }
@@ -94,7 +102,8 @@ void CNativeW::SetStringOld( const char* pszData )
 	SetStringOld(pszData,strlen(pszData));
 }
 
-void CNativeW::AppendStringOld( const char* pData, int nDataLen )
+//! バッファの最後にデータを追加する。pDataはSJIS。展開させない理由は AppendString() の前のコメントを参照。
+__declspec(noinline) void CNativeW::AppendStringOld( const char* pData, int nDataLen )
 {
 	int nLen;
 	wchar_t* szTmp=mbstowcs_new(pData,nDataLen,&nLen);
@@ -103,7 +112,7 @@ void CNativeW::AppendStringOld( const char* pData, int nDataLen )
 }
 
 //! バッファの最後にデータを追加する。pszDataはSJIS。
-void CNativeW::AppendStringOld( const char* pszData )
+__declspec(noinline) void CNativeW::AppendStringOld( const char* pszData )
 {
 	AppendStringOld(pszData,strlen(pszData));
 }
