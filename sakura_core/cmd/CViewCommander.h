@@ -243,12 +243,10 @@ public:
 	void Command_TABTOSPACE( void );			/* TAB→空白 */
 	void Command_SPACETOTAB( void );			/* 空白→TAB */  //---- Stonee, 2001/05/27
 	void Command_CODECNV_AUTO2SJIS( void );		/* 自動判別→SJISコード変換 */
-	void Command_CODECNV_EMAIL( void );			/* E-Mail(JIS→SJIS)コード変換 */
 	void Command_CODECNV_EUC2SJIS( void );		/* EUC→SJISコード変換 */
 	void Command_CODECNV_UNICODE2SJIS( void );	/* Unicode→SJISコード変換 */
 	void Command_CODECNV_UNICODEBE2SJIS( void );	/* UnicodeBE→SJISコード変換 */
 	void Command_CODECNV_UTF82SJIS( void );		/* UTF-8→SJISコード変換 */
-	void Command_CODECNV_SJIS2JIS( void );		/* SJIS→JISコード変換 */
 	void Command_CODECNV_SJIS2EUC( void );		/* SJIS→EUCコード変換 */
 	void Command_CODECNV_SJIS2UTF8( void );		/* SJIS→UTF-8コード変換 */
 

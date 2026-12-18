@@ -377,7 +377,6 @@
 #define IDC_CHECK_RestoreCurPosition    1353
 #define IDC_STATIC_URL_CAPTION          1354
 #define IDC_STATIC_URL_UR               1355
-#define IDC_CHECK_AutoMIMEDecode        1356
 #define IDC_EDIT_MENUNAME               1357
 #define IDC_CHECK_RestoreBookmarks      1358
 #define IDC_BUTTON_TEMPCHANGE           1359
@@ -519,7 +518,6 @@
 #define IDC_COMBO_CODE_GET              1519
 #define IDC_COMBO_CODE_SEND             1520
 #define IDC_CHECK_DISP_UNICODE_IN_SJIS  1521
-#define IDC_CHECK_DISP_UNICODE_IN_JIS   1522
 #define IDC_CHECK_DISP_UNICODE_IN_EUC   1523
 #define IDC_CHECK_DISP_UTF8_CODEPOINT   1524
 #define IDC_CHECK_DISP_SP_CODEPOINT     1525

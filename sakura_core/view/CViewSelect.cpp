@@ -750,7 +750,7 @@ void CViewSelect::PrintSelectionInfoMsg() const
 					thiz->m_nLastSelectedByteLen = 0;
 				}
 				//  現在の文字コードに変換し、バイト長を取得する
-				CCodeBase* pCode = CCodeFactory::CreateCodeBase(pView->m_pcEditDoc->GetDocumentEncoding(), false);
+				CCodeBase* pCode = CCodeFactory::CreateCodeBase(pView->m_pcEditDoc->GetDocumentEncoding());
 				pCode->UnicodeToCode( *cmemW, cmemCode );
 				delete pCode;
 

@@ -149,13 +149,6 @@ void CViewCommander::Command_CODECNV_AUTO2SJIS( void )
 
 
 
-/* E-Mail(JIS→SJIS)コード変換 */
-void CViewCommander::Command_CODECNV_EMAIL( void )
-{
-	/* 選択エリアのテキストを指定方法で変換 */
-	m_pCommanderView->ConvSelectedArea( F_CODECNV_EMAIL );
-	return;
-}
 
 
 
@@ -202,13 +195,6 @@ void CViewCommander::Command_CODECNV_UTF82SJIS( void )
 
 
 
-/* SJIS→JISコード変換 */
-void CViewCommander::Command_CODECNV_SJIS2JIS( void )
-{
-	/* 選択エリアのテキストを指定方法で変換 */
-	m_pCommanderView->ConvSelectedArea( F_CODECNV_SJIS2JIS );
-	return;
-}
 
 
 

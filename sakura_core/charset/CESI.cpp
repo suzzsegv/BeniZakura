@@ -63,14 +63,14 @@
 static const int gm_aMbcPriority[] =
 {
 	2,			//CODE_SJIS
-	4,			//CODE_JIS
+	INT_MAX,	//__REMOVED__CODE_JIS
 	3,			//CODE_EUC
 	INT_MAX,	//CODE_UNICODE
 	0,			//CODE_UTF8
 	INT_MAX,	//__REMOVED__CODE_UTF7
 	INT_MAX,	//CODE_UNICODEBE
 	1,			//CODE_CESU8
-	5,			//CODE_LATIN1
+	4,			//CODE_LATIN1
 };
 
 
@@ -249,59 +249,6 @@ void CESI::GetEncodingInfo_sjis( const char* pS, const int nLen )
 		num_of_sjis_encoded_bytes - nillbytes );
 
 	m_nMbcSjisHankata = num_of_sjis_hankata;
-
-	return;
-}
-
-
-
-/*!
-	JIS の文字コード判定情報を収集する
-*/
-void CESI::GetEncodingInfo_jis( const char* pS, const int nLen )
-{
-	const char *pr, *pr_end;
-	const char *pr_next;
-	int nescbytes, nillbytes;
-	int nlen, nerror;
-	EMyJisEscseq emyjisesc;
-
-	if( nLen < 1 || pS == NULL ){
-		SetEvaluation( CODE_JIS, 0, 0 );
-		return;
-	}
-
-	nescbytes = 0;
-	nillbytes = 0;
-	pr = pS;
-	pr_end = pS + nLen;
-	emyjisesc = MYJISESC_ASCII7;
-
-	do{
-		switch( emyjisesc ){
-		case MYJISESC_ASCII7:
-			nlen = CheckJisAscii7Part( pr, pr_end-pr, &pr_next, &emyjisesc, &nerror );
-			break;
-		case MYJISESC_HANKATA:
-			nlen = CheckJisHankataPart( pr, pr_end-pr, &pr_next, &emyjisesc, &nerror );
-			break;
-		case MYJISESC_ZENKAKU:
-			nlen = CheckJisZenkakuPart( pr, pr_end-pr, &pr_next, &emyjisesc, &nerror );
-			break;
-		//case MYJISESC_UNKNOWN:
-		default:
-			nlen = CheckJisUnknownPart( pr, pr_end-pr, &pr_next, &emyjisesc, &nerror );
-		}
-		nescbytes += pr_next-(pr+nlen);
-		nillbytes += nerror;
-		pr = pr_next;
-	}while( pr_next < pr_end );
-
-	if( nillbytes ){
-		SetEvaluation( CODE_JIS, 0, INT_MIN );
-	}else{
-		SetEvaluation( CODE_JIS, nescbytes, nescbytes );
-	}
 
 	return;
 }
@@ -607,7 +554,6 @@ void CESI::ScanCode( const char* pS, const int nLen )
 
 	// データを調査
 	GetEncodingInfo_sjis( pS, nLen );
-	GetEncodingInfo_jis( pS, nLen );
 	GetEncodingInfo_eucjp( pS, nLen );
 	GetEncodingInfo_utf8( pS, nLen );
 	GetEncodingInfo_cesu8( pS, nLen );

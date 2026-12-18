@@ -905,19 +905,17 @@ IDD_PROP_STATUSBAR DIALOGEX 0, 0, 293, 240
 STYLE DS_SETFONT | DS_MODALFRAME | DS_3DLOOK | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
 FONT 9, "ＭＳ Ｐゴシック", 0, 0, 0x1
 BEGIN
-    GROUPBOX        "表示文字コードの指定",IDC_STATIC,3,3,285,113
+    GROUPBOX        "表示文字コードの指定",IDC_STATIC,3,3,285,97
     CONTROL         "SJIS,Latin1等で文字コード値をUnicodeで表示する(&S)",IDC_CHECK_DISP_UNICODE_IN_SJIS,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,16,165,10
-    CONTROL         "JISで文字コード値をUnicodeで表示する(&J)",IDC_CHECK_DISP_UNICODE_IN_JIS,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,32,181,10
     CONTROL         "EUCで文字コード値をUnicodeで表示する(&E)",IDC_CHECK_DISP_UNICODE_IN_EUC,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,48,181,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,32,181,10
     CONTROL         "UTF-8およびCESU-8をコードポイントで表示する(&8)",IDC_CHECK_DISP_UTF8_CODEPOINT,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,64,181,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,48,181,10
     CONTROL         "サロゲートペアをコードポイントで表示する(&P)",IDC_CHECK_DISP_SP_CODEPOINT,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,80,181,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,64,181,10
     CONTROL         "選択文字数を文字単位ではなくバイト単位で表示する(&B)　※高負荷のため非推奨",IDC_CHECK_DISP_SELCOUNT_BY_BYTE,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,96,274,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,80,274,10
 END
 
 IDD_PROP_EDIT DIALOGEX 0, 0, 293, 240
@@ -989,18 +987,16 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,140,174,10
     CONTROL         "ファイルを開いたときにブックマークを復元する(&B)",IDC_CHECK_RestoreBookmarks,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,155,214,10
-    CONTROL         "ファイルを開いたときにMIMEエンコードされたヘッダをデコードする(&D)",IDC_CHECK_AutoMIMEDecode,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,169,231,10
     CONTROL         "前回と異なる文字コードのとき問い合わせを行う(&Q)",IDC_CHECK_QueryIfCodeChange,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,182,223,13
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,168,223,13
     CONTROL         "開こうとしたファイルが存在しないとき警告する(&E)",IDC_CHECK_AlertIfFileNotExist,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,198,223,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,184,223,10
     CONTROL         "開こうとしたファイルが大きい場合に警告する(&T)",IDC_CHECK_ALERT_IF_LARGEFILE,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,214,167,10
-    EDITTEXT        IDC_EDIT_ALERT_FILESIZE,181,212,30,12,ES_AUTOHSCROLL
-    CONTROL         "Spin1",IDC_SPIN_ALERT_FILESIZE,"msctls_updown32",UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_ARROWKEYS,240,211,9,14
-    LTEXT           "MBから",IDC_STATIC,214,214,25,10
-    GROUPBOX        "ファイルオープン",IDC_STATIC,3,97,285,135,WS_GROUP
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,200,167,10
+    EDITTEXT        IDC_EDIT_ALERT_FILESIZE,181,198,30,12,ES_AUTOHSCROLL
+    CONTROL         "Spin1",IDC_SPIN_ALERT_FILESIZE,"msctls_updown32",UDS_ALIGNRIGHT | UDS_AUTOBUDDY | UDS_ARROWKEYS,240,197,9,14
+    LTEXT           "MBから",IDC_STATIC,214,200,25,10
+    GROUPBOX        "ファイルオープン",IDC_STATIC,3,97,285,121,WS_GROUP
 END
 
 IDD_PROP_FNAME DIALOGEX 0, 0, 293, 240
@@ -1820,7 +1816,6 @@ END
 
 STRINGTABLE
 BEGIN
-    F_FILE_REOPEN_JIS       "JISで開き直す"
     F_FILE_REOPEN_EUC       "EUCで開き直す"
     F_FILE_REOPEN_UNICODE   "Unicodeで開き直す"
     F_FILE_REOPEN_UTF8      "UTF-8で開き直す"
@@ -2090,12 +2085,10 @@ END
 STRINGTABLE
 BEGIN
     F_CODECNV_AUTO2SJIS     "自動判別→SJISコード変換"
-    F_CODECNV_EMAIL         "E-Mail(JIS→SJIS)コード変換"
     F_CODECNV_EUC2SJIS      "EUC→SJISコード変換"
     F_CODECNV_UNICODE2SJIS  "Unicode→SJISコード変換"
     F_CODECNV_UTF82SJIS     "UTF-8→SJISコード変換"
     F_CODECNV_UNICODEBE2SJIS "UnicodeBE→SJISコード変換"
-    F_CODECNV_SJIS2JIS      "SJIS→JISコード変換"
     F_CODECNV_SJIS2EUC      "SJIS→EUCコード変換"
     F_CODECNV_SJIS2UTF8     "SJIS→UTF-8コード変換"
 END

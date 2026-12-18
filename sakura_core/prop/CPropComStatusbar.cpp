@@ -86,10 +86,7 @@ INT_PTR CPropStatusbar::DispatchEvent(
 void CPropStatusbar::SetData( HWND hwndDlg )
 {
 	// 示文字コードの指定
-	// SJISで文字コード値をUnicodeで出力する
 	::CheckDlgButton( hwndDlg, IDC_CHECK_DISP_UNICODE_IN_SJIS, m_Common.m_sStatusbar.m_bDispUniInSjis );
-	// JISで文字コード値をUnicodeで出力する
-	::CheckDlgButton( hwndDlg, IDC_CHECK_DISP_UNICODE_IN_JIS,  m_Common.m_sStatusbar.m_bDispUniInJis );
 	// EUCで文字コード値をUnicodeで出力する
 	::CheckDlgButton( hwndDlg, IDC_CHECK_DISP_UNICODE_IN_EUC,  m_Common.m_sStatusbar.m_bDispUniInEuc );
 	// UTF-8で表示をバイトコードで行う
@@ -106,10 +103,7 @@ void CPropStatusbar::SetData( HWND hwndDlg )
 int CPropStatusbar::GetData( HWND hwndDlg )
 {
 	// 示文字コードの指定
-	// SJISで文字コード値をUnicodeで出力する
 	m_Common.m_sStatusbar.m_bDispUniInSjis		= ::IsDlgButtonChecked( hwndDlg, IDC_CHECK_DISP_UNICODE_IN_SJIS );
-	// JISで文字コード値をUnicodeで出力する
-	m_Common.m_sStatusbar.m_bDispUniInJis		= ::IsDlgButtonChecked( hwndDlg, IDC_CHECK_DISP_UNICODE_IN_JIS );
 	// EUCで文字コード値をUnicodeで出力する
 	m_Common.m_sStatusbar.m_bDispUniInEuc		= ::IsDlgButtonChecked( hwndDlg, IDC_CHECK_DISP_UNICODE_IN_EUC );
 	// UTF-8で表示をバイトコードで行う

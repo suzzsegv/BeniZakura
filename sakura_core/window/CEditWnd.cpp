@@ -133,7 +133,6 @@ void ShowCodeBox(HWND hWnd)
 				// 一時的に表示方法の設定を変更する
 				CommonSetting_Statusbar sStatusbar;
 				sStatusbar.m_bDispUniInSjis		= false;
-				sStatusbar.m_bDispUniInJis		= false;
 				sStatusbar.m_bDispUniInEuc		= false;
 				sStatusbar.m_bDispUtf8Codepoint	= false;
 				sStatusbar.m_bDispSPCodepoint	= false;
@@ -145,10 +144,10 @@ void ShowCodeBox(HWND hWnd)
 				memcpy(szChar, &pLine[nIdx], nCharChars * sizeof(wchar_t));
 				szChar[nCharChars] = L'\0';
 				for( int i = 0; i < CODE_CODEMAX; i++ ){
-					if( i == CODE_SJIS || i == CODE_JIS || i == CODE_EUC || i == CODE_LATIN1 || i == CODE_UNICODE || i == CODE_UTF8 || i == CODE_CESU8 ){
+					if( i == CODE_SJIS || i == CODE_EUC || i == CODE_LATIN1 || i == CODE_UNICODE || i == CODE_UTF8 || i == CODE_CESU8 ){
 						//auto_sprintf( szCaretChar, L"%04x", );
 						//任意の文字コードからUnicodeへ変換する		2008/6/9 Uchi
-						CCodeBase* pCode = CCodeFactory::CreateCodeBase((ECodeType)i, false);
+						CCodeBase* pCode = CCodeFactory::CreateCodeBase((ECodeType)i);
 						EConvertResult ret = pCode->UnicodeToHex(&pLine[nIdx], nLineLen - nIdx, szCode[i], &sStatusbar);
 						delete pCode;
 						if (ret != RESULT_COMPLETE) {
@@ -160,7 +159,7 @@ void ShowCodeBox(HWND hWnd)
 				// コードポイント部（サロゲートペアも）
 				WCHAR szCodeCP[32];
 				sStatusbar.m_bDispSPCodepoint = true;
-				CCodeBase* pCode = CCodeFactory::CreateCodeBase(CODE_UNICODE, false);
+				CCodeBase* pCode = CCodeFactory::CreateCodeBase(CODE_UNICODE);
 				EConvertResult ret = pCode->UnicodeToHex(&pLine[nIdx], nLineLen - nIdx, szCodeCP, &sStatusbar);
 				delete pCode;
 				if (ret != RESULT_COMPLETE) {
@@ -169,8 +168,8 @@ void ShowCodeBox(HWND hWnd)
 				}
 
 				// メッセージボックス表示
-				auto_sprintf(szMsg, L"文字:\t\t%ls (%s)\n\nSJIS:\t\t%s\nJIS:\t\t%s\nEUC:\t\t%s\nLatin1:\t\t%s\nUnicode:\t\t%s\nUTF-8:\t\t%s\nCESU-8:\t\t%s",
-					szChar, szCodeCP, szCode[CODE_SJIS], szCode[CODE_JIS], szCode[CODE_EUC], szCode[CODE_LATIN1], szCode[CODE_UNICODE], szCode[CODE_UTF8], szCode[CODE_CESU8]);
+				auto_sprintf(szMsg, L"文字:\t\t%ls (%s)\n\nSJIS:\t\t%s\nEUC:\t\t%s\nLatin1:\t\t%s\nUnicode:\t\t%s\nUTF-8:\t\t%s\nCESU-8:\t\t%s",
+					szChar, szCodeCP, szCode[CODE_SJIS], szCode[CODE_EUC], szCode[CODE_LATIN1], szCode[CODE_UNICODE], szCode[CODE_UTF8], szCode[CODE_CESU8]);
 				::MessageBox( hWnd, szMsg, GSTR_APPNAME, MB_OK );
 			}
 		}

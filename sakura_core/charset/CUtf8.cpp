@@ -71,7 +71,7 @@ int CUtf8::Utf8ToUni( const char* pSrc, const int nSrcLen, wchar_t* pDst, bool b
 
 //! UTF-8→Unicodeコード変換
 // 2007.08.13 kobake 作成
-EConvertResult CUtf8::_UTF8ToUnicode( CMemory* pMem, bool bCESU8Mode/*, bool decodeMime*/ )
+EConvertResult CUtf8::_UTF8ToUnicode( CMemory* pMem, bool bCESU8Mode )
 {
 	// エラー状態
 	bool bError = false;
@@ -83,15 +83,6 @@ EConvertResult CUtf8::_UTF8ToUnicode( CMemory* pMem, bool bCESU8Mode/*, bool dec
 	const char* psrc = pSrc;
 	int nsrclen = nSrcLen;
 
-//	CMemory cmem;
-//	// MIME ヘッダーデコード
-//	if( decodeMime == true ){
-//		bool bret = MIMEHeaderDecode( pSrc, nSrcLen, &cmem, CODE_UTF8 );
-//		if( bret == true ){
-//			psrc = reinterpret_cast<char*>( cmem.GetRawPtr() );
-//			nsrclen = cmem.GetRawLength();
-//		}
-//	}
 
 	// 必要なバッファサイズを調べて確保する
 	wchar_t* pDst;

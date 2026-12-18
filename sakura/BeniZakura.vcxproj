@@ -171,7 +171,6 @@
     <ClInclude Include="..\sakura_core\charset\charcode.h" />
     <ClInclude Include="..\sakura_core\charset\CharPointer.h" />
     <ClInclude Include="..\sakura_core\charset\charset.h" />
-    <ClInclude Include="..\sakura_core\charset\CJis.h" />
     <ClInclude Include="..\sakura_core\charset\CLatin1.h" />
     <ClInclude Include="..\sakura_core\charset\codechecker.h" />
     <ClInclude Include="..\sakura_core\charset\codeutil.h" />
@@ -198,7 +197,6 @@
     <ClInclude Include="..\sakura_core\convert\CConvert_ZeneisuToHaneisu.h" />
     <ClInclude Include="..\sakura_core\convert\CConvert_ZenkataToHankata.h" />
     <ClInclude Include="..\sakura_core\convert\convert_util.h" />
-    <ClInclude Include="..\sakura_core\convert\convert_util2.h" />
     <ClInclude Include="..\sakura_core\io\CBinaryStream.h" />
     <ClInclude Include="..\sakura_core\io\CFile.h" />
     <ClInclude Include="..\sakura_core\io\CFileLoad.h" />
@@ -493,7 +491,6 @@
     <ClCompile Include="..\sakura_core\charset\CEuc.cpp" />
     <ClCompile Include="..\sakura_core\charset\charcode.cpp" />
     <ClCompile Include="..\sakura_core\charset\charset.cpp" />
-    <ClCompile Include="..\sakura_core\charset\CJis.cpp" />
     <ClCompile Include="..\sakura_core\charset\CLatin1.cpp" />
     <ClCompile Include="..\sakura_core\charset\codechecker.cpp" />
     <ClCompile Include="..\sakura_core\charset\codeutil.cpp" />
@@ -516,7 +513,6 @@
     <ClCompile Include="..\sakura_core\convert\CConvert_ZeneisuToHaneisu.cpp" />
     <ClCompile Include="..\sakura_core\convert\CConvert_ZenkataToHankata.cpp" />
     <ClCompile Include="..\sakura_core\convert\convert_util.cpp" />
-    <ClCompile Include="..\sakura_core\convert\convert_util2.cpp" />
     <ClCompile Include="..\sakura_core\io\CBinaryStream.cpp" />
     <ClCompile Include="..\sakura_core\io\CFile.cpp" />
     <ClCompile Include="..\sakura_core\io\CFileLoad.cpp" />

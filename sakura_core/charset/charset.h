@@ -32,7 +32,7 @@
 //2007.08.14 kobake CODE_ERROR, CODE_DEFAULT 追加
 enum ECodeType {
 	CODE_SJIS,						//!< SJIS				(MS-CP932(Windows-31J), シフトJIS(Shift_JIS))
-	CODE_JIS,						//!< JIS				(MS-CP5022x(ISO-2022-JP-MS)ではない)
+	__REMOVED__CODE_JIS,			//!< (削除) JIS
 	CODE_EUC,						//!< EUC				(MS-CP51932, eucJP-ms(eucJP-open)ではない)
 	CODE_UNICODE,					//!< Unicode			(UTF-16 LittleEndian(UCS-2))
 	CODE_UTF8,						//!< UTF-8(UCS-2)

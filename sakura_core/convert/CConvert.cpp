@@ -5,7 +5,6 @@
 #include "charset/charcode.h"
 #include "charset/CCodeMediator.h"
 #include "charset/CShiftJis.h"
-#include "charset/CJis.h"
 #include "charset/CEuc.h"
 #include "charset/CUnicodeBe.h"
 #include "charset/CUtf8.h"
@@ -39,7 +38,6 @@ void CConvertMediator::ConvMemory( CNativeW* pCMemory, EFunctionCode nFuncCode, 
 	switch( nFuncCode ){
 	//コード変換(xxx2SJIS)
 	case F_CODECNV_AUTO2SJIS:
-	case F_CODECNV_EMAIL:
 	case F_CODECNV_EUC2SJIS:
 	case F_CODECNV_UNICODE2SJIS:
 	case F_CODECNV_UNICODEBE2SJIS:
@@ -47,7 +45,6 @@ void CConvertMediator::ConvMemory( CNativeW* pCMemory, EFunctionCode nFuncCode, 
 		CShiftJis::UnicodeToSJIS(pCMemory->_GetMemory());
 		break;
 	//コード変換(SJIS2xxx)
-	case F_CODECNV_SJIS2JIS:		CJis::UnicodeToJIS(pCMemory->_GetMemory());			break;
 	case F_CODECNV_SJIS2EUC:		CEuc::UnicodeToEUC(pCMemory->_GetMemory());			break;
 	case F_CODECNV_SJIS2UTF8:		CUtf8::UnicodeToUTF8(pCMemory->_GetMemory());		break;
 	}
@@ -59,7 +56,6 @@ void CConvertMediator::ConvMemory( CNativeW* pCMemory, EFunctionCode nFuncCode, 
 			reinterpret_cast<const char*>(pCMemory->_GetMemory()->GetRawPtr()),
 			pCMemory->_GetMemory()->GetRawLength() );
 		switch( ecode ){
-		case CODE_JIS:			nFuncCode = F_CODECNV_EMAIL;			break;
 		case CODE_EUC:			nFuncCode = F_CODECNV_EUC2SJIS;			break;
 		case CODE_UNICODE:		nFuncCode = F_CODECNV_UNICODE2SJIS;		break;
 		case CODE_UNICODEBE:	nFuncCode = F_CODECNV_UNICODEBE2SJIS;	break;
@@ -85,13 +81,11 @@ void CConvertMediator::ConvMemory( CNativeW* pCMemory, EFunctionCode nFuncCode, 
 	case F_LTRIM:					CConvert_Trim(true).CallConvert(pCMemory);			break;	// 2001.12.03 hor
 	case F_RTRIM:					CConvert_Trim(false).CallConvert(pCMemory);			break;	// 2001.12.03 hor
 	//コード変換(xxx2SJIS)
-	case F_CODECNV_EMAIL:			CJis::JISToUnicode(pCMemory->_GetMemory(), true);	break;
 	case F_CODECNV_EUC2SJIS:		CEuc::EUCToUnicode(pCMemory->_GetMemory());			break;
 	case F_CODECNV_UNICODE2SJIS:	/* 無変換 */										break;
 	case F_CODECNV_UNICODEBE2SJIS:	CUnicodeBe::UnicodeBEToUnicode(pCMemory->_GetMemory());	break;
 	case F_CODECNV_UTF82SJIS:		CUtf8::UTF8ToUnicode(pCMemory->_GetMemory());		break;
 	//コード変換(SJIS2xxx)
-	case F_CODECNV_SJIS2JIS:
 	case F_CODECNV_SJIS2EUC:
 	case F_CODECNV_SJIS2UTF8:
 		CShiftJis::SJISToUnicode(pCMemory->_GetMemory());

@@ -218,9 +218,6 @@ public:
 	bool	GetRestoreBookmarks() const			{ return m_bRestoreBookmarks; }
 	void	SetRestoreBookmarks(bool i)			{ m_bRestoreBookmarks = i; }
 
-	// ファイル読み込み時にMIMEのdecodeを行うか  Nov. 12, 2000 genta
-	bool	GetAutoMIMEdecode() const			{ return m_bAutoMIMEdecode; }
-	void	SetAutoMIMEdecode(bool i)			{ m_bAutoMIMEdecode = i; }
 
 	// 前回と文字コードが異なるときに問い合わせを行う  Oct. 03, 2004 genta
 	bool	GetQueryIfCodeChange() const		{ return m_bQueryIfCodeChange; }
@@ -250,7 +247,6 @@ public:
 	int		m_nDropFileNumMax;				// 一度にドロップ可能なファイル数
 	bool	m_bRestoreCurPosition;			// ファイルを開いたときカーソル位置を復元するか
 	bool	m_bRestoreBookmarks;			// ブックマークを復元するかどうか 2002.01.16 hor
-	bool	m_bAutoMIMEdecode;				// ファイル読み込み時にMIMEのdecodeを行うか
 	bool	m_bQueryIfCodeChange;			// 前回と文字コードが異なるときに問い合わせを行う Oct. 03, 2004 genta
 	bool	m_bAlertIfFileNotExist;			// 開こうとしたファイルが存在しないとき警告する Oct. 09, 2004 genta
 	bool	m_bAlertIfLargeFile;			// 開こうとしたファイルサイズが大きい場合に警告する
@@ -533,7 +529,6 @@ struct CommonSetting_Statusbar
 {
 	// 示文字コードの指定
 	BOOL		m_bDispUniInSjis;				// SJISで文字コード値をUnicodeで表示する
-	BOOL		m_bDispUniInJis;				// JISで文字コード値をUnicodeで表示する
 	BOOL		m_bDispUniInEuc;				// EUCで文字コード値をUnicodeで表示する
 	BOOL		m_bDispUtf8Codepoint;			// UTF-8をコードポイントで表示する
 	BOOL		m_bDispSPCodepoint;				// サロゲートペアをコードポイントで表示する

@@ -918,7 +918,6 @@ void CMacro::HandleCommand(
 	//	From Here Dec. 4, 2002 genta
 	case F_FILE_REOPEN				://開き直す
 	case F_FILE_REOPEN_SJIS			://SJISで開き直す
-	case F_FILE_REOPEN_JIS			://JISで開き直す
 	case F_FILE_REOPEN_EUC			://EUCで開き直す
 	case F_FILE_REOPEN_UNICODE		://Unicodeで開き直す
 	case F_FILE_REOPEN_UNICODEBE	://UnicodeBEで開き直す

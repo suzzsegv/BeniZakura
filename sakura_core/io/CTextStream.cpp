@@ -84,7 +84,7 @@ wstring CTextInputStream::ReadLineW()
 CTextOutputStream::CTextOutputStream(const WCHAR* tszPath, ECodeType eCodeType, bool bExceptionMode)
 : COutputStream(tszPath,L"wb",bExceptionMode)
 {
-	m_pcCodeBase = CCodeFactory::CreateCodeBase(eCodeType,0);
+	m_pcCodeBase = CCodeFactory::CreateCodeBase(eCodeType);
 	if(Good()){
 		//BOM付加
 		CMemory cmemBom;

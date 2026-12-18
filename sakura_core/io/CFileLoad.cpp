@@ -69,7 +69,6 @@ CFileLoad::CFileLoad( SEncodingConfig& encode )
 	m_CharCode		= CODE_DEFAULT;
 	m_pCodeBase		= NULL;////
 	m_bBomExist		= false;	// Jun. 08, 2003 Moca
-	m_nFlag 		= 0;
 	m_nReadLength	= 0;
 	m_eMode			= FLMODE_CLOSE;	// Jun. 08, 2003 Moca
 
@@ -99,12 +98,11 @@ CFileLoad::~CFileLoad( void )
 	ファイルを開く
 	@param pFileName [in] ファイル名
 	@param CharCode  [in] ファイルの文字コード．
-	@param nFlag [in] 文字コードのオプション
 	@param pbBomExist [out] BOMの有無
 	@date 2003.06.08 Moca CODE_AUTODETECTを指定できるように変更
 	@date 2003.07.26 ryoji BOM引数追加
 */
-ECodeType CFileLoad::FileOpen( LPCWSTR pFileName, ECodeType CharCode, int nFlag, bool* pbBomExist )
+ECodeType CFileLoad::FileOpen( LPCWSTR pFileName, ECodeType CharCode, bool* pbBomExist )
 {
 	HANDLE	hFile;
 	DWORD	FileSize;
@@ -162,15 +160,14 @@ ECodeType CFileLoad::FileOpen( LPCWSTR pFileName, ECodeType CharCode, int nFlag,
 		CharCode = CODE_DEFAULT;
 	}
 	m_CharCode = CharCode;
-	m_pCodeBase=CCodeFactory::CreateCodeBase(m_CharCode, m_nFlag);
-	m_nFlag = nFlag;
+	m_pCodeBase=CCodeFactory::CreateCodeBase(m_CharCode);
 
 	m_nFileDataLen = m_nFileSize;
 	bool bBom = false;
 	if( 0 < m_nReadDataLen ){
 		CMemory headData(m_pReadBuf, t_min(m_nReadDataLen, 10));
 		CNativeW headUni;
-		CIoBridge::FileToImpl(headData, &headUni, m_pCodeBase, m_nFlag);
+		CIoBridge::FileToImpl(headData, &headUni, m_pCodeBase);
 		if( 1 <= headUni.GetStringLength() && headUni.GetStringPtr()[0] == 0xfeff ){
 			bBom = true;
 		}
@@ -213,7 +210,6 @@ void CFileLoad::FileClose( void )
 	m_nFileDataLen	=  0;
 	m_CharCode		= CODE_DEFAULT;
 	m_bBomExist		= false; // From Here Jun. 08, 2003
-	m_nFlag 		=  0;
 	m_nReadLength	=  0;
 	m_eMode			= FLMODE_CLOSE;
 	m_nLineIndex	= -1;
@@ -272,7 +268,7 @@ EConvertResult CFileLoad::ReadLine(
 	m_nReadLength += cLineBuffer.GetRawLength();
 
 	// 文字コード変換 cLineBuffer -> pUnicodeBuffer
-	EConvertResult eConvertResult = CIoBridge::FileToImpl(cLineBuffer,pUnicodeBuffer,m_pCodeBase,m_nFlag);
+	EConvertResult eConvertResult = CIoBridge::FileToImpl(cLineBuffer,pUnicodeBuffer,m_pCodeBase);
 	if(eConvertResult==RESULT_LOSESOME){
 		eRet = RESULT_LOSESOME;
 	}

@@ -1251,7 +1251,7 @@ int CGrepAgent::DoGrepFile(
 	// ファイルを開く
 	// FileCloseで明示的に閉じるが、閉じていないときはデストラクタで閉じる
 	// 2003.06.10 Moca 文字コード判定処理もFileOpenで行う
-	nCharCode = cfl.FileOpen( pszFullPath, nGrepCharSet, GetDllShareData().m_Common.m_sFile.GetAutoMIMEdecode() );
+	nCharCode = cfl.FileOpen( pszFullPath, nGrepCharSet );
 	if( CODE_AUTODETECT == nGrepCharSet ){
 		pszCodeName = CCodeTypeName(nCharCode).Bracket();
 	}

@@ -52,7 +52,8 @@ void ShareData_IO_Sub_LogFont( CDataProfile& cProfile, const WCHAR* pszSecName,
  * MIGEMO前方／後方インクリメンタルサーチ・ファイル内容比較・DIFF差分表示 (画面あり／なし)・
  * 次の差分へ・前の差分へ・差分表示の全解除・Base64デコードして保存・uudecodeして保存・
  * Oracle SQL*Plusをアクティブ表示・Oracle SQL*Plusで実行・ファイルのプロパティ・
- * UTF-7で開き直す・UTF-7→SJISコード変換・SJIS→UTF-7コード変換の機能番号を判定する。
+ * UTF-7で開き直す・UTF-7→SJISコード変換・SJIS→UTF-7コード変換・JISで開き直す・
+ * E-Mail(JIS→SJIS)コード変換・SJIS→JISコード変換の機能番号を判定する。
  * これらの番号は、Funccode_x.hsrc に __REMOVED__ で始まる名前で予約として残している。
  *
  *	@return true: 削除した機能の機能番号 / false: それ以外
@@ -79,6 +80,9 @@ static bool IsRemovedFunctionCode(
 	case __REMOVED__ACTIVATE_SQLPLUS:
 	case __REMOVED__PLSQL_COMPILE_ON_SQLPLUS:
 	case __REMOVED__PROPERTY_FILE:
+	case __REMOVED__CODECNV_EMAIL:
+	case __REMOVED__FILE_REOPEN_JIS:
+	case __REMOVED__CODECNV_SJIS2JIS:
 	case __REMOVED__FILE_REOPEN_UTF7:
 	case __REMOVED__CODECNV_UTF72SJIS:
 	case __REMOVED__CODECNV_SJIS2UTF7:
@@ -690,7 +694,6 @@ void CShareData_IO::ShareData_IO_Common( CDataProfile& cProfile )
 	cProfile.IOProfileData( pszSecName, LTEXT("szTimeFormat")				, MakeStringBufferW(common.m_sFormat.m_szTimeFormat) );//時刻書式
 	
 	cProfile.IOProfileData( pszSecName, LTEXT("bMenuIcon")					, common.m_sWindow.m_bMenuIcon );//メニューにアイコンを表示する
-	cProfile.IOProfileData( pszSecName, LTEXT("bAutoMIMEdecode")			, common.m_sFile.m_bAutoMIMEdecode );//ファイル読み込み時にMIMEのdecodeを行うか
 	cProfile.IOProfileData( pszSecName, LTEXT("bQueryIfCodeChange")			, common.m_sFile.m_bQueryIfCodeChange );//	Oct. 03, 2004 genta 前回と異なる文字コードのときに問い合わせを行うか
 	cProfile.IOProfileData( pszSecName, LTEXT("bAlertIfFileNotExist")		, common.m_sFile.m_bAlertIfFileNotExist );// Oct. 09, 2004 genta 開こうとしたファイルが存在しないとき警告する
 	
@@ -1698,7 +1701,6 @@ void CShareData_IO::ShareData_IO_Statusbar( CDataProfile& cProfile )
 
 	// 表示文字コードの指定
 	cProfile.IOProfileData( pszSecName, LTEXT("DispUnicodeInSjis")			, statusbar.m_bDispUniInSjis);		// SJISで文字コード値をUnicodeで表示する
-	cProfile.IOProfileData( pszSecName, LTEXT("DispUnicodeInJis")			, statusbar.m_bDispUniInJis);		// JISで文字コード値をUnicodeで表示する
 	cProfile.IOProfileData( pszSecName, LTEXT("DispUnicodeInEuc")			, statusbar.m_bDispUniInEuc);		// EUCで文字コード値をUnicodeで表示する
 	cProfile.IOProfileData( pszSecName, LTEXT("DispUtf8Codepoint")			, statusbar.m_bDispUtf8Codepoint);	// UTF-8をコードポイントで表示する
 	cProfile.IOProfileData( pszSecName, LTEXT("DispSurrogatePairCodepoint")	, statusbar.m_bDispSPCodepoint);	// サロゲートペアをコードポイントで表示する

@@ -18,7 +18,7 @@ class OutputAdapter
 {
 public:
 	OutputAdapter(CEditView* view, BOOL bToEditWindow) : m_view(view),m_bWindow(bToEditWindow)
-		,pcCodeBase(CCodeFactory::CreateCodeBase(CODE_UTF8,0))
+		,pcCodeBase(CCodeFactory::CreateCodeBase(CODE_UTF8))
 	{
 		m_pCShareData = CShareData::getInstance();
 		m_pCommander  = &(view->GetCommander());

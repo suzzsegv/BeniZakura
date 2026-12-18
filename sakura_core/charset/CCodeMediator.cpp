@@ -44,9 +44,9 @@ ECodeType CCodeMediator::DetectUnicodeBom( const char* pS, const int nLen )
 
 
 /*!
-	SJIS, JIS, EUCJP, UTF-8 を判定 (改)
+	SJIS, EUCJP, UTF-8 を判定 (改)
 
-	@return SJIS, JIS, EUCJP, UTF-8 の何れかの ID を返す．
+	@return SJIS, EUCJP, UTF-8 の何れかの ID を返す．
 
 	@note 適切な検出が行われた場合は、m_dwStatus に CESI_MB_DETECTED フラグが格納される。
 */
@@ -145,7 +145,6 @@ ECodeType CCodeMediator::CheckKanjiCode( CESI* pcesi )
 
 	戻り値】2007.08.14 kobake 戻り値をintからECodeTypeへ変更
 	SJIS		CODE_SJIS
-	JIS			CODE_JIS
 	EUC			CODE_EUC
 	Unicode		CODE_UNICODE
 	UTF-8		CODE_UTF8
@@ -172,7 +171,6 @@ ECodeType CCodeMediator::CheckKanjiCode( const char* pBuf, int nBufLen )
 ||
 || 【戻り値】2007.08.14 kobake 戻り値をintからECodeTypeへ変更
 ||	SJIS		CODE_SJIS
-||	JIS			CODE_JIS
 ||	EUC			CODE_EUC
 ||	Unicode		CODE_UNICODE
 ||	UTF-8		CODE_UTF8

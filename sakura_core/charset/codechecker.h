@@ -35,7 +35,8 @@
 #define SAKURA_CODECHECKER_A8F89832_50E1_4F5F_9306_467062C9E3679_H_
 
 #include "_main/global.h"
-#include "convert/convert_util2.h"
+#include "parse/CWordParse.h"
+#include "mem/CMemory.h"
 
 
 
@@ -46,7 +47,6 @@
 #if 0
 enum ECodeType {
 	CODE_SJIS,				// MS-CP932(Windows-31J), シフトJIS(Shift_JIS)
-	CODE_JIS,				// MS-CP5022x(ISO-2022-JP-MS)
 	CODE_EUC,				// MS-CP51932, eucJP-ms(eucJP-open)
 	CODE_UNICODE,			// UTF-16 LittleEndian(UCS-2)
 	CODE_UTF8,				// UTF-8(UCS-2)
@@ -97,55 +97,6 @@ enum ECharSet {
 
 
 
-/*!
-	JIS コードのエスケープシーケンスたち
-
-	@note 順番変えると危険
-*/
-enum EJisEscseq {
-	JISESC_UNKNOWN,
-	JISESC_ASCII,
-	JISESC_JISX0201Latin,
-	JISESC_JISX0201Latin_OLD,
-	JISESC_JISX0201Katakana,
-	JISESC_JISX0208_1978,
-	JISESC_JISX0208_1983,
-	JISESC_JISX0208_1990,
-
-	/*
-		符号化文字集合       16進表現            文字列表現
-		------------------------------------------------------------
-		JIS C 6226-1978      1b 24 40            ESC $ @
-		JIS X 0208-1983      1b 24 42            ESC $ B
-		JIS X 0208-1990      1b 26 40 1b 24 42   ESC & @ ESC $ B
-		JIS X 0212-1990      1b 24 28 44         ESC $ ( D
-		JIS X 0213:2000 1面  1b 24 28 4f         ESC $ ( O
-		JIS X 0213:2004 1面  1b 24 28 51         ESC $ ( Q
-		JIS X 0213:2000 2面  1b 24 28 50         ESC $ ( P
-		JIS X 0201 ラテン    1b 28 4a            ESC ( J
-		JIS X 0201 ラテン    1b 28 48            ESC ( H         歴史的 [*]
-		JIS X 0201 片仮名    1b 28 49            ESC ( I
-		ISO/IEC 646 IRV      1b 28 42            ESC ( B
-
-		  [*] 歴史的な理由により出現したエスケープシーケンス．
-		      JIS X 0201の指示としては使用すべきでない．
-
-		出展：http://www.asahi-net.or.jp/~wq6k-yn/code/
-		参考：http://homepage2.nifty.com/zaco/code/
-	*/
-};
-
-
-/*!
-	内部的に認識する JIS エスケープシーケンスの種類
-*/
-enum EMyJisEscseq {
-	MYJISESC_NONE,
-	MYJISESC_ASCII7,
-	MYJISESC_HANKATA,
-	MYJISESC_ZENKAKU,
-	MYJISESC_UNKNOWN,
-};
 
 
 
@@ -159,11 +110,6 @@ enum EMyJisEscseq {
 
 */
 
-#if 0  // 未使用
-// JIS コードのエスケープシーケンス文字列データ
-extern const int TABLE_JISESCLEN[];
-extern const char* TABLE_JISESCDATA[];
-#endif
 
 
 // Unicode 判別関係
@@ -200,7 +146,6 @@ inline bool IsUnicodeNoncharacter( const wchar32_t wc )
 #define CHARCODE__IS_EUCJP_ZEN1(x) ( 0xa1 <= (x) && (x) <= 0xfe )
 #define CHARCODE__IS_EUCJP_ZEN2(x) ( 0xa1 <= (x) && (x) <= 0xfe )
 #define CHARCODE__IS_EUCJP_HANKATA2(x) ( 0xa1 <= (x) && (x) <= 0xdf )
-#define CHARCODE__IS_JIS(x) ( 0x21 <= (x) && (x) <= 0x7e )
 
 //! 7bit ASCII か
 template< typename Tchar >
@@ -283,19 +228,6 @@ inline bool IsEucjpHankata2( const char c ){
 //! EUCJP 半角カタカナ文字か
 inline bool IsEucjpHankata( const char *pC ){
 	return ( static_cast<unsigned char>(pC[0]) == 0x8e && CHARCODE__IS_EUCJP_HANKATA2(static_cast<unsigned char>(pC[1])) );
-}
-//! ISO-2022-JP(JIS) か
-inline bool IsJis( const char c ){
-	return CHARCODE__IS_JIS(static_cast<unsigned char>(c));
-}
-//! ISO-2022-JP(JIS) 半角カタカナ文字か
-inline bool IsJisHankata( const char c ){
-	return ( 0x21 <= static_cast<unsigned char>(c) && static_cast<unsigned char>(c) <= 0x7e );
-}
-//! ISO-2022-JP(JIS) 全角文字か
-inline bool IsJisZen( const char* pC ){
-	return ( CHARCODE__IS_JIS(static_cast<unsigned char>(pC[0]))
-		&& CHARCODE__IS_JIS(static_cast<unsigned char>(pC[1])) );
 }
 
 
@@ -400,29 +332,6 @@ inline int GuessEucjpCharsz( const char uc_ ){
 /* --- ローカル文字コードチェック */
 int CheckSjisChar( const char*, const int, ECharSet* );
 int CheckEucjpChar( const char*, const int, ECharSet* );
-int DetectJisEscseq( const char*, const int, EMyJisEscseq* ); // JIS エスケープシーケンス検出器
-int _CheckJisAnyPart( const char*, const int, const char **ppNextChar, EMyJisEscseq *peNextEsc, int *pnErrorCount, const int nType );
-enum EJisChecker{
-	JISCHECK_ASCII7,
-	JISCHECK_HANKATA,
-	JISCHECK_ZENKAKU,
-	JISCHECK_UNKNOWN = -1,
-};
-
-inline int CheckJisAscii7Part( const char *pS, const int nLen,
-		const char **ppNextChar, EMyJisEscseq *peNextEsc, int *pnErrorCount )
-	{ return _CheckJisAnyPart( pS, nLen, ppNextChar, peNextEsc, pnErrorCount, JISCHECK_ASCII7 ); }
-inline int CheckJisHankataPart( const char *pS, const int nLen,
-		const char **ppNextChar, EMyJisEscseq *peNextEsc, int *pnErrorCount )
-	{ return _CheckJisAnyPart( pS, nLen, ppNextChar, peNextEsc, pnErrorCount, JISCHECK_HANKATA ); }
-inline int CheckJisZenkakuPart( const char *pS, const int nLen,
-		const char **ppNextChar, EMyJisEscseq *peNextEsc, int *pnErrorCount )
-	{ return _CheckJisAnyPart( pS, nLen, ppNextChar, peNextEsc, pnErrorCount, JISCHECK_ZENKAKU ); }
-inline int CheckJisUnknownPart( const char *pS, const int nLen,
-		const char **ppNextChar, EMyJisEscseq *peNextEsc, int *pnErrorCount )
-	{ return _CheckJisAnyPart( pS, nLen, ppNextChar, peNextEsc, pnErrorCount, JISCHECK_UNKNOWN ); }
-
-
 // _CheckUtf16Char のオプション定義
 #define UC_NONCHARACTER 1  //!< 非文字を不正文字とする
 

@@ -97,7 +97,6 @@ const EFunctionCode pnFuncList_File[] = {	//Oct. 16, 2000 JEPRO 変数名変更(
 	F_FILESAVECLOSE		,	//保存して閉じる Feb. 28, 2004 genta
 	F_FILE_REOPEN		,	//開き直す	//Dec. 4, 2002 genta
 	F_FILE_REOPEN_SJIS		,//SJISで開き直す
-	F_FILE_REOPEN_JIS		,//JISで開き直す
 	F_FILE_REOPEN_EUC		,//EUCで開き直す
 	F_FILE_REOPEN_LATIN1	,//Latin1で開き直す	// 2010/3/20 Uchi
 	F_FILE_REOPEN_UNICODE	,//Unicodeで開き直す
@@ -295,12 +294,10 @@ const EFunctionCode pnFuncList_Convert[] = {	//Oct. 16, 2000 JEPRO 変数名変�
 	F_TABTOSPACE			,	/* TAB→空白 */
 	F_SPACETOTAB			,	/* 空白→TAB */  //---- Stonee, 2001/05/27
 	F_CODECNV_AUTO2SJIS		,	/* 自動判別→SJISコード変換 */
-	F_CODECNV_EMAIL			,	//E-Mail(JIS→SJIS)コード変換
 	F_CODECNV_EUC2SJIS		,	//EUC→SJISコード変換
 	F_CODECNV_UNICODE2SJIS	,	//Unicode→SJISコード変換
 	F_CODECNV_UNICODEBE2SJIS	,	//Unicode→SJISコード変換
 	F_CODECNV_UTF82SJIS		,	/* UTF-8→SJISコード変換 */
-	F_CODECNV_SJIS2JIS		,	/* SJIS→JISコード変換 */
 	F_CODECNV_SJIS2EUC		,	/* SJIS→EUCコード変換 */
 	F_CODECNV_SJIS2UTF8		,	/* SJIS→UTF-8コード変換 */
 	F_CLANG_FORMAT				// 整形 (clang-format)
@@ -705,12 +702,10 @@ bool IsFuncEnable( CEditDoc* pcEditDoc, DLLSHAREDATA* pShareData, EFunctionCode 
 	case F_TABTOSPACE:				/* TAB→空白 */
 	case F_SPACETOTAB:				/* 空白→TAB */  //---- Stonee, 2001/05/27
 	case F_CODECNV_AUTO2SJIS:		/* 自動判別→SJISコード変換 */
-	case F_CODECNV_EMAIL:			/* E-Mail(JIS→SJIS)コード変換 */
 	case F_CODECNV_EUC2SJIS:		/* EUC→SJISコード変換 */
 	case F_CODECNV_UNICODE2SJIS:	/* Unicode→SJISコード変換 */
 	case F_CODECNV_UNICODEBE2SJIS:	/* UnicodeBE→SJISコード変換 */
 	case F_CODECNV_UTF82SJIS:		/* UTF-8→SJISコード変換 */
-	case F_CODECNV_SJIS2JIS:		/* SJIS→JISコード変換 */
 	case F_CODECNV_SJIS2EUC:		/* SJIS→EUCコード変換 */
 	case F_CODECNV_SJIS2UTF8:		/* SJIS→UTF-8コード変換 */
 		// テキストが選択されていればtrue
@@ -800,7 +795,6 @@ bool IsFuncChecked( CEditDoc* pcEditDoc, DLLSHAREDATA*	pShareData, EFunctionCode
 	ECodeType eDocCode = pcEditDoc->GetDocumentEncoding();
 	switch( nId ){
 	case F_FILE_REOPEN_SJIS:		return CODE_SJIS == eDocCode;
-	case F_FILE_REOPEN_JIS:			return CODE_JIS == eDocCode;
 	case F_FILE_REOPEN_EUC:			return CODE_EUC == eDocCode;
 	case F_FILE_REOPEN_LATIN1:		return CODE_LATIN1 == eDocCode;		// 2010/3/20 Uchi
 	case F_FILE_REOPEN_UNICODE:		return CODE_UNICODE == eDocCode;
