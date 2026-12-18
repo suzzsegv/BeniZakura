@@ -96,7 +96,7 @@ __REMOVED__ACTIVATE_SQLPLUS			= 30170,	// (削除) Oracle SQL*Plusをアクテ�
 __REMOVED__PLSQL_COMPILE_ON_SQLPLUS	= 30171,	// (削除) Oracle SQL*Plusで実行
 F_BROWSE					= 30180,	//ブラウズ							なし
 F_VIEWMODE					= 30185,	//ビューモード						なし
-F_PROPERTY_FILE				= 30190,	//ファイルのプロパティ				なし
+__REMOVED__PROPERTY_FILE		= 30190,	// (削除) ファイルのプロパティ
 F_EXITALLEDITORS			= 30194,	//編集の全終了						なし
 F_EXITALL					= 30195,	//サクラエディタの全終了			なし
 

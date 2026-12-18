@@ -40,9 +40,7 @@
 
 #include "_main/CEditorManager.h"
 #include "uiparts/CWaitCursor.h"
-#include "dlg/CDlgProperty.h"
 #include "dlg/CDlgCancel.h"// 2002/2/8 hor
-#include "doc/CDocReader.h"	//  Command_PROPERTY_FILE for _DEBUG
 #include "print/CPrintPreview.h"
 #include "io/CBinaryStream.h"
 #include "io/CFileLoad.h"
@@ -51,7 +49,6 @@
 #include "recent/CMRUFile.h"
 #include "util/window.h"
 #include "charset/CCodeFactory.h"
-#include "debug/CRunningTimer.h"
 #include "sakura_rc.h"
 
 
@@ -466,33 +463,6 @@ void CViewCommander::Command_VIEWMODE( void )
 
 	// 親ウィンドウのタイトルを更新
 	this->GetEditWindow()->UpdateCaption();
-}
-
-
-
-/* ファイルのプロパティ */
-void CViewCommander::Command_PROPERTY_FILE( void )
-{
-#ifdef _DEBUG
-	{
-		/* 全行データを返すテスト */
-		wchar_t*	pDataAll;
-		int		nDataAllLen;
-		CRunningTimer cRunningTimer( "CViewCommander::Command_PROPERTY_FILE 全行データを返すテスト" );
-		cRunningTimer.Reset();
-		pDataAll = CDocReader(GetDocument()->m_cDocLineMgr).GetAllData( &nDataAllLen );
-//		MYTRACE( L"全データ取得             (%dバイト) 所要時間(ミリ秒) = %d\n", nDataAllLen, cRunningTimer.Read() );
-		free( pDataAll );
-		pDataAll = NULL;
-//		MYTRACE( L"全データ取得のメモリ開放 (%dバイト) 所要時間(ミリ秒) = %d\n", nDataAllLen, cRunningTimer.Read() );
-	}
-#endif
-
-
-	CDlgProperty	cDlgProperty;
-//	cDlgProperty.Create( G_AppInstance(), m_pCommanderView->GetHwnd(), GetDocument() );
-	cDlgProperty.DoModal( G_AppInstance(), m_pCommanderView->GetHwnd(), (LPARAM)GetDocument() );
-	return;
 }
 
 

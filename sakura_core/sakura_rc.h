@@ -13,7 +13,6 @@
 #define IDD_GREPRUNNING                 115
 #define IDD_REPLACE                     116
 #define IDD_REPLACERUNNING              117
-#define IDD_PROPERTY_FILE               118
 #define IDD_INPUT1                      119
 #define IDD_PRINTPREVIEWBAR             121
 #define IDD_PRINTSETTING                122
@@ -114,7 +113,6 @@
 #define IDC_CHECK_BACKUPFOLDER          1058
 #define IDC_CHECK_UNDERLINE             1059
 #define IDC_EDIT_INPUT1                 1060
-#define IDC_EDIT_PROPERTY               1061
 #define IDC_EDIT_BACKUPFOLDER           1062
 #define IDC_EDIT_PLSQL_E1               1064
 #define IDC_EDIT_BLOCKCOMMENT_FROM      1065

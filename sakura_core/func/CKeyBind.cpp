@@ -807,7 +807,7 @@ static const WORD SakuraDefaultKeyBindTable[][8] = {
 	/* 特殊キー */
 	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
 	{	F_INDENT_TAB,		F_UNINDENT_TAB,		F_NEXTWINDOW,				F_PREVWINDOW,		F_0,					F_0,				F_0,					F_0				},	// "Tab"
-	{	F_0,				F_0,				F_0,						F_0,				F_PROPERTY_FILE,		F_0,				F_0,					F_0				},	// "Enter"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Enter"
 	{	F_CANCEL_MODE,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Esc"
 	{	F_DELETE_BACK,		F_0,				F_WordDeleteToStart,		F_0,				F_0,					F_0,				F_0,					F_0				},	// "BkSp"
 	{	F_CHGMOD_INS,		F_PASTE,			F_COPY,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Ins"

@@ -357,7 +357,6 @@
     <ClInclude Include="..\sakura_core\dlg\CDlgJump.h" />
     <ClInclude Include="..\sakura_core\dlg\CDlgOpenFile.h" />
     <ClInclude Include="..\sakura_core\dlg\CDlgPrintSetting.h" />
-    <ClInclude Include="..\sakura_core\dlg\CDlgProperty.h" />
     <ClInclude Include="..\sakura_core\dlg\CDlgReplace.h" />
     <ClInclude Include="..\sakura_core\dlg\CDlgSetCharSet.h" />
     <ClInclude Include="..\sakura_core\dlg\CDlgTagJumpList.h" />
@@ -730,7 +729,6 @@
     <ClCompile Include="..\sakura_core\dlg\CDlgJump.cpp" />
     <ClCompile Include="..\sakura_core\dlg\CDlgOpenFile.cpp" />
     <ClCompile Include="..\sakura_core\dlg\CDlgPrintSetting.cpp" />
-    <ClCompile Include="..\sakura_core\dlg\CDlgProperty.cpp" />
     <ClCompile Include="..\sakura_core\dlg\CDlgReplace.cpp" />
     <ClCompile Include="..\sakura_core\dlg\CDlgSetCharSet.cpp" />
     <ClCompile Include="..\sakura_core\dlg\CDlgTagJumpList.cpp" />

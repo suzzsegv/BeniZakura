@@ -51,7 +51,8 @@ void ShareData_IO_Sub_LogFont( CDataProfile& cProfile, const WCHAR* pszSecName,
  * 登録済みマクロリスト・キーワードヘルプ自動表示・タイプ別設定『キーワードヘルプ』・
  * MIGEMO前方／後方インクリメンタルサーチ・ファイル内容比較・DIFF差分表示 (画面あり／なし)・
  * 次の差分へ・前の差分へ・差分表示の全解除・Base64デコードして保存・uudecodeして保存・
- * Oracle SQL*Plusをアクティブ表示・Oracle SQL*Plusで実行の機能番号を判定する。これらの番号は、Funccode_x.hsrc に __REMOVED__ で始まる名前で
+ * Oracle SQL*Plusをアクティブ表示・Oracle SQL*Plusで実行・ファイルのプロパティの
+ * 機能番号を判定する。これらの番号は、Funccode_x.hsrc に __REMOVED__ で始まる名前で
  * 予約として残している。
  *
  *	@return true: 削除した機能の機能番号 / false: それ以外
@@ -77,6 +78,7 @@ static bool IsRemovedFunctionCode(
 	case __REMOVED__UUDECODE:
 	case __REMOVED__ACTIVATE_SQLPLUS:
 	case __REMOVED__PLSQL_COMPILE_ON_SQLPLUS:
+	case __REMOVED__PROPERTY_FILE:
 		return true;
 	}
 	return __REMOVED__USER_MACRO_FIRST <= functionCode && functionCode <= __REMOVED__USER_MACRO_LAST;
