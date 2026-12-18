@@ -73,7 +73,6 @@ class CRegexKeyword;///
 class CAutoMarkMgr; /// 2002/2/3 aroka ヘッダ軽量化 to here
 class CEditDoc;	//	2002/5/13 YAZAKI ヘッダ軽量化
 class CLayout;	//	2002/5/13 YAZAKI ヘッダ軽量化
-class CMigemo;	// 2004.09.14 isearch
 struct SColorStrategyInfo;
 
 // struct DispPos; //	誰かがincludeしてます
@@ -430,7 +429,6 @@ public:
 
 private:
 	/* インクリメンタルサーチ */ 
-	//2004.10.24 isearch migemo
 	void ISearchEnter( int mode, ESearchDirection direction);
 	void ISearchExit();
 	void ISearchExec(DWORD wChar);
@@ -689,7 +687,6 @@ public:
 	CAutoMarkMgr*	m_cHistory;	//	Jump履歴
 	CRegexKeyword*	m_cRegexKeyword;	//@@@ 2001.11.17 add MIK
 	int				m_nMyIndex;	/* 分割状態 */
-	CMigemo*		m_pcmigemo;
 };
 
 

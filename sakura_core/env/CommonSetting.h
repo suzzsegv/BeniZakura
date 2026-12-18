@@ -437,9 +437,6 @@ struct CommonSetting_Helper
 	BOOL		m_bHokanKey_RIGHT;				// VK_RIGHT		補完決定キーが有効/無効
 	BOOL		m_bHokanKey_SPACE;				// VK_SPACE		補完決定キーが有効/無効 $$$ほぼ未使用
 
-	//migemo設定
-	WCHAR		m_szMigemoDll[_MAX_PATH];		// migemo dll
-	WCHAR		m_szMigemoDict[_MAX_PATH];		// migemo dict
 
 	//INI内設定のみ
 	int			m_bUseHokan;					// 入力補完機能を使用する

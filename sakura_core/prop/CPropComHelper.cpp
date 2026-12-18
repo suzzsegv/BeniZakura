@@ -38,9 +38,6 @@
 
 #include "StdAfx.h"
 #include "prop/CPropCommon.h"
-#include "dlg/CDlgOpenFile.h"
-#include "util/shell.h"
-#include "util/module.h"
 #include "sakura_rc.h"
 
 
@@ -90,48 +87,6 @@ INT_PTR CPropHelper::DispatchEvent(
 		case BN_CLICKED:
 			/* ダイアログデータの取得 Helper */
 			GetData( hwndDlg );
-			switch( wID ){
-			case IDC_BUTTON_OPENMDLL:	/* MIGEMODLL場所指定「参照...」ボタン */
-				{
-					CDlgOpenFile	cDlgOpenFile;
-					WCHAR			szPath[_MAX_PATH];
-					// 2003.06.23 Moca 相対パスは実行ファイルからのパス
-					// 2007.05.21 ryoji 相対パスは設定ファイルからのパスを優先
-					if( _IS_REL_PATH( m_Common.m_sHelper.m_szMigemoDll ) ){
-						GetInidirOrExedir( szPath, m_Common.m_sHelper.m_szMigemoDll, TRUE );
-					}else{
-						wcscpy( szPath, m_Common.m_sHelper.m_szMigemoDll );
-					}
-					/* ファイルオープンダイアログの初期化 */
-					cDlgOpenFile.Create(
-						G_AppInstance(),
-						hwndDlg,
-						L"*.dll",
-						szPath
-					);
-					if( cDlgOpenFile.DoModal_GetOpenFileName( szPath ) ){
-						wcscpy( m_Common.m_sHelper.m_szMigemoDll, szPath );
-						::DlgItem_SetText( hwndDlg, IDC_EDIT_MIGEMO_DLL, m_Common.m_sHelper.m_szMigemoDll );
-					}
-				}
-				return TRUE;
-			case IDC_BUTTON_OPENMDICT:	/* MigemoDict場所指定「参照...」ボタン */
-				{
-					WCHAR	szPath[_MAX_PATH];
-					/* 検索フォルダ */
-					// 2007.05.27 ryoji 相対パスは設定ファイルからのパスを優先
-					if( _IS_REL_PATH( m_Common.m_sHelper.m_szMigemoDict ) ){
-						GetInidirOrExedir( szPath, m_Common.m_sHelper.m_szMigemoDict, TRUE );
-					}else{
-						wcscpy( szPath, m_Common.m_sHelper.m_szMigemoDict );
-					}
-					if( SelectDir( hwndDlg, L"検索するフォルダを選んでください", szPath, szPath ) ){
-						wcscpy( m_Common.m_sHelper.m_szMigemoDict, szPath );
-						::DlgItem_SetText( hwndDlg, IDC_EDIT_MIGEMO_DICT, m_Common.m_sHelper.m_szMigemoDict );
-					}
-				}
-				return TRUE;
-			}
 			break;	/* BN_CLICKED */
 		}
 		break;	/* WM_COMMAND */
@@ -174,10 +129,6 @@ void CPropHelper::SetData( HWND hwndDlg )
 	::CheckDlgButton( hwndDlg, IDC_CHECK_m_bHokanKey_RETURN, m_Common.m_sHelper.m_bHokanKey_RETURN );	//VK_RETURN 補完決定キーが有効/無効
 	::CheckDlgButton( hwndDlg, IDC_CHECK_m_bHokanKey_TAB, m_Common.m_sHelper.m_bHokanKey_TAB );		//VK_TAB    補完決定キーが有効/無効
 	::CheckDlgButton( hwndDlg, IDC_CHECK_m_bHokanKey_RIGHT, m_Common.m_sHelper.m_bHokanKey_RIGHT );	//VK_RIGHT  補完決定キーが有効/無効
-
-	//migemo dict
-	::DlgItem_SetText( hwndDlg, IDC_EDIT_MIGEMO_DLL, m_Common.m_sHelper.m_szMigemoDll);
-	::DlgItem_SetText( hwndDlg, IDC_EDIT_MIGEMO_DICT, m_Common.m_sHelper.m_szMigemoDict);
 }
 
 
@@ -188,10 +139,6 @@ int CPropHelper::GetData( HWND hwndDlg )
 	m_Common.m_sHelper.m_bHokanKey_RETURN = ::IsDlgButtonChecked( hwndDlg, IDC_CHECK_m_bHokanKey_RETURN );//VK_RETURN 補完決定キーが有効/無効
 	m_Common.m_sHelper.m_bHokanKey_TAB = ::IsDlgButtonChecked( hwndDlg, IDC_CHECK_m_bHokanKey_TAB );		//VK_TAB    補完決定キーが有効/無効
 	m_Common.m_sHelper.m_bHokanKey_RIGHT = ::IsDlgButtonChecked( hwndDlg, IDC_CHECK_m_bHokanKey_RIGHT );	//VK_RIGHT  補完決定キーが有効/無効
-
-	//migemo dict
-	::DlgItem_GetText( hwndDlg, IDC_EDIT_MIGEMO_DLL, m_Common.m_sHelper.m_szMigemoDll, _countof( m_Common.m_sHelper.m_szMigemoDll ));
-	::DlgItem_GetText( hwndDlg, IDC_EDIT_MIGEMO_DICT, m_Common.m_sHelper.m_szMigemoDict, _countof( m_Common.m_sHelper.m_szMigemoDict ));
 
 	return TRUE;
 }

@@ -411,7 +411,6 @@
     <ClInclude Include="..\sakura_core\extmodule\CBregexp.h" />
     <ClInclude Include="..\sakura_core\extmodule\CBregexpDll2.h" />
     <ClInclude Include="..\sakura_core\extmodule\CDllHandler.h" />
-    <ClInclude Include="..\sakura_core\extmodule\CMigemo.h" />
     <ClInclude Include="..\sakura_core\print\CPrint.h" />
     <ClInclude Include="..\sakura_core\print\CPrintPreview.h" />
     <ClInclude Include="..\sakura_core\uiparts\CGraphics.h" />
@@ -813,7 +812,6 @@
     <ClCompile Include="..\sakura_core\extmodule\CBregexp.cpp" />
     <ClCompile Include="..\sakura_core\extmodule\CBregexpDll2.cpp" />
     <ClCompile Include="..\sakura_core\extmodule\CDllHandler.cpp" />
-    <ClCompile Include="..\sakura_core\extmodule\CMigemo.cpp" />
     <ClCompile Include="..\sakura_core\print\CPrint.cpp" />
     <ClCompile Include="..\sakura_core\print\CPrintPreview.cpp" />
     <ClCompile Include="..\sakura_core\uiparts\CGraphics.cpp" />

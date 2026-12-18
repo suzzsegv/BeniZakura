@@ -355,9 +355,7 @@ const EFunctionCode pnFuncList_Search[] = {	//Oct. 16, 2000 JEPRO 変数名変�
 	F_ISEARCH_NEXT	    ,   //前方インクリメンタルサーチ //2004.10.13 isearch
 	F_ISEARCH_PREV		,	//後方インクリメンタルサーチ //2004.10.13 isearch
 	F_ISEARCH_REGEXP_NEXT,	//前方正規表現インクリメンタルサーチ  //2004.10.13 isearch
-	F_ISEARCH_REGEXP_PREV,	//後方正規表現インクリメンタルサーチ  //2004.10.13 isearch
-	F_ISEARCH_MIGEMO_NEXT,	//前方MIGEMOインクリメンタルサーチ    //2004.10.13 isearch
-	F_ISEARCH_MIGEMO_PREV	//後方MIGEMOインクリメンタルサーチ    //2004.10.13 isearch
+	F_ISEARCH_REGEXP_PREV	//後方正規表現インクリメンタルサーチ  //2004.10.13 isearch
 };
 const int nFincList_Search_Num = _countof( pnFuncList_Search );	//Oct. 16, 2000 JEPRO 変数名変更(List4→List_Search)
 
@@ -884,8 +882,6 @@ bool IsFuncChecked( CEditDoc* pcEditDoc, DLLSHAREDATA*	pShareData, EFunctionCode
 	case F_ISEARCH_PREV:
 	case F_ISEARCH_REGEXP_NEXT:
 	case F_ISEARCH_REGEXP_PREV:
-	case F_ISEARCH_MIGEMO_NEXT:
-	case F_ISEARCH_MIGEMO_PREV:
 		return pcEditDoc->m_pcEditWnd->GetActiveView().IsISearchEnabled( nId );
 	case F_OUTLINE_TOGGLE: // 20060201 aroka アウトラインウィンドウ
 		// ToDo:ブックマークリストが出ているときもへこんでしまう。

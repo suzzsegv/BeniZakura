@@ -16,7 +16,6 @@
 #include "window/CEditWnd.h"
 #include "doc/CEditDoc.h"
 #include "doc/logic/CDocLine.h"
-#include "extmodule/CMigemo.h"
 #include "sakura_rc.h"
 
 /*!
@@ -50,8 +49,6 @@ void CEditView::TranslateCommand_isearch(
 		case F_ISEARCH_PREV:
 		case F_ISEARCH_REGEXP_NEXT:
 		case F_ISEARCH_REGEXP_PREV:
-		case F_ISEARCH_MIGEMO_NEXT:
-		case F_ISEARCH_MIGEMO_PREV:
 			break;
 
 		//以下の機能のとき、インクリメンタルサーチ中は検索文字入力として処理
@@ -124,12 +121,6 @@ bool CEditView::ProcessCommand_isearch(
 		case F_ISEARCH_REGEXP_PREV:
 			ISearchEnter(2,SEARCH_BACKWARD);	//後方正規表現インクリメンタルサーチ  //2004.10.13 isearch
 			return true;
-		case F_ISEARCH_MIGEMO_NEXT:
-			ISearchEnter(3,SEARCH_FORWARD);	//前方MIGEMOインクリメンタルサーチ    //2004.10.13 isearch
-			return true;
-		case F_ISEARCH_MIGEMO_PREV:
-			ISearchEnter(3,SEARCH_BACKWARD); //後方MIGEMOインクリメンタルサーチ    //2004.10.13 isearch
-			return true;
 	}
 	return false;
 }
@@ -137,13 +128,12 @@ bool CEditView::ProcessCommand_isearch(
 /*!
 	インクリメンタルサーチモードに入る
 
-	@param mode [in] 検索方法 1:通常, 2:正規表現, 3:MIGEMO
+	@param mode [in] 検索方法 1:通常, 2:正規表現
 	@param direction [in] 検索方向 0:後方(上方), 1:前方(下方)
 
 	@author isearch
 	@date 2011.12.15 Moca m_sCurSearchOption/m_sSearchOptionと同期をとる
 	@date 2012.10.11 novice m_sCurSearchOption/m_sSearchOptionの同期をswitchの前に変更
-	@date 2012.10.11 novice MIGEMOの処理をcase内に移動
 */
 void CEditView::ISearchEnter( int mode, ESearchDirection direction)
 {
@@ -181,35 +171,6 @@ void CEditView::ISearchEnter( int mode, ESearchDirection direction)
 				m_sCurSearchOption.bRegularExp = true;
 				m_sCurSearchOption.bLoHiCase = false;
 				//SendStatusMessage(L"[RegExp] I-Search: ");
-				break;
-			case 3: // MIGEMOインクリメンタルサーチ
-				if (!m_CurRegexp.IsAvailable()){
-					WarningBeep();
-					SendStatusMessage(L"正規表現ライブラリが使用できません。");
-					return;
-				}
-				if(m_pcmigemo==NULL){
-					m_pcmigemo = CMigemo::getInstance();
-					m_pcmigemo->InitDll();
-				}
-				//migemo dll チェック
-				//	Jan. 10, 2005 genta 設定変更で使えるようになっている
-				//	可能性があるので，使用可能でなければ一応初期化を試みる
-				if ( !m_pcmigemo->IsAvailable() && DLL_SUCCESS != m_pcmigemo->InitDll() ){
-					WarningBeep();
-					SendStatusMessage(L"MIGEMO.DLLが使用できません。");
-					return;
-				}
-				m_pcmigemo->migemo_load_all();
-				if (m_pcmigemo->migemo_is_enable()) {
-					m_sCurSearchOption.bRegularExp = true;
-					m_sCurSearchOption.bLoHiCase = false;
-					//SendStatusMessage(L"[MIGEMO] I-Search: ");
-				}else{
-					WarningBeep();
-					SendStatusMessage(L"MIGEMOは使用できません。 ");
-					return;
-				}
 				break;
 		}
 		
@@ -518,21 +479,6 @@ void CEditView::ISearchWordMake(void)
 		/* 検索パターンのコンパイル */
 		m_CurRegexp.Compile(m_strCurSearchKey.c_str() , nFlag );
 		break;
-	case 3: // MIGEMOインクリメンタルサーチ
-		if( !InitRegexp( this->GetHwnd(), m_CurRegexp, true ) ){
-			return ;
-		}
-		nFlag |= m_sCurSearchOption.bLoHiCase ? CBregexp::optCaseSensitive : 0;
-
-		{
-			//migemoで捜す
-			std::wstring strMigemoWord = m_pcmigemo->migemo_query_w(m_strCurSearchKey.c_str());
-			
-			/* 検索パターンのコンパイル */
-			m_CurRegexp.Compile(strMigemoWord.c_str(), nFlag );
-
-		}
-		break;
 	}
 }
 
@@ -556,9 +502,6 @@ void CEditView::ISearchSetStatusMsg(CNativeW* msg) const
 		break;
 	case 2 :
 		msg->SetString(L"[RegExp] I-Search" );
-		break;
-	case 3 :
-		msg->SetString(L"[Migemo] I-Search" );
 		break;
 	default:
 		msg->SetString(L"");
@@ -597,10 +540,6 @@ bool CEditView::IsISearchEnabled(int nCommand) const
 		return m_nISearchMode == 2 && m_nISearchDirection == 1;
 	case F_ISEARCH_REGEXP_PREV:
 		return m_nISearchMode == 2 && m_nISearchDirection == 0;
-	case F_ISEARCH_MIGEMO_NEXT:
-		return m_nISearchMode == 3 && m_nISearchDirection == 1;
-	case F_ISEARCH_MIGEMO_PREV:
-		return m_nISearchMode == 3 && m_nISearchDirection == 0;
 	}
 	return false;
 }

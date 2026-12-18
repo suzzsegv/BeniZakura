@@ -48,8 +48,8 @@ void ShareData_IO_Sub_LogFont( CDataProfile& cProfile, const WCHAR* pszSecName,
  * IsRemovedFunctionCode - 削除した機能の機能番号かどうかを返す
  *
  * 既存の ini に数値で残っている、名前を指定してマクロ実行・登録マクロ 0～49・
- * 登録済みマクロリスト・キーワードヘルプ自動表示・タイプ別設定『キーワードヘルプ』の
- * 機能番号を判定する。これらの番号は、Funccode_x.hsrc に __REMOVED__ で始まる名前で
+ * 登録済みマクロリスト・キーワードヘルプ自動表示・タイプ別設定『キーワードヘルプ』・
+ * MIGEMO前方／後方インクリメンタルサーチの機能番号を判定する。これらの番号は、Funccode_x.hsrc に __REMOVED__ で始まる名前で
  * 予約として残している。
  *
  *	@return true: 削除した機能の機能番号 / false: それ以外
@@ -63,6 +63,8 @@ static bool IsRemovedFunctionCode(
 	case __REMOVED__USER_MACRO_LIST:
 	case __REMOVED__TOGGLE_KEYWORD_SEARCH:
 	case __REMOVED__TYPE_KEYWORD_HELP:
+	case __REMOVED__ISEARCH_MIGEMO_NEXT:
+	case __REMOVED__ISEARCH_MIGEMO_PREVIOUS:
 		return true;
 	}
 	return __REMOVED__USER_MACRO_FIRST <= functionCode && functionCode <= __REMOVED__USER_MACRO_LAST;
@@ -580,8 +582,6 @@ void CShareData_IO::ShareData_IO_Common( CDataProfile& cProfile )
 	cProfile.IOProfileData( pszSecName, LTEXT("bBackUpPathAdvanced")	, common.m_sBackup.m_bBackUpPathAdvanced );	/* 20051107 aroka */
 	cProfile.IOProfileData( pszSecName, LTEXT("szBackUpPathAdvanced")	, common.m_sBackup.m_szBackUpPathAdvanced );	/* 20051107 aroka */
 	cProfile.IOProfileData_WrapInt( pszSecName, LTEXT("nFileShareMode")			, common.m_sFile.m_nFileShareMode );
-	cProfile.IOProfileData( pszSecName, LTEXT("szMigemoDll"), MakeStringBufferW(common.m_sHelper.m_szMigemoDll) );
-	cProfile.IOProfileData( pszSecName, LTEXT("szMigemoDict"), MakeStringBufferW(common.m_sHelper.m_szMigemoDict) );
 	
 	
 	cProfile.IOProfileData( pszSecName, LTEXT("nMRUArrNum_MAX")			, common.m_sGeneral.m_nMRUArrNum_MAX );
