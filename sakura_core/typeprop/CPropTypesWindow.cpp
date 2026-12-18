@@ -194,8 +194,6 @@ void CPropTypesWindow::SetData( HWND hwndDlg )
 		int i;
 		HWND hCombo;
 
-		// 「自動認識時にCESU-8を優先」m_Types.m_encoding.m_bPriorCesu8 をチェック
-		::CheckDlgButton( hwndDlg, IDC_CHECK_PRIOR_CESU8, m_Types.m_encoding.m_bPriorCesu8 );
 
 		// デフォルトコードタイプのコンボボックス設定
 		int		nSel= 0;
@@ -341,8 +339,6 @@ int CPropTypesWindow::GetData( HWND hwndDlg )
 		int i;
 		HWND hCombo;
 
-		// m_Types.m_bPriorCesu8 を設定
-		m_Types.m_encoding.m_bPriorCesu8 = ::IsDlgButtonChecked( hwndDlg, IDC_CHECK_PRIOR_CESU8 ) != 0;
 
 		// m_Types.eDefaultCodetype を設定
 		hCombo = ::GetDlgItem( hwndDlg, IDC_COMBO_DEFAULT_CODETYPE );

@@ -102,7 +102,6 @@ const EFunctionCode pnFuncList_File[] = {	//Oct. 16, 2000 JEPRO 変数名変更(
 	F_FILE_REOPEN_UNICODE	,//Unicodeで開き直す
 	F_FILE_REOPEN_UNICODEBE	,//UnicodeBEで開き直す
 	F_FILE_REOPEN_UTF8		,//UTF-8で開き直す
-	F_FILE_REOPEN_CESU8		,//CESU-8で開き直す
 	F_FILE_EXCLUSIVE_LOCK,
 	F_FILE_SHARE_LOCK,
 	F_FILE_UNLOCK,
@@ -800,7 +799,6 @@ bool IsFuncChecked( CEditDoc* pcEditDoc, DLLSHAREDATA*	pShareData, EFunctionCode
 	case F_FILE_REOPEN_UNICODE:		return CODE_UNICODE == eDocCode;
 	case F_FILE_REOPEN_UNICODEBE:	return CODE_UNICODEBE == eDocCode;
 	case F_FILE_REOPEN_UTF8:		return CODE_UTF8 == eDocCode;
-	case F_FILE_REOPEN_CESU8:		return CODE_CESU8 == eDocCode;
 	case F_RECKEYMACRO:	/* キーマクロの記録開始／終了 */
 		if( pShareData->m_sFlags.m_bRecordingKeyMacro ){	/* キーボードマクロの記録中 */
 			if( pShareData->m_sFlags.m_hwndRecordingKeyMacro == CEditWnd::getInstance()->GetHwnd() ){	/* キーボードマクロを記録中のウィンドウ */

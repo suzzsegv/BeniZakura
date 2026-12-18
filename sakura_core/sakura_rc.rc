@@ -691,7 +691,6 @@ BEGIN
     LTEXT           "文字コード(&C)",IDC_STATIC,8,49,46,8
     COMBOBOX        IDC_COMBO_DEFAULT_CODETYPE,57,47,52,57,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     CONTROL         "&BOM",IDC_CHECK_DEFAULT_BOM,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,114,48,30,10
-    CONTROL         "自動判別時にCESU-8 を優先する(&U)",IDC_CHECK_PRIOR_CESU8,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,8,63,135,10
     GROUPBOX        "デフォルトの文字コード",IDC_STATIC,3,22,145,58
     LTEXT           "ON/OFF状態(&M)",IDC_STATIC,169,34,55,8
     COMBOBOX        IDC_COMBO_IMESWITCH,232,32,61,80,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
@@ -910,7 +909,7 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,16,165,10
     CONTROL         "EUCで文字コード値をUnicodeで表示する(&E)",IDC_CHECK_DISP_UNICODE_IN_EUC,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,32,181,10
-    CONTROL         "UTF-8およびCESU-8をコードポイントで表示する(&8)",IDC_CHECK_DISP_UTF8_CODEPOINT,
+    CONTROL         "UTF-8をコードポイントで表示する(&8)",IDC_CHECK_DISP_UTF8_CODEPOINT,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,48,181,10
     CONTROL         "サロゲートペアをコードポイントで表示する(&P)",IDC_CHECK_DISP_SP_CODEPOINT,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,64,181,10
@@ -1820,7 +1819,6 @@ BEGIN
     F_FILE_REOPEN_UNICODE   "Unicodeで開き直す"
     F_FILE_REOPEN_UTF8      "UTF-8で開き直す"
     F_FILE_REOPEN_UNICODEBE "UnicodeBEで開き直す"
-    F_FILE_REOPEN_CESU8     "CESU-8で開き直す"
     F_FILE_REOPEN           "開き直す"
     F_FILESAVEALL           "すべて上書き保存"
     F_FILE_REOPEN_LATIN1    "Latin1で開き直す"

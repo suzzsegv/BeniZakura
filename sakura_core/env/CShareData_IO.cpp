@@ -53,7 +53,7 @@ void ShareData_IO_Sub_LogFont( CDataProfile& cProfile, const WCHAR* pszSecName,
  * 次の差分へ・前の差分へ・差分表示の全解除・Base64デコードして保存・uudecodeして保存・
  * Oracle SQL*Plusをアクティブ表示・Oracle SQL*Plusで実行・ファイルのプロパティ・
  * UTF-7で開き直す・UTF-7→SJISコード変換・SJIS→UTF-7コード変換・JISで開き直す・
- * E-Mail(JIS→SJIS)コード変換・SJIS→JISコード変換の機能番号を判定する。
+ * E-Mail(JIS→SJIS)コード変換・SJIS→JISコード変換・CESU-8で開き直すの機能番号を判定する。
  * これらの番号は、Funccode_x.hsrc に __REMOVED__ で始まる名前で予約として残している。
  *
  *	@return true: 削除した機能の機能番号 / false: それ以外
@@ -86,6 +86,7 @@ static bool IsRemovedFunctionCode(
 	case __REMOVED__FILE_REOPEN_UTF7:
 	case __REMOVED__CODECNV_UTF72SJIS:
 	case __REMOVED__CODECNV_SJIS2UTF7:
+	case __REMOVED__FILE_REOPEN_CESU8:
 		return true;
 	}
 	return __REMOVED__USER_MACRO_FIRST <= functionCode && functionCode <= __REMOVED__USER_MACRO_LAST;
@@ -1504,8 +1505,13 @@ void CShareData_IO::ShareData_IO_Type_One( CDataProfile& cProfile, int nType, co
 	cProfile.IOProfileData( pszSecName, LTEXT("bUseHokanByFile")		, types.m_bUseHokanByFile );
 	cProfile.IOProfileData( pszSecName, LTEXT("bUseHokanByKeyword")		, types.m_bUseHokanByKeyword );
 
-	cProfile.IOProfileData( pszSecName, LTEXT("bPriorCesu8")		, types.m_encoding.m_bPriorCesu8 );
 	cProfile.IOProfileData_WrapInt( pszSecName, LTEXT("eDefaultCodetype")	, types.m_encoding.m_eDefaultCodetype );
+	if( cProfile.IsReadingMode() ){
+		// 削除した文字コード (CESU-8 など) や、デフォルトになれない文字コードのときは、既定の文字コードにする
+		if( !CCodeTypeName( types.m_encoding.m_eDefaultCodetype ).CanDefault() ){
+			types.m_encoding.m_eDefaultCodetype = CODE_DEFAULT;
+		}
+	}
 	cProfile.IOProfileData_WrapInt( pszSecName, LTEXT("eDefaultEoltype")	, types.m_encoding.m_eDefaultEoltype );
 	cProfile.IOProfileData( pszSecName, LTEXT("bDefaultBom")		, types.m_encoding.m_bDefaultBom );
 

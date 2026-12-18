@@ -138,7 +138,6 @@ void _DefaultConfig(STypeConfig* pType)
 	pType->m_bUseHokanByKeyword = true;			// 強調キーワードから入力補完
 
 	// 文字コード設定
-	pType->m_encoding.m_bPriorCesu8 = false;
 	pType->m_encoding.m_eDefaultCodetype = CODE_DEFAULT;
 	pType->m_encoding.m_eDefaultEoltype = EOL_LF;
 	pType->m_encoding.m_bDefaultBom = false;

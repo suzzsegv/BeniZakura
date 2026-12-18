@@ -249,22 +249,6 @@ inline bool IsUtf16SurrogLow( const wchar_t wc ){
 //	return ( 0xdc00 <= wc && wc <= 0xdfff );
 	return ( (static_cast<unsigned short>(wc) & 0xfc00) == 0xdc00 );
 }
-//! UtF-8版 上位サロゲートか
-inline bool IsUtf8SurrogHi( const char* pS ) {
-	const unsigned char* ps = reinterpret_cast<const unsigned char*>( pS );
-	if( (ps[0] & 0xff) == 0xed && (ps[1] & 0xf0) == 0xa0 ){
-		return true;
-	}
-	return false;
-}
-//! UtF-8版 下位サロゲートか
-inline bool IsUtf8SurrogLow( const char* pS ) {
-	const unsigned char* ps = reinterpret_cast<const unsigned char*>( pS );
-	if( (ps[0] & 0xff) == 0xed && (ps[1] & 0xf0) == 0xb0 ){
-		return true;
-	}
-	return false;
-}
 inline bool IsBinaryOnSurrogate( const wchar_t wc ){
 	int wc_ = wc;
 	return ( 0xdc00 <= wc_ && wc_ <= 0xdcff );
@@ -311,13 +295,6 @@ inline int GuessUtf8Charsz( const char uc_ ){
 	if( (uc & 0xf8) == 0xf0 ){ return 4; }
 	return 1;
 }
-//! CESU-8 の文字長を推測
-inline int GuessCesu8Charsz( const char uc_ ){
-	unsigned char uc = uc_;
-	if( (uc & 0xe0) == 0xc0 ){ return 2; }
-	if( (uc & 0xf0) == 0xe0 ){ return 6; }
-	return 1;
-}
 //! EUCJP の文字長を推測
 inline int GuessEucjpCharsz( const char uc_ ){
 	unsigned char uc = uc_;
@@ -343,7 +320,6 @@ inline int CheckUtf16beChar( const wchar_t* p, const int n, ECharSet* e, const i
 
 int CheckUtf8Char( const char*, const int, ECharSet*, const bool bAllow4byteCode, const int nOption );
 int CheckUtf8Char2( const char*, const int, ECharSet*, const bool bAllow4byteCode, const int nOption );
-int CheckCesu8Char( const char*, const int, ECharSet*, const int nOption );
 
 #endif /* SAKURA_CODECHECKER_A8F89832_50E1_4F5F_9306_467062C9E3679_H_ */
 /*[EOF]*/

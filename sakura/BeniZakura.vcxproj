@@ -162,7 +162,6 @@
     <ClInclude Include="..\sakura_core\apiwrap\CommonControl.h" />
     <ClInclude Include="..\sakura_core\apiwrap\StdApi.h" />
     <ClInclude Include="..\sakura_core\apiwrap\StdControl.h" />
-    <ClInclude Include="..\sakura_core\charset\CCesu8.h" />
     <ClInclude Include="..\sakura_core\charset\CCodeBase.h" />
     <ClInclude Include="..\sakura_core\charset\CCodeFactory.h" />
     <ClInclude Include="..\sakura_core\charset\CCodeMediator.h" />
@@ -483,7 +482,6 @@
     <ClCompile Include="..\sakura_core\CWriteManager.cpp" />
     <ClCompile Include="..\sakura_core\apiwrap\StdApi.cpp" />
     <ClCompile Include="..\sakura_core\apiwrap\StdControl.cpp" />
-    <ClCompile Include="..\sakura_core\charset\CCesu8.cpp" />
     <ClCompile Include="..\sakura_core\charset\CCodeBase.cpp" />
     <ClCompile Include="..\sakura_core\charset\CCodeFactory.cpp" />
     <ClCompile Include="..\sakura_core\charset\CCodeMediator.cpp" />

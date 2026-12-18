@@ -57,20 +57,20 @@
 	連続させている。
 
 	CODE_SJIS と CODE_UTF8 が同ポイントの第一候補になる可能性があるため、
-	CODE_UTF8, CODE_CESU8 を優先的にしている。つまり、SJIS と UTF-8系(UTF-8 と CESU-8) が
-	同ポイントになった場合は、必ず UTF=8系 を優先させるようにする。
+	CODE_UTF8 を優先的にしている。つまり、SJIS と UTF-8 が
+	同ポイントになった場合は、必ず UTF-8 を優先させるようにする。
 */
 static const int gm_aMbcPriority[] =
 {
-	2,			//CODE_SJIS
+	1,			//CODE_SJIS
 	INT_MAX,	//__REMOVED__CODE_JIS
-	3,			//CODE_EUC
+	2,			//CODE_EUC
 	INT_MAX,	//CODE_UNICODE
 	0,			//CODE_UTF8
 	INT_MAX,	//__REMOVED__CODE_UTF7
 	INT_MAX,	//CODE_UNICODEBE
-	1,			//CODE_CESU8
-	4,			//CODE_LATIN1
+	INT_MAX,	//__REMOVED__CODE_CESU8
+	3,			//CODE_LATIN1
 };
 
 
@@ -357,46 +357,6 @@ void CESI::GetEncodingInfo_utf8( const char* pS, const int nLen )
 
 
 /*!
-	CESU-8 の文字コード判定情報を収集する
-*/
-void CESI::GetEncodingInfo_cesu8( const char* pS, const int nLen )
-{
-	const char *pr, *pr_end;
-	int nillbytes, num_of_cesu8_encoded_bytes;
-	int nret;
-	ECharSet echarset;
-
-	if( nLen < 1 || pS == NULL ){
-		SetEvaluation( CODE_CESU8, 0, 0 );
-		return;
-	}
-
-	nillbytes = 0;
-	num_of_cesu8_encoded_bytes = 0;
-	pr = pS;
-	pr_end = pS + nLen;
-
-	for( ; 0 != (nret = CheckCesu8Char(pr, pr_end-pr, &echarset, 0)); pr += nret ){
-		if( echarset != CHARSET_BINARY ){
-			if( 1 < nret ){
-				num_of_cesu8_encoded_bytes += nret;
-			}
-		}else{
-			if( pr_end - pr < GuessCesu8Charsz(pr[0]) ){ break; }
-			nillbytes += nret;
-		}
-	}
-
-	SetEvaluation( CODE_CESU8,
-		num_of_cesu8_encoded_bytes,
-		num_of_cesu8_encoded_bytes - nillbytes );
-
-	return;
-}
-
-
-
-/*!
 	Latin1(欧文, Windows-1252)の文字コード判定情報を収集する
 
 	@note
@@ -556,13 +516,11 @@ void CESI::ScanCode( const char* pS, const int nLen )
 	GetEncodingInfo_sjis( pS, nLen );
 	GetEncodingInfo_eucjp( pS, nLen );
 	GetEncodingInfo_utf8( pS, nLen );
-	GetEncodingInfo_cesu8( pS, nLen );
 	GetEncodingInfo_latin1( pS, nLen );
 	GetEncodingInfo_uni( pS, nLen );
 	SortMBCInfo();
 
 	GuessEucOrSjis();  // EUC か SJIS かを判定
-	GuessUtf8OrCesu8(); // UTF-8 か CESU-8 かを判定
 
 	GuessUtf16Bom();   // UTF-16 の BOM を判定
 }
@@ -627,35 +585,6 @@ void CESI::GuessEucOrSjis( void )
 		}
 	}
 }
-
-
-/*!
-	UTF-8 と CESU-8 の紛らわしさを解消する
-
-	m_bCesu8Flag が TRUE のとき CESU-8, FALSE のとき UTF-8
-*/
-void CESI::GuessUtf8OrCesu8( void )
-{
-	if( IsAmbiguousUtf8AndCesu8()
-	 && m_pEncodingConfig->m_bPriorCesu8 ){
-		int i;
-		for( i = 0; i < 2; ++i ){
-			if( m_apMbcInfo[i]->eCodeID == CODE_CESU8 ){
-				break;
-			}
-		}
-		if( i == 1 ){
-			MBCODE_INFO* ptemp;
-			ptemp = m_apMbcInfo[0];
-			m_apMbcInfo[0] = m_apMbcInfo[1];
-			m_apMbcInfo[1] = ptemp;
-		}
-	}
-}
-
-
-
-
 
 
 #ifdef _DEBUG

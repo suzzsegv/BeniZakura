@@ -139,7 +139,6 @@ protected:
 	void GetEncodingInfo_sjis( const char *, const int );
 	void GetEncodingInfo_eucjp( const char *, const int );
 	void GetEncodingInfo_utf8( const char *, const int );
-	void GetEncodingInfo_cesu8( const char *, const int );
 	void GetEncodingInfo_uni( const char *, const int );
 	void GetEncodingInfo_latin1( const char *, const int );
 
@@ -152,9 +151,9 @@ public:
 	//
 	//	**** マルチバイト判定関係の変数その他
 	//
-	static const int NUM_OF_MBCODE = (CODE_CODEMAX - 4);	// UNICODE, UNICODEBE, UTF7, JIS を除く
-	MBCODE_INFO m_aMbcInfo[NUM_OF_MBCODE];   //!< SJIS, EUCJP, UTF8, CESU8, LATIN1 情報（優先度に従って格納される）
-	MBCODE_INFO* m_apMbcInfo[NUM_OF_MBCODE]; //!< 評価順にソートされた SJIS, EUCJP, UTF8, CESU8, LATIN1 の情報
+	static const int NUM_OF_MBCODE = (CODE_CODEMAX - 5);	// UNICODE, UNICODEBE, UTF7, JIS, CESU8 を除く
+	MBCODE_INFO m_aMbcInfo[NUM_OF_MBCODE];   //!< SJIS, EUCJP, UTF8, LATIN1 情報（優先度に従って格納される）
+	MBCODE_INFO* m_apMbcInfo[NUM_OF_MBCODE]; //!< 評価順にソートされた SJIS, EUCJP, UTF8, LATIN1 の情報
 	int m_nMbcSjisHankata;                   //!< SJIS 半角カタカナのバイト数
 	int m_nMbcEucZenHirakata;                //!< EUC 全角ひらがなカタカナのバイト数
 	int m_nMbcEucZen;                        //!< EUC 全角のバイト数
@@ -175,22 +174,9 @@ public:
 		return false;
 	}
 
-	//! SJIS と UTF-8 が候補のトップ2に上がっているかどうか
-	bool IsAmbiguousUtf8AndCesu8( void ){
-		// UTF-8 と SJIS がトップ2に上がった時
-		// かつ、UTF-8 と SJIS のポイント数が同数のとき
-		if( (m_apMbcInfo[0]->eCodeID == CODE_UTF8 && m_apMbcInfo[1]->eCodeID == CODE_CESU8
-		     || m_apMbcInfo[1]->eCodeID == CODE_UTF8 && m_apMbcInfo[0]->eCodeID == CODE_CESU8)
-		 && m_apMbcInfo[0]->nPoints == m_apMbcInfo[1]->nPoints
-		){
-			return true;
-		}
-		return false;
-	}
 
 protected:
 	void GuessEucOrSjis( void );	//!< EUC か SJIS かを判定
-	void GuessUtf8OrCesu8( void );	//!< UTF-8 か CESU-8 かを判定
 public:
 	//
 	// 	**** UTF-16 判定関係の変数その他

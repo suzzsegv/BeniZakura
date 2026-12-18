@@ -22,9 +22,8 @@ void CUtf8::GetBom(CMemory* pcmemBom)
 /*!
 	UTF-8 → Unicode 実装
 
-	@param[in] bCESU8Mode CESU-8 を処理する場合 true
 */
-int CUtf8::Utf8ToUni( const char* pSrc, const int nSrcLen, wchar_t* pDst, bool bCESU8Mode )
+int CUtf8::Utf8ToUni( const char* pSrc, const int nSrcLen, wchar_t* pDst )
 {
 	const unsigned char *pr, *pr_end;
 	unsigned short *pw;
@@ -42,18 +41,14 @@ int CUtf8::Utf8ToUni( const char* pSrc, const int nSrcLen, wchar_t* pDst, bool b
 	for( ; ; ){
 
 		// 文字をチェック
-		if( bCESU8Mode != true ){
-			nclen = CheckUtf8Char( reinterpret_cast<const char*>(pr), pr_end-pr, &echarset, true, 0 );
-		}else{
-			nclen = CheckCesu8Char( reinterpret_cast<const char*>(pr), pr_end-pr, &echarset, 0 );
-		}
+		nclen = CheckUtf8Char( reinterpret_cast<const char*>(pr), pr_end-pr, &echarset, true, 0 );
 		if( nclen < 1 ){
 			break;
 		}
 
 		// 変換
 		if( echarset != CHARSET_BINARY ){
-			pw += _Utf8ToUni_char( pr, nclen, pw, bCESU8Mode );
+			pw += _Utf8ToUni_char( pr, nclen, pw );
 			pr += nclen;
 		}else{
 			if( nclen != 1 ){	// 保護コード
@@ -71,7 +66,7 @@ int CUtf8::Utf8ToUni( const char* pSrc, const int nSrcLen, wchar_t* pDst, bool b
 
 //! UTF-8→Unicodeコード変換
 // 2007.08.13 kobake 作成
-EConvertResult CUtf8::_UTF8ToUnicode( CMemory* pMem, bool bCESU8Mode )
+EConvertResult CUtf8::UTF8ToUnicode( CMemory* pMem )
 {
 	// エラー状態
 	bool bError = false;
@@ -96,7 +91,7 @@ EConvertResult CUtf8::_UTF8ToUnicode( CMemory* pMem, bool bCESU8Mode )
 	}
 
 	// 変換
-	int nDstLen = Utf8ToUni( psrc, nsrclen, pDst, bCESU8Mode );
+	int nDstLen = Utf8ToUni( psrc, nsrclen, pDst );
 
 	// pMem を更新
 	pMem->SetRawData( pDst, nDstLen*sizeof(wchar_t) );
@@ -121,9 +116,8 @@ EConvertResult CUtf8::_UTF8ToUnicode( CMemory* pMem, bool bCESU8Mode )
 /*!
 	Unicode -> UTF-8 実装
 
-	@param[in] bCESU8Mode CESU-8 を処理する場合 true
 */
-int CUtf8::UniToUtf8( const wchar_t* pSrc, const int nSrcLen, char* pDst, bool* pbError, bool bCESU8Mode )
+int CUtf8::UniToUtf8( const wchar_t* pSrc, const int nSrcLen, char* pDst, bool* pbError )
 {
 	const unsigned short* pr = reinterpret_cast<const unsigned short*>(pSrc);
 	const unsigned short* pr_end = reinterpret_cast<const unsigned short*>(pSrc+nSrcLen);
@@ -146,7 +140,7 @@ int CUtf8::UniToUtf8( const wchar_t* pSrc, const int nSrcLen, char* pDst, bool* 
 			nclen = 1;
 		}
 		if( echarset != CHARSET_BINARY ){
-			pw += _UniToUtf8_char( pr, nclen, pw, bCESU8Mode );
+			pw += _UniToUtf8_char( pr, nclen, pw );
 			pr += nclen;
 		}else{
 			if(  nclen == 1 && IsBinaryOnSurrogate(static_cast<wchar_t>(*pr)) ){
@@ -170,7 +164,7 @@ int CUtf8::UniToUtf8( const wchar_t* pSrc, const int nSrcLen, char* pDst, bool* 
 
 
 //! コード変換 Unicode→UTF-8
-EConvertResult CUtf8::_UnicodeToUTF8( CMemory* pMem, bool bCesu8Mode )
+EConvertResult CUtf8::UnicodeToUTF8( CMemory* pMem )
 {
 	// エラー状態
 	bool bError = false;
@@ -192,7 +186,7 @@ EConvertResult CUtf8::_UnicodeToUTF8( CMemory* pMem, bool bCesu8Mode )
 	}
 
 	// 変換
-	int nDstLen = UniToUtf8( pSrc, nSrcLen, pDst, &bError, bCesu8Mode );
+	int nDstLen = UniToUtf8( pSrc, nSrcLen, pDst, &bError );
 
 	// pMem を更新
 	pMem->SetRawData( pDst, nDstLen );
@@ -208,7 +202,7 @@ EConvertResult CUtf8::_UnicodeToUTF8( CMemory* pMem, bool bCesu8Mode )
 }
 
 // 文字コード表示用	UNICODE → Hex 変換	2008/6/21 Uchi
-EConvertResult CUtf8::_UnicodeToHex(const wchar_t* cSrc, const int iSLen, WCHAR* pDst, const CommonSetting_Statusbar* psStatusbar, const bool bCESUMode)
+EConvertResult CUtf8::UnicodeToHex(const wchar_t* cSrc, const int iSLen, WCHAR* pDst, const CommonSetting_Statusbar* psStatusbar)
 {
 	CMemory	cBuff;
 	EConvertResult	res;
@@ -233,13 +227,8 @@ EConvertResult CUtf8::_UnicodeToHex(const wchar_t* cSrc, const int iSLen, WCHAR*
 		}
 	}
 
-	// UTF-8/CESU-8 変換
-	if (bCESUMode != true) {
-		res = UnicodeToUTF8(&cBuff);
-	}
-	else {
-		res = UnicodeToCESU8(&cBuff);
-	}
+	// UTF-8 変換
+	res = UnicodeToUTF8(&cBuff);
 	if (res != RESULT_COMPLETE) {
 		return res;
 	}
