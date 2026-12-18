@@ -759,7 +759,6 @@ static const WORD BenizakuraDefaultKeyBindTable[][8] = {
 };
 static_assert( _countof( BenizakuraDefaultKeyBindTable ) == _countof( DefaultKeyTable ), "DefaultKeyTable と行数が異なります" );
 
-#define _SQL_RUN F_PLSQL_COMPILE_ON_SQLPLUS
 #define _COPYWITHLINENUM F_COPYLINESWITHLINENUMBER
 
 static const WORD SakuraDefaultKeyBindTable[][8] = {
@@ -789,8 +788,8 @@ static const WORD SakuraDefaultKeyBindTable[][8] = {
 	{	F_CUT,				F_0,				F_TOUPPER,					F_0,				F_CODECNV_UTF72SJIS,	F_CODECNV_SJIS2UTF7,F_FILE_REOPEN_UTF7,		F_0				},	// "F7"
 	{	F_COPY,				F_COPY_CRLF,		F_TOHANKAKU,				F_0,				F_CODECNV_UTF82SJIS,	F_CODECNV_SJIS2UTF8,F_FILE_REOPEN_UTF8,		F_0				},	// "F8"
 	{	F_PASTE,			F_PASTEBOX,			F_TOZENKAKUKATA,			F_0,				F_CODECNV_UNICODE2SJIS,	F_0,				F_FILE_REOPEN_UNICODE,	F_0				},	// "F9"
-	{	_SQL_RUN,			F_DUPLICATELINE,	F_TOZENKAKUHIRA,			F_0,				F_CODECNV_EUC2SJIS,		F_CODECNV_SJIS2EUC,	F_FILE_REOPEN_EUC,		F_0				},	// "F10"
-	{	F_OUTLINE,			F_ACTIVATE_SQLPLUS,	F_HANKATATOZENKATA,			F_0,				F_CODECNV_EMAIL,		F_CODECNV_SJIS2JIS,	F_FILE_REOPEN_JIS,		F_0				},	// "F11"
+	{	F_0,				F_DUPLICATELINE,	F_TOZENKAKUHIRA,			F_0,				F_CODECNV_EUC2SJIS,		F_CODECNV_SJIS2EUC,	F_FILE_REOPEN_EUC,		F_0				},	// "F10"
+	{	F_OUTLINE,			F_0,				F_HANKATATOZENKATA,			F_0,				F_CODECNV_EMAIL,		F_CODECNV_SJIS2JIS,	F_FILE_REOPEN_JIS,		F_0				},	// "F11"
 	{	F_TAGJUMP,			F_TAGJUMPBACK,		F_HANKATATOZENHIRA,			F_0,				F_CODECNV_AUTO2SJIS,	F_0,				F_FILE_REOPEN_SJIS,		F_0				},	// "F12"
 	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F13"
 	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F14"

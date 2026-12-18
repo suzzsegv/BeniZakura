@@ -47,7 +47,6 @@
 //Feb.  9, 2001 jepro  F_OPEN_HHPP「.cまたは.cppと同名の.hを開く」から変更
 //Feb.  9, 2001 jepro  F_OPEN_CCPP「.hと同名の.c(なければ.cpp)を開く」から変更
 //Feb.  7, 2001 JEPRO  F_OPEN_HfromtoC 追加
-//Sep. 17, 2000 jepro  F_PLSQL_COMPILE_ON_SQLPLUS 説明の「コンパイル」を「実行」に統一
 //Dec. 27, 2000 JEPRO  F_EXITALL追加
 //2007.09.02 kobake パラメータがwchar_tで来ることを示唆するよう、名前を F_CHAR から F_WCHAR に変更
 //2001.12.03 hor    F_LTRIM
