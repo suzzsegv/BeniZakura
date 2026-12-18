@@ -607,8 +607,6 @@
 #define IDC_BUTTON_EXPAND               1595
 #define IDC_BUTTON_COLLAPSE             1596
 #define IDC_BUTTON_CHECK                1597
-#define IDC_CHECK_EXT_RMENU             1598
-#define IDC_CHECK_EXT_DBLCLICK          1599
 #define IDC_COMBO_DEFAULT_EOLTYPE       1600
 #define IDC_CHECK_DEFAULT_BOM           1601
 #define IDC_EDIT_BACKIMG_PATH           1602
