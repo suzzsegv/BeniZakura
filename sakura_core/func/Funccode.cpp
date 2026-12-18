@@ -309,8 +309,6 @@ const EFunctionCode pnFuncList_Convert[] = {	//Oct. 16, 2000 JEPRO 変数名変�
 	F_CODECNV_SJIS2EUC		,	/* SJIS→EUCコード変換 */
 	F_CODECNV_SJIS2UTF8		,	/* SJIS→UTF-8コード変換 */
 	F_CODECNV_SJIS2UTF7		,	/* SJIS→UTF-7コード変換 */
-	F_BASE64DECODE			,	//Base64デコードして保存
-	F_UUDECODE				,	//uudecodeして保存
 	F_CLANG_FORMAT				// 整形 (clang-format)
 	//Sept. 30, 2000JEPRO コメントアウトされてあったのを復活させた(動作しないのかも？)
 	//Oct. 17, 2000 jepro 説明を「選択部分をUUENCODEデコード」から変更
@@ -723,8 +721,6 @@ bool IsFuncEnable( CEditDoc* pcEditDoc, DLLSHAREDATA* pShareData, EFunctionCode 
 	case F_CODECNV_SJIS2EUC:		/* SJIS→EUCコード変換 */
 	case F_CODECNV_SJIS2UTF8:		/* SJIS→UTF-8コード変換 */
 	case F_CODECNV_SJIS2UTF7:		/* SJIS→UTF-7コード変換 */
-	case F_BASE64DECODE:			/* Base64デコードして保存 */
-	case F_UUDECODE:				//uudecodeして保存	//Oct. 17, 2000 jepro 説明を「選択部分をUUENCODEデコード」から変更
 		// テキストが選択されていればtrue
 		return pcEditDoc->m_pcEditWnd->GetActiveView().GetSelectionInfo().IsTextSelected();
 

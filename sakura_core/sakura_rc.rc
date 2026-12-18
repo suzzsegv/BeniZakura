@@ -2125,16 +2125,6 @@ END
 
 STRINGTABLE
 BEGIN
-    F_BASE64DECODE          "Base64デコードして保存"
-END
-
-STRINGTABLE
-BEGIN
-    F_UUDECODE              "uudecodeして保存"
-END
-
-STRINGTABLE
-BEGIN
     F_SEARCH_WORD           "現在位置の単語で検索"
     F_SEARCH_DIALOG         "検索..."
     F_SEARCH_NEXT           "次を検索"

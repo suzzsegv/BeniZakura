@@ -274,8 +274,8 @@ F_CODECNV_SJIS2JIS		= 30860,	//SJIS→JISコード変換 				なし
 F_CODECNV_SJIS2EUC		= 30861,	//SJIS→EUCコード変換 				なし
 F_CODECNV_SJIS2UTF8		= 30862,	//SJIS→UTF-8コード変換 			なし
 F_CODECNV_SJIS2UTF7		= 30863,	//SJIS→UTF-7コード変換 			なし
-F_BASE64DECODE			= 30870,	//Base64デコードして保存			なし
-F_UUDECODE				= 30880,	//uudecodeして保存					なし
+__REMOVED__BASE64_DECODE	= 30870,	// (削除) Base64デコードして保存
+__REMOVED__UUDECODE		= 30880,	// (削除) uudecodeして保存
 
 
 // 検索系

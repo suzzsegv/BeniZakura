@@ -80,7 +80,6 @@
 //Jly. 30, 2001  Misaka F_TOZENEI					
 //2002.2.11      YAZAKI F_TOHANEI							
 //2001/05/27     Stonee F_SPACETOTAB		
-//Oct. 17, 2000  jepro  F_UUDECODE 説明を「選択部分をUUENCODEデコード」から変更
 //02/06/26 ai F_JUMP_SRCHSTARTPOS		
 //2002.06.15 MIK F_SEARCH_BOX			
 //20060201 aroka F_OUTLINE_TOGGLE	 

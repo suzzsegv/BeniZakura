@@ -17,9 +17,6 @@
 #include "CViewCommander.h"
 #include "CViewCommander_inline.h"
 
-#include "convert/CDecode_Base64Decode.h"
-#include "convert/CDecode_UuDecode.h"
-#include "io/CBinaryStream.h"
 
 
 /* 小文字 */
@@ -250,99 +247,3 @@ void CViewCommander::Command_CODECNV_SJIS2UTF7( void )
 	return;
 }
 
-
-
-/* Base64デコードして保存 */
-void CViewCommander::Command_BASE64DECODE( void )
-{
-	/* テキストが選択されているか */
-	if( !m_pCommanderView->GetSelectionInfo().IsTextSelected() ){
-		ErrorBeep();
-		return;
-	}
-	/* 選択範囲のデータを取得 */
-	/* 正常時はTRUE,範囲未選択の場合はFALSEを返す */
-	CNativeW	ctextBuf;
-	if( !m_pCommanderView->GetSelectedData( &ctextBuf, FALSE, NULL, FALSE, GetDllShareData().m_Common.m_sEdit.m_bAddCRLFWhenCopy ) ){
-		ErrorBeep();
-		return;
-	}
-
-	/* Base64デコード */
-	CMemory cmemBuf;
-	bool bret = CDecode_Base64Decode().CallDecode(ctextBuf, &cmemBuf);
-	if( !bret ){
-		return;
-	}
-
-	/* 保存ダイアログ モーダルダイアログの表示 */
-	WCHAR		szPath[_MAX_PATH] = L"";
-	if( !GetDocument()->m_cDocFileOperation.SaveFileDialog( szPath ) ){
-		return;
-	}
-
-	//データ
-	int nDataLen;
-	const void* pData = cmemBuf.GetRawPtr(&nDataLen);
-
-	//カキコ
-	CBinaryOutputStream out(szPath);
-	if(!out)goto err;
-	if( nDataLen != out.Write(pData, nDataLen) )goto err;
-
-	return;
-
-err:
-	ErrorBeep();
-	ErrorMessage( m_pCommanderView->GetHwnd(), L"ファイルの書き込みに失敗しました。\n\n%ts", szPath );
-}
-
-
-
-/* uudecodeして保存 */
-void CViewCommander::Command_UUDECODE( void )
-{
-	/* テキストが選択されているか */
-	if( !m_pCommanderView->GetSelectionInfo().IsTextSelected() ){
-		ErrorBeep();
-		return;
-	}
-
-	// 選択範囲のデータを取得 -> cmemBuf
-	// 正常時はTRUE,範囲未選択の場合はFALSEを返す
-	CNativeW	ctextBuf;
-	if( !m_pCommanderView->GetSelectedData( &ctextBuf, FALSE, NULL, FALSE, GetDllShareData().m_Common.m_sEdit.m_bAddCRLFWhenCopy ) ){
-		ErrorBeep();
-		return;
-	}
-
-	// uudecode(デコード)  ctextBuf -> cmemBin, szPath
-	CMemory cmemBin;
-	WCHAR szPath[_MAX_PATH]=L"";
-	CDecode_UuDecode decoder;
-	if( !decoder.CallDecode(ctextBuf, &cmemBin) ){
-		return;
-	}
-	decoder.CopyFilename( szPath );
-
-	/* 保存ダイアログ モーダルダイアログの表示 */
-	if( !GetDocument()->m_cDocFileOperation.SaveFileDialog( szPath ) ){
-		return;
-	}
-
-	//データ
-	int nDataLen;
-	const void* pData = cmemBin.GetRawPtr(&nDataLen);
-
-	//カキコ
-	CBinaryOutputStream out(szPath);
-	if( !out )goto err;
-	if( nDataLen != out.Write(pData,nDataLen) )goto err;
-
-	//完了
-	return;
-
-err:
-	ErrorBeep();
-	ErrorMessage( m_pCommanderView->GetHwnd(), L"ファイルの書き込みに失敗しました。\n\n%ts", szPath );
-}

@@ -1,6 +1,6 @@
 
 /*!	@file
-	@brief 変換ユーティリティ2 - BASE64 Ecode/Decode, UUDecode, Q-printable decode
+	@brief 変換ユーティリティ2 - BASE64 Ecode/Decode, Q-printable decode
 
 	@author 
 */

@@ -68,7 +68,6 @@ public:
 	
 	//セーブUI
 	bool SaveFileDialog(SSaveInfo* pSaveInfo);	//!<「ファイル名を付けて保存」ダイアログ
-	bool SaveFileDialog(LPWSTR szPath);			//!<「ファイル名を付けて保存」ダイアログ
 
 	//セーブフロー
 	bool DoSaveFlow(SSaveInfo* pSaveInfo);

@@ -198,9 +198,6 @@
     <ClInclude Include="..\sakura_core\convert\CConvert_Trim.h" />
     <ClInclude Include="..\sakura_core\convert\CConvert_ZeneisuToHaneisu.h" />
     <ClInclude Include="..\sakura_core\convert\CConvert_ZenkataToHankata.h" />
-    <ClInclude Include="..\sakura_core\convert\CDecode.h" />
-    <ClInclude Include="..\sakura_core\convert\CDecode_Base64Decode.h" />
-    <ClInclude Include="..\sakura_core\convert\CDecode_UuDecode.h" />
     <ClInclude Include="..\sakura_core\convert\convert_util.h" />
     <ClInclude Include="..\sakura_core\convert\convert_util2.h" />
     <ClInclude Include="..\sakura_core\io\CBinaryStream.h" />
@@ -521,8 +518,6 @@
     <ClCompile Include="..\sakura_core\convert\CConvert_Trim.cpp" />
     <ClCompile Include="..\sakura_core\convert\CConvert_ZeneisuToHaneisu.cpp" />
     <ClCompile Include="..\sakura_core\convert\CConvert_ZenkataToHankata.cpp" />
-    <ClCompile Include="..\sakura_core\convert\CDecode_Base64Decode.cpp" />
-    <ClCompile Include="..\sakura_core\convert\CDecode_UuDecode.cpp" />
     <ClCompile Include="..\sakura_core\convert\convert_util.cpp" />
     <ClCompile Include="..\sakura_core\convert\convert_util2.cpp" />
     <ClCompile Include="..\sakura_core\io\CBinaryStream.cpp" />

@@ -256,8 +256,6 @@ public:
 	void Command_CODECNV_SJIS2EUC( void );		/* SJIS→EUCコード変換 */
 	void Command_CODECNV_SJIS2UTF8( void );		/* SJIS→UTF-8コード変換 */
 	void Command_CODECNV_SJIS2UTF7( void );		/* SJIS→UTF-7コード変換 */
-	void Command_BASE64DECODE( void );			/* Base64デコードして保存 */
-	void Command_UUDECODE( void );				/* uudecodeして保存 */	//Oct. 17, 2000 jepro 説明を「選択部分をUUENCODEデコード」から変更
 
 	/* 検索系 */
 	void Command_SearchWord( void );					/* 現在位置の単語で検索 */

@@ -50,7 +50,8 @@ void ShareData_IO_Sub_LogFont( CDataProfile& cProfile, const WCHAR* pszSecName,
  * 既存の ini に数値で残っている、名前を指定してマクロ実行・登録マクロ 0～49・
  * 登録済みマクロリスト・キーワードヘルプ自動表示・タイプ別設定『キーワードヘルプ』・
  * MIGEMO前方／後方インクリメンタルサーチ・ファイル内容比較・DIFF差分表示 (画面あり／なし)・
- * 次の差分へ・前の差分へ・差分表示の全解除の機能番号を判定する。これらの番号は、Funccode_x.hsrc に __REMOVED__ で始まる名前で
+ * 次の差分へ・前の差分へ・差分表示の全解除・Base64デコードして保存・uudecodeして保存の
+ * 機能番号を判定する。これらの番号は、Funccode_x.hsrc に __REMOVED__ で始まる名前で
  * 予約として残している。
  *
  *	@return true: 削除した機能の機能番号 / false: それ以外
@@ -72,6 +73,8 @@ static bool IsRemovedFunctionCode(
 	case __REMOVED__DIFF_NEXT:
 	case __REMOVED__DIFF_PREVIOUS:
 	case __REMOVED__DIFF_RESET:
+	case __REMOVED__BASE64_DECODE:
+	case __REMOVED__UUDECODE:
 		return true;
 	}
 	return __REMOVED__USER_MACRO_FIRST <= functionCode && functionCode <= __REMOVED__USER_MACRO_LAST;

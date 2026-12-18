@@ -348,17 +348,6 @@ bool CDocFileOperation::SaveFileDialog(
 	return m_pcDocRef->m_pcEditWnd->m_cDlgOpenFile.DoModalSaveDlg( pSaveInfo, pSaveInfo->eCharCode == CODE_CODEMAX );
 }
 
-//!「ファイル名を付けて保存」ダイアログ
-bool CDocFileOperation::SaveFileDialog(LPWSTR szPath)
-{
-	SSaveInfo sSaveInfo;
-	sSaveInfo.cFilePath = szPath;
-	sSaveInfo.eCharCode = CODE_CODEMAX; //###トリッキー
-	bool bRet = SaveFileDialog(&sSaveInfo);
-	wcscpy_s(szPath, _MAX_PATH, sSaveInfo.cFilePath);
-	return bRet;
-}
-
 
 // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 //                       セーブフロー                          //
