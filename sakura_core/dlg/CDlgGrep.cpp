@@ -378,7 +378,8 @@ void CDlgGrep::SetData( void )
 		int		nIdx, nCurIdx;
 		ECodeType nCharSet;
 		HWND	hWndCombo = ::GetDlgItem( GetHwnd(), IDC_COMBO_CHARSET );
-		nCurIdx = Combo_GetCurSel( hWndCombo );
+		// 一致する選択肢がない (削除した文字コードが保存されている) 場合は、先頭の「自動選択」を選ぶ
+		nCurIdx = 0;
 		CCodeTypesForCombobox cCodeTypes;
 		for( nIdx = 0; nIdx < cCodeTypes.GetCount(); nIdx++ ){
 			nCharSet = (ECodeType)Combo_GetItemData( hWndCombo, nIdx );

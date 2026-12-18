@@ -178,7 +178,6 @@
     <ClInclude Include="..\sakura_core\charset\CShiftJis.h" />
     <ClInclude Include="..\sakura_core\charset\CUnicode.h" />
     <ClInclude Include="..\sakura_core\charset\CUnicodeBe.h" />
-    <ClInclude Include="..\sakura_core\charset\CUtf7.h" />
     <ClInclude Include="..\sakura_core\charset\CUtf8.h" />
     <ClInclude Include="..\sakura_core\config\app_constants.h" />
     <ClInclude Include="..\sakura_core\config\build_config.h" />
@@ -501,7 +500,6 @@
     <ClCompile Include="..\sakura_core\charset\CShiftJis.cpp" />
     <ClCompile Include="..\sakura_core\charset\CUnicode.cpp" />
     <ClCompile Include="..\sakura_core\charset\CUnicodeBe.cpp" />
-    <ClCompile Include="..\sakura_core\charset\CUtf7.cpp" />
     <ClCompile Include="..\sakura_core\charset\CUtf8.cpp" />
     <ClCompile Include="..\sakura_core\convert\CConvert.cpp" />
     <ClCompile Include="..\sakura_core\convert\CConvert_HaneisuToZeneisu.cpp" />

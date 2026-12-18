@@ -37,12 +37,6 @@ ECodeType CCodeMediator::DetectUnicodeBom( const char* pS, const int nLen )
 			}
 		}
 	}
-	if( 4 <= nLen ){
-		if( memcmp( pBuf, "+/v", 3 ) == 0
-			&& ( pBuf[3] == '8' || pBuf[3] == '9' || pBuf[3] == '+' || pBuf[3] == '/' ) ){
-			return CODE_UTF7;
-		}
-	}
 	return CODE_NONE;
 }
 
@@ -50,9 +44,9 @@ ECodeType CCodeMediator::DetectUnicodeBom( const char* pS, const int nLen )
 
 
 /*!
-	SJIS, JIS, EUCJP, UTF-8, UTF-7 を判定 (改)
+	SJIS, JIS, EUCJP, UTF-8 を判定 (改)
 
-	@return SJIS, JIS, EUCJP, UTF-8, UTF-7 の何れかの ID を返す．
+	@return SJIS, JIS, EUCJP, UTF-8 の何れかの ID を返す．
 
 	@note 適切な検出が行われた場合は、m_dwStatus に CESI_MB_DETECTED フラグが格納される。
 */
@@ -155,7 +149,6 @@ ECodeType CCodeMediator::CheckKanjiCode( CESI* pcesi )
 	EUC			CODE_EUC
 	Unicode		CODE_UNICODE
 	UTF-8		CODE_UTF8
-	UTF-7		CODE_UTF7
 	UnicodeBE	CODE_UNICODEBE
 */
 ECodeType CCodeMediator::CheckKanjiCode( const char* pBuf, int nBufLen )
@@ -183,7 +176,6 @@ ECodeType CCodeMediator::CheckKanjiCode( const char* pBuf, int nBufLen )
 ||	EUC			CODE_EUC
 ||	Unicode		CODE_UNICODE
 ||	UTF-8		CODE_UTF8
-||	UTF-7		CODE_UTF7
 ||	UnicodeBE	CODE_UNICODEBE
 ||	エラー		CODE_ERROR
 */

@@ -248,11 +248,9 @@ public:
 	void Command_CODECNV_UNICODE2SJIS( void );	/* Unicode→SJISコード変換 */
 	void Command_CODECNV_UNICODEBE2SJIS( void );	/* UnicodeBE→SJISコード変換 */
 	void Command_CODECNV_UTF82SJIS( void );		/* UTF-8→SJISコード変換 */
-	void Command_CODECNV_UTF72SJIS( void );		/* UTF-7→SJISコード変換 */
 	void Command_CODECNV_SJIS2JIS( void );		/* SJIS→JISコード変換 */
 	void Command_CODECNV_SJIS2EUC( void );		/* SJIS→EUCコード変換 */
 	void Command_CODECNV_SJIS2UTF8( void );		/* SJIS→UTF-8コード変換 */
-	void Command_CODECNV_SJIS2UTF7( void );		/* SJIS→UTF-7コード変換 */
 
 	/* 検索系 */
 	void Command_SearchWord( void );					/* 現在位置の単語で検索 */

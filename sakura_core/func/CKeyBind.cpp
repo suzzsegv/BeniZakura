@@ -785,7 +785,7 @@ static const WORD SakuraDefaultKeyBindTable[][8] = {
 	{	F_SPLIT_V,			F_SPLIT_H,			F_0,						F_FILECLOSE_OPEN,	F_0,					F_EXITALLEDITORS,	F_EXITALL,				F_0				},	// "F4"
 	{	F_REDRAW,			F_0,				F_EXECMD_DIALOG,			F_0,				F_0,					F_0,				F_TABTOSPACE,			F_SPACETOTAB	},	// "F5"
 	{	F_BEGIN_SEL,		F_BEGIN_BOX,		F_TOLOWER,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "F6"
-	{	F_CUT,				F_0,				F_TOUPPER,					F_0,				F_CODECNV_UTF72SJIS,	F_CODECNV_SJIS2UTF7,F_FILE_REOPEN_UTF7,		F_0				},	// "F7"
+	{	F_CUT,				F_0,				F_TOUPPER,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "F7"
 	{	F_COPY,				F_COPY_CRLF,		F_TOHANKAKU,				F_0,				F_CODECNV_UTF82SJIS,	F_CODECNV_SJIS2UTF8,F_FILE_REOPEN_UTF8,		F_0				},	// "F8"
 	{	F_PASTE,			F_PASTEBOX,			F_TOZENKAKUKATA,			F_0,				F_CODECNV_UNICODE2SJIS,	F_0,				F_FILE_REOPEN_UNICODE,	F_0				},	// "F9"
 	{	F_0,				F_DUPLICATELINE,	F_TOZENKAKUHIRA,			F_0,				F_CODECNV_EUC2SJIS,		F_CODECNV_SJIS2EUC,	F_FILE_REOPEN_EUC,		F_0				},	// "F10"

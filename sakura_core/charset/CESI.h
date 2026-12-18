@@ -48,7 +48,7 @@ typedef struct tagEncodingInfo  MBCODE_INFO, WCCODE_INFO;
 /*
 	○　評価値の使い方　○
 
-	SJIS, JIS, EUCJP, UTF-8, UTF-7 の場合：
+	SJIS, JIS, EUCJP, UTF-8 の場合：
 
 	typedef名 MBCODE_INFO
 	評価値１ → 固有バイト数
@@ -140,7 +140,6 @@ protected:
 	void GetEncodingInfo_jis( const char *, const int );
 	void GetEncodingInfo_eucjp( const char *, const int );
 	void GetEncodingInfo_utf8( const char *, const int );
-	void GetEncodingInfo_utf7( const char *, const int );
 	void GetEncodingInfo_cesu8( const char *, const int );
 	void GetEncodingInfo_uni( const char *, const int );
 	void GetEncodingInfo_latin1( const char *, const int );
@@ -154,9 +153,9 @@ public:
 	//
 	//	**** マルチバイト判定関係の変数その他
 	//
-	static const int NUM_OF_MBCODE = (CODE_CODEMAX - 2);
-	MBCODE_INFO m_aMbcInfo[NUM_OF_MBCODE];   //!< SJIS, JIS, EUCJP, UTF8, UTF7 情報（優先度に従って格納される）
-	MBCODE_INFO* m_apMbcInfo[NUM_OF_MBCODE]; //!< 評価順にソートされた SJIS, JIS, EUCJP, UTF8, UTF7, CESU8 の情報
+	static const int NUM_OF_MBCODE = (CODE_CODEMAX - 3);	// UNICODE, UNICODEBE, UTF7 を除く
+	MBCODE_INFO m_aMbcInfo[NUM_OF_MBCODE];   //!< SJIS, JIS, EUCJP, UTF8, CESU8, LATIN1 情報（優先度に従って格納される）
+	MBCODE_INFO* m_apMbcInfo[NUM_OF_MBCODE]; //!< 評価順にソートされた SJIS, JIS, EUCJP, UTF8, CESU8, LATIN1 の情報
 	int m_nMbcSjisHankata;                   //!< SJIS 半角カタカナのバイト数
 	int m_nMbcEucZenHirakata;                //!< EUC 全角ひらがなカタカナのバイト数
 	int m_nMbcEucZen;                        //!< EUC 全角のバイト数

@@ -69,21 +69,6 @@ const uchar_t TABLE_BASE64CharToValue[] = {
 
 
 
-/*!
-	変換テーブル 数値 → Modified BASE64 文字
-	添え字の定義域：0 ～ 63
-	@author D. S. Koba
-*/
-const char TABLE_ValueToBASE64Char[] = {
-	'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H',
-	'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P',
-	'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X',
-	'Y', 'Z', 'a', 'b', 'c', 'd', 'e', 'f',
-	'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n',
-	'o', 'p', 'q', 'r', 's', 't', 'u', 'v',
-	'w', 'x', 'y', 'z', '0', '1', '2', '3',
-	'4', '5', '6', '7', '8', '9', '+', '/'
-};
 
 
 

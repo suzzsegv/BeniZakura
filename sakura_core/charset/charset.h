@@ -36,7 +36,7 @@ enum ECodeType {
 	CODE_EUC,						//!< EUC				(MS-CP51932, eucJP-ms(eucJP-open)ではない)
 	CODE_UNICODE,					//!< Unicode			(UTF-16 LittleEndian(UCS-2))
 	CODE_UTF8,						//!< UTF-8(UCS-2)
-	CODE_UTF7,						//!< UTF-7(UCS-2)
+	__REMOVED__CODE_UTF7,			//!< (削除) UTF-7
 	CODE_UNICODEBE,					//!< Unicode BigEndian	(UTF-16 BigEndian(UCS-2))
 	CODE_CESU8,						//!< CESU-8
 	CODE_LATIN1,					//!< Latin1				(Latin1, 欧文, Windows-1252, Windows Codepage 1252 West European)

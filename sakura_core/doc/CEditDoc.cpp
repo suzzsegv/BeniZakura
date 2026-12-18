@@ -486,8 +486,6 @@ bool CEditDoc::IsModificationForbidden( EFunctionCode nCommand )
 	case F_CODECNV_SJIS2JIS:
 	case F_CODECNV_SJIS2EUC:
 	case F_CODECNV_UTF82SJIS:
-	case F_CODECNV_UTF72SJIS:
-	case F_CODECNV_SJIS2UTF7:
 	case F_CODECNV_SJIS2UTF8:
 	case F_CODECNV_AUTO2SJIS:
 	case F_TOLOWER:

@@ -9,7 +9,6 @@
 #include "charset/CEuc.h"
 #include "charset/CUnicodeBe.h"
 #include "charset/CUtf8.h"
-#include "charset/CUtf7.h"
 #include "CConvert_ToLower.h"
 #include "CConvert_ToUpper.h"
 #include "CConvert_ToHankaku.h"
@@ -45,14 +44,12 @@ void CConvertMediator::ConvMemory( CNativeW* pCMemory, EFunctionCode nFuncCode, 
 	case F_CODECNV_UNICODE2SJIS:
 	case F_CODECNV_UNICODEBE2SJIS:
 	case F_CODECNV_UTF82SJIS:
-	case F_CODECNV_UTF72SJIS:
 		CShiftJis::UnicodeToSJIS(pCMemory->_GetMemory());
 		break;
 	//コード変換(SJIS2xxx)
 	case F_CODECNV_SJIS2JIS:		CJis::UnicodeToJIS(pCMemory->_GetMemory());			break;
 	case F_CODECNV_SJIS2EUC:		CEuc::UnicodeToEUC(pCMemory->_GetMemory());			break;
 	case F_CODECNV_SJIS2UTF8:		CUtf8::UnicodeToUTF8(pCMemory->_GetMemory());		break;
-	case F_CODECNV_SJIS2UTF7:		CUtf7::UnicodeToUTF7(pCMemory->_GetMemory());		break;
 	}
 
 	if( nFuncCode == F_CODECNV_AUTO2SJIS ){
@@ -67,7 +64,6 @@ void CConvertMediator::ConvMemory( CNativeW* pCMemory, EFunctionCode nFuncCode, 
 		case CODE_UNICODE:		nFuncCode = F_CODECNV_UNICODE2SJIS;		break;
 		case CODE_UNICODEBE:	nFuncCode = F_CODECNV_UNICODEBE2SJIS;	break;
 		case CODE_UTF8:			nFuncCode = F_CODECNV_UTF82SJIS;		break;
-		case CODE_UTF7:			nFuncCode = F_CODECNV_UTF72SJIS;		break;
 		}
 	}
 
@@ -94,12 +90,10 @@ void CConvertMediator::ConvMemory( CNativeW* pCMemory, EFunctionCode nFuncCode, 
 	case F_CODECNV_UNICODE2SJIS:	/* 無変換 */										break;
 	case F_CODECNV_UNICODEBE2SJIS:	CUnicodeBe::UnicodeBEToUnicode(pCMemory->_GetMemory());	break;
 	case F_CODECNV_UTF82SJIS:		CUtf8::UTF8ToUnicode(pCMemory->_GetMemory());		break;
-	case F_CODECNV_UTF72SJIS:		CUtf7::UTF7ToUnicode(pCMemory->_GetMemory());		break;
 	//コード変換(SJIS2xxx)
 	case F_CODECNV_SJIS2JIS:
 	case F_CODECNV_SJIS2EUC:
 	case F_CODECNV_SJIS2UTF8:
-	case F_CODECNV_SJIS2UTF7:
 		CShiftJis::SJISToUnicode(pCMemory->_GetMemory());
 		break;
 	}

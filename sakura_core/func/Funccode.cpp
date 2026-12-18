@@ -104,7 +104,6 @@ const EFunctionCode pnFuncList_File[] = {	//Oct. 16, 2000 JEPRO 変数名変更(
 	F_FILE_REOPEN_UNICODEBE	,//UnicodeBEで開き直す
 	F_FILE_REOPEN_UTF8		,//UTF-8で開き直す
 	F_FILE_REOPEN_CESU8		,//CESU-8で開き直す
-	F_FILE_REOPEN_UTF7		,//UTF-7で開き直す
 	F_FILE_EXCLUSIVE_LOCK,
 	F_FILE_SHARE_LOCK,
 	F_FILE_UNLOCK,
@@ -301,11 +300,9 @@ const EFunctionCode pnFuncList_Convert[] = {	//Oct. 16, 2000 JEPRO 変数名変�
 	F_CODECNV_UNICODE2SJIS	,	//Unicode→SJISコード変換
 	F_CODECNV_UNICODEBE2SJIS	,	//Unicode→SJISコード変換
 	F_CODECNV_UTF82SJIS		,	/* UTF-8→SJISコード変換 */
-	F_CODECNV_UTF72SJIS		,	/* UTF-7→SJISコード変換 */
 	F_CODECNV_SJIS2JIS		,	/* SJIS→JISコード変換 */
 	F_CODECNV_SJIS2EUC		,	/* SJIS→EUCコード変換 */
 	F_CODECNV_SJIS2UTF8		,	/* SJIS→UTF-8コード変換 */
-	F_CODECNV_SJIS2UTF7		,	/* SJIS→UTF-7コード変換 */
 	F_CLANG_FORMAT				// 整形 (clang-format)
 	//Sept. 30, 2000JEPRO コメントアウトされてあったのを復活させた(動作しないのかも？)
 	//Oct. 17, 2000 jepro 説明を「選択部分をUUENCODEデコード」から変更
@@ -713,11 +710,9 @@ bool IsFuncEnable( CEditDoc* pcEditDoc, DLLSHAREDATA* pShareData, EFunctionCode 
 	case F_CODECNV_UNICODE2SJIS:	/* Unicode→SJISコード変換 */
 	case F_CODECNV_UNICODEBE2SJIS:	/* UnicodeBE→SJISコード変換 */
 	case F_CODECNV_UTF82SJIS:		/* UTF-8→SJISコード変換 */
-	case F_CODECNV_UTF72SJIS:		/* UTF-7→SJISコード変換 */
 	case F_CODECNV_SJIS2JIS:		/* SJIS→JISコード変換 */
 	case F_CODECNV_SJIS2EUC:		/* SJIS→EUCコード変換 */
 	case F_CODECNV_SJIS2UTF8:		/* SJIS→UTF-8コード変換 */
-	case F_CODECNV_SJIS2UTF7:		/* SJIS→UTF-7コード変換 */
 		// テキストが選択されていればtrue
 		return pcEditDoc->m_pcEditWnd->GetActiveView().GetSelectionInfo().IsTextSelected();
 
@@ -812,7 +807,6 @@ bool IsFuncChecked( CEditDoc* pcEditDoc, DLLSHAREDATA*	pShareData, EFunctionCode
 	case F_FILE_REOPEN_UNICODEBE:	return CODE_UNICODEBE == eDocCode;
 	case F_FILE_REOPEN_UTF8:		return CODE_UTF8 == eDocCode;
 	case F_FILE_REOPEN_CESU8:		return CODE_CESU8 == eDocCode;
-	case F_FILE_REOPEN_UTF7:		return CODE_UTF7 == eDocCode;
 	case F_RECKEYMACRO:	/* キーマクロの記録開始／終了 */
 		if( pShareData->m_sFlags.m_bRecordingKeyMacro ){	/* キーボードマクロの記録中 */
 			if( pShareData->m_sFlags.m_hwndRecordingKeyMacro == CEditWnd::getInstance()->GetHwnd() ){	/* キーボードマクロを記録中のウィンドウ */

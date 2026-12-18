@@ -67,10 +67,10 @@ static const int gm_aMbcPriority[] =
 	3,			//CODE_EUC
 	INT_MAX,	//CODE_UNICODE
 	0,			//CODE_UTF8
-	5,			//CODE_UTF7
+	INT_MAX,	//__REMOVED__CODE_UTF7
 	INT_MAX,	//CODE_UNICODEBE
 	1,			//CODE_CESU8
-	6,			//CODE_LATIN1
+	5,			//CODE_LATIN1
 };
 
 
@@ -370,77 +370,6 @@ void CESI::GetEncodingInfo_eucjp( const char* pS, const int nLen )
 
 
 /*!
-	UTF-7 の文字コード判定情報を収集する
-
-	@note
-	　1 バイト以上のエラー（いわゆる ill-formed）が見つかれば UTF-7 と判定されない。
-*/
-void CESI::GetEncodingInfo_utf7( const char* pS, const int nLen )
-{
-	const char *pr, *pr_end;
-	char *pr_next;
-	int npoints, nlen_setd, nlen_setb;
-	bool berror;
-
-	if( nLen < 1 || pS == NULL ){
-		SetEvaluation( CODE_UTF7, 0, 0 );
-		return;
-	}
-
-	npoints = 0;
-	berror = false;
-	pr = pS;
-	pr_end = pS + nLen;
-
-
-	do{ // 検査ループ --------------------------------------------------
-
-		/* セットD/O 文字列の検査 */
-		nlen_setd = CheckUtf7DPart( pr, pr_end-pr, &pr_next, &berror );
-		if( berror || pr_next == pr_end ){
-			// エラーが出た、または、データの検査が終了した場合、検査終了。
-			break;
-		}
-
-		pr = pr_next;
-
-		/* セットB 文字列の検査 */
-		nlen_setb = CheckUtf7BPart( pr, pr_end-pr, &pr_next, &berror, 0 );
-		if( pr+nlen_setb == pr_next && pr_next == pr_end ){
-			// セットＢ文字列の終端文字 '-' が無い、かつ、
-			// 次の読み込み位置が調査データの終端文字上にある場合、エラーを取り消して検査終了
-			berror = false;
-			break;
-		}
-		if( berror ){
-			// 一つ以上のエラーが見つかれば、検査終了。
-			break;
-		}
-
-		pr = pr_next;
-		npoints += nlen_setb; // セットＢの文字列の長さをポイントとして加算する。
-
-	}while( pr_next < pr_end );  // 検査ループ終了  --------------------
-
-
-	if( berror ){
-		// エラーが発見された場合、ポイントをマイナス値にしておく。
-		npoints = INT_MIN;
-	}
-
-	if( npoints < 0 ){
-		SetEvaluation( CODE_UTF7, 0, npoints );
-	}else{
-		SetEvaluation( CODE_UTF7, npoints, npoints );
-		// UTF-7 特有の文字列は、セットＢの文字列の長さとする。
-	}
-
-	return;
-}
-
-
-
-/*!
 	UTF-8 の文字コード判定情報を収集する
 */
 void CESI::GetEncodingInfo_utf8( const char* pS, const int nLen )
@@ -681,7 +610,6 @@ void CESI::ScanCode( const char* pS, const int nLen )
 	GetEncodingInfo_jis( pS, nLen );
 	GetEncodingInfo_eucjp( pS, nLen );
 	GetEncodingInfo_utf8( pS, nLen );
-	GetEncodingInfo_utf7( pS, nLen );
 	GetEncodingInfo_cesu8( pS, nLen );
 	GetEncodingInfo_latin1( pS, nLen );
 	GetEncodingInfo_uni( pS, nLen );

@@ -50,7 +50,6 @@ enum ECodeType {
 	CODE_EUC,				// MS-CP51932, eucJP-ms(eucJP-open)
 	CODE_UNICODE,			// UTF-16 LittleEndian(UCS-2)
 	CODE_UTF8,				// UTF-8(UCS-2)
-	CODE_UTF7,				// UTF-7(UCS-2)
 	CODE_UNICODEBE,			// UTF-16 BigEndian(UCS-2)
 	// ...
 	CODE_CODEMAX,
@@ -160,8 +159,6 @@ enum EMyJisEscseq {
 
 */
 
-// UTF7 文字を判別するテーブル
-extern const char TABLE_IsUtf7Direct[];
 #if 0  // 未使用
 // JIS コードのエスケープシーケンス文字列データ
 extern const int TABLE_JISESCLEN[];
@@ -336,32 +333,6 @@ inline bool IsUtf8SurrogLow( const char* pS ) {
 	}
 	return false;
 }
-//! UTF-7 Set D の文字か
-template< typename CHAR_TYPE >
-inline bool IsUtf7SetD( const CHAR_TYPE c ){
-	unsigned int c_ = c;
-	return ( c_ < 0x80 && TABLE_IsUtf7Direct[c_] == 1 );
-}
-//! UTF-7 Set O の文字か
-template< typename CHAR_TYPE >
-inline bool IsUtf7SetO( const CHAR_TYPE c ){
-	unsigned int c_ = c;
-	return ( c_ < 0x80 && TABLE_IsUtf7Direct[c_] == 2 );
-}
-//! UTF-7 で直接エンコードされ得る文字か
-template< typename CHAR_TYPE >
-inline bool IsUtf7Direct( const CHAR_TYPE c ){
-	return IsUtf7SetD( c ) || IsUtf7SetO( c );
-	// 2012.11.08 Set O も読み込めるように
-}
-
-//! UTF-7 Set B (Modified BASE64) の文字か
-template< class CHAR_TYPE >
-inline bool IsBase64( const CHAR_TYPE c ){
-	unsigned int c_ = c;
-	return (c_ < 0x80 && (int)TABLE_BASE64CharToValue[c_] < 64)? true : false;
-}
-
 inline bool IsBinaryOnSurrogate( const wchar_t wc ){
 	int wc_ = wc;
 	return ( 0xdc00 <= wc_ && wc_ <= 0xdcff );
@@ -454,8 +425,6 @@ inline int CheckJisUnknownPart( const char *pS, const int nLen,
 
 // _CheckUtf16Char のオプション定義
 #define UC_NONCHARACTER 1  //!< 非文字を不正文字とする
-// CheckUtf7BPart のオプション定義
-#define UC_LOOSE 0x02
 
 
 /* --- Unicode 系コードチェック */
@@ -466,9 +435,6 @@ inline int CheckUtf16beChar( const wchar_t* p, const int n, ECharSet* e, const i
 int CheckUtf8Char( const char*, const int, ECharSet*, const bool bAllow4byteCode, const int nOption );
 int CheckUtf8Char2( const char*, const int, ECharSet*, const bool bAllow4byteCode, const int nOption );
 int CheckCesu8Char( const char*, const int, ECharSet*, const int nOption );
-// UTF-7 フォーマットチェック
-int CheckUtf7DPart( const char*, const int, char **ppNextChar, bool *pbError );
-int CheckUtf7BPart( const char*, const int, char **ppNextChar, bool *pbError, const int nOption );
 
 #endif /* SAKURA_CODECHECKER_A8F89832_50E1_4F5F_9306_467062C9E3679_H_ */
 /*[EOF]*/

@@ -199,13 +199,6 @@ void CViewCommander::Command_CODECNV_UTF82SJIS( void )
 
 
 
-/* UTF-7→SJISコード変換 */
-void CViewCommander::Command_CODECNV_UTF72SJIS( void )
-{
-	/* 選択エリアのテキストを指定方法で変換 */
-	m_pCommanderView->ConvSelectedArea( F_CODECNV_UTF72SJIS );
-	return;
-}
 
 
 
@@ -239,11 +232,4 @@ void CViewCommander::Command_CODECNV_SJIS2UTF8( void )
 
 
 
-/* SJIS→UTF-7コード変換 */
-void CViewCommander::Command_CODECNV_SJIS2UTF7( void )
-{
-	/* 選択エリアのテキストを指定方法で変換 */
-	m_pCommanderView->ConvSelectedArea( F_CODECNV_SJIS2UTF7 );
-	return;
-}
 

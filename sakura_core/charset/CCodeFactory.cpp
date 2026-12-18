@@ -8,7 +8,6 @@
 #include "CShiftJis.h"
 #include "CUnicode.h"
 #include "CUnicodeBe.h"
-#include "CUtf7.h"
 #include "CUtf8.h"
 #include "CCesu8.h"
 // move end
@@ -26,7 +25,6 @@ CCodeBase* CCodeFactory::CreateCodeBase(
 	case CODE_JIS:			return new CJis((nFlag&1)==1);
 	case CODE_UNICODE:		return new CUnicode();
 	case CODE_UTF8:			return new CUtf8();
-	case CODE_UTF7:			return new CUtf7();
 	case CODE_UNICODEBE:	return new CUnicodeBe();
 	case CODE_CESU8:		return new CCesu8();
 	case CODE_LATIN1:		return new CLatin1();	// 2010/3/20 Uchi

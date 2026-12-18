@@ -923,7 +923,6 @@ void CMacro::HandleCommand(
 	case F_FILE_REOPEN_UNICODE		://Unicodeで開き直す
 	case F_FILE_REOPEN_UNICODEBE	://UnicodeBEで開き直す
 	case F_FILE_REOPEN_UTF8			://UTF-8で開き直す
-	case F_FILE_REOPEN_UTF7			://UTF-7で開き直す
 		{
 			int noconfirm = 0;
 			if (Argument[0] != NULL){
