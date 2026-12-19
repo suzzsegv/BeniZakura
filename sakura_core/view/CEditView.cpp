@@ -2074,6 +2074,50 @@ inline bool CEditView::IsDrawCursorVLinePos( int posX ){
 		&& posX <= GetTextArea().GetAreaRight();
 }
 
+/*!
+ * CEditView::IsCaretLineBackgroundVisible - カーソル行背景色を表示するかを返す
+ *
+ * 選択範囲を見やすくするため, 空でない選択範囲がある間は表示しない
+ *
+ *	@return true: 表示する / false: 表示しない
+ */
+bool CEditView::IsCaretLineBackgroundVisible() const
+{
+	return CTypeSupport( this, COLORIDX_CARETLINEBG ).IsDisp() && !GetSelectionInfo().HasNonEmptySelection();
+}
+
+/*!
+ * CEditView::RedrawCaretLine - カーソル行の本文部分の全体を描き直す
+ *
+ * カーソル行アンダーラインとカーソル位置縦線は描画しない.
+ * カーソル行が表示範囲の外にある場合や, 描画が止められている場合は, 何もしない
+ */
+void CEditView::RedrawCaretLine()
+{
+	const CLayoutInt caretLine = GetCaret().GetCaretLayoutPos().GetY2();
+	if( !GetDrawSwitch()
+	 || m_bDoing_UndoRedo
+	 || caretLine < GetTextArea().GetViewTopLine()
+	 || caretLine > GetTextArea().GetBottomLine()
+	){
+		return;
+	}
+
+	GetCaret().m_cUnderLine.Lock();
+
+	PAINTSTRUCT paintStruct;
+	paintStruct.rcPaint.left = GetTextArea().GetAreaLeft();
+	paintStruct.rcPaint.right = GetTextArea().GetAreaRight();
+	paintStruct.rcPaint.top = GetTextArea().GenerateYPx( caretLine );
+	paintStruct.rcPaint.bottom = paintStruct.rcPaint.top + GetTextMetrics().GetHankakuDy();
+
+	HDC deviceContext = GetDC();
+	OnPaint( deviceContext, &paintStruct, FALSE );
+	ReleaseDC( deviceContext );
+
+	GetCaret().m_cUnderLine.UnLock();
+}
+
 /* カーソル行アンダーラインのON */
 void CEditView::CaretUnderLineON( bool bDraw, bool bDrawPaint, bool DisalbeUnderLine )
 {
@@ -2104,19 +2148,7 @@ void CEditView::CaretUnderLineON( bool bDraw, bool bDrawPaint, bool DisalbeUnder
 		m_nOldUnderLineYBg = m_nOldUnderLineY;
 		m_nOldUnderLineYHeight = GetTextMetrics().GetHankakuDy();
 		if( bDrawPaint ){
-			GetCaret().m_cUnderLine.Lock();
-			PAINTSTRUCT ps;
-			ps.rcPaint.left = GetTextArea().GetAreaLeft();
-			ps.rcPaint.right = GetTextArea().GetAreaRight();
-			ps.rcPaint.top = GetTextArea().GenerateYPx(m_nOldUnderLineY);
-			ps.rcPaint.bottom = ps.rcPaint.top + m_nOldUnderLineYHeight;
-
-			// 描画
-			HDC hdc = this->GetDC();
-			OnPaint( hdc, &ps, FALSE );
-			this->ReleaseDC( hdc );
-
-			GetCaret().m_cUnderLine.UnLock();
+			RedrawCaretLine();
 		}
 	}
 	

@@ -105,8 +105,7 @@ bool SColorStrategyInfo::DoChangeColor(const CStringRef& cLineStr, CColor3Settin
 	}
 
 	//カーソル行背景色
-	CTypeSupport cCaretLineBg(this->pcView, COLORIDX_CARETLINEBG);
-	if( cCaretLineBg.IsDisp() ){
+	if( this->pcView->IsCaretLineBackgroundVisible() ){
 		if(m_colorIdxBackLine==COLORIDX_CARETLINEBG){
 			if( this->pDispPos->GetLayoutLineRef() != this->pcView->GetCaret().GetCaretLayoutPos().GetY2() ){
 				m_colorIdxBackLine = COLORIDX_TEXT;

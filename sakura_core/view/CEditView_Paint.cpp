@@ -947,7 +947,7 @@ bool CEditView::DrawLayoutLine(SColorStrategyInfo* pInfo)
 	// コンフィグ
 	int nLineHeight = GetTextMetrics().GetHankakuDy();  //行の縦幅？
 	CTypeSupport	cCaretLineBg(this, COLORIDX_CARETLINEBG);
-	CTypeSupport&	cBackType = (cCaretLineBg.IsDisp() &&
+	CTypeSupport&	cBackType = (IsCaretLineBackgroundVisible() &&
 		GetCaret().GetCaretLayoutPos().GetY() == pInfo->pDispPos->GetLayoutLineRef() ?  cCaretLineBg : cTextType);
 	bool bTransText = IsBkBitmap();
 	if( bTransText ){

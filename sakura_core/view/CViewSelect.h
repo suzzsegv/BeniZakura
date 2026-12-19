@@ -131,6 +131,18 @@ public:
 //			);
 	}
 
+	/*!
+	 * CViewSelect::HasNonEmptySelection - 空でない選択範囲があるかを返す
+	 *
+	 * 選択の開始直後など, 選択範囲の始点と終点が同じ場合は, 選択範囲が空とみなす
+	 *
+	 *	@return true: 空でない選択範囲がある / false: 選択範囲がない, または空である
+	 */
+	bool HasNonEmptySelection() const
+	{
+		return IsTextSelected() && !m_sSelect.IsOne();
+	}
+
 	//! テキストの選択中か
 	// 2002/03/29 Azumaiya インライン関数化
 	bool IsTextSelecting() const

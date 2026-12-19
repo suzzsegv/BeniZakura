@@ -164,6 +164,13 @@ void CViewSelect::DrawSelectArea(bool bDrawBracketCursorLine)
 		return;
 	}
 	m_bDrawSelectArea = true;
+
+	// 選択範囲が空かどうかが変わると, カーソル行背景色の表示・非表示が切り替わるため, カーソル行の全体を描き直す
+	// m_sSelectOld が直前の選択範囲を表すのは, ChangeSelectAreaByCurrentCursor() から呼ばれた場合だけのため,
+	// それ以外の場合は, 変わったかどうかを判定せずに描き直す
+	const bool wasSelectionEmpty = !m_sSelectOld.IsValid() || m_sSelectOld.IsOne();
+	const bool needsCaretLineRedraw = CTypeSupport( pView, COLORIDX_CARETLINEBG ).IsDisp()
+		&& ( !m_bSelectAreaChanging || wasSelectionEmpty == HasNonEmptySelection() );
 	
 	bool bDispText = CTypeSupport(pView,COLORIDX_SELECT).IsDisp();
 	if( bDispText ){
@@ -237,6 +244,10 @@ void CViewSelect::DrawSelectArea(bool bDrawBracketCursorLine)
 				view.GetCaret().m_cUnderLine.UnLock();
 				view.ReleaseDC( hdc );
 			}
+			// アンダーラインと縦線が消えるため, CaretUnderLineON() の前に描き直す
+			if( needsCaretLineRedraw ){
+				view.RedrawCaretLine();
+			}
 			// 2010.10.10 0幅選択(解除)状態での、カーソル位置ライン復帰(リージョン外)
 			if( bDrawBracketCursorLine ){
 				view.GetCaret().m_cUnderLine.CaretUnderLineON(true, false);
@@ -250,6 +261,10 @@ void CViewSelect::DrawSelectArea(bool bDrawBracketCursorLine)
 		}
 		HDC hdc = pView->GetDC();
 		DrawSelectArea2( hdc );
+		// 描き直した部分が再び反転しないように, 反転処理の後に描き直す
+		if( needsCaretLineRedraw ){
+			pView->RedrawCaretLine();
+		}
 		// 2011.12.02 選択解除状態での、カーソル位置ライン復帰
 		if( bDrawBracketCursorLine ){
 			pView->GetCaret().m_cUnderLine.CaretUnderLineON(true, false);

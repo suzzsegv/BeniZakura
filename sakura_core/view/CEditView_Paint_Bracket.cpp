@@ -172,7 +172,7 @@ void CEditView::DrawBracketPair( bool bDraw )
 					}
 				}
 				CTypeSupport    cCuretLineBg(this,COLORIDX_CARETLINEBG);
-				EColorIndexType nColorIndexBg = (cCuretLineBg.IsDisp() && ptColLine.GetY2() == GetCaret().GetCaretLayoutPos().GetY2() ? COLORIDX_CARETLINEBG :  COLORIDX_TEXT);
+				EColorIndexType nColorIndexBg = (IsCaretLineBackgroundVisible() && ptColLine.GetY2() == GetCaret().GetCaretLayoutPos().GetY2() ? COLORIDX_CARETLINEBG :  COLORIDX_TEXT);
 
 				// 03/03/03 ai カーソルの左に括弧があり括弧が強調表示されている状態でShift+←で選択開始すると
 				//             選択範囲内に反転表示されない部分がある問題の修正

@@ -250,6 +250,8 @@ public:
 	void Redraw();										// 2001/06/21 asa-o 再描画
 	void CaretUnderLineON( bool, bool, bool );						/* カーソル行アンダーラインのON */
 	void CaretUnderLineOFF( bool, bool, bool, bool );				/* カーソル行アンダーラインのOFF */
+	bool IsCaretLineBackgroundVisible() const;						// カーソル行背景色を表示するかを返す
+	void RedrawCaretLine();											// カーソル行の本文部分の全体を描き直す
 	bool GetDrawSwitch() const
 	{
 		return m_bDrawSWITCH;
