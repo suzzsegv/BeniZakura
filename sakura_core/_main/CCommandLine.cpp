@@ -36,7 +36,6 @@
 #define CMDLINEOPT_NOWIN		1003
 #define CMDLINEOPT_WRITEQUIT	1004
 #define CMDLINEOPT_GREPMODE		1100
-#define CMDLINEOPT_GREPDLG		1101
 #define CMDLINEOPT_DEBUGMODE	1999
 #define CMDLINEOPT_NOMOREOPT	1998
 #define CMDLINEOPT_AT			11
@@ -93,7 +92,6 @@ int CCommandLine::CheckCommandLine(
 		{L"NOWIN",		5,	CMDLINEOPT_NOWIN},
 		{L"WQ",			2,	CMDLINEOPT_WRITEQUIT},	// 2007.05.19 ryoji sakuext用に追加
 		{L"GREPMODE",	8,	CMDLINEOPT_GREPMODE},
-		{L"GREPDLG",		7,	CMDLINEOPT_GREPDLG},
 		{L"DEBUGMODE",	9,	CMDLINEOPT_DEBUGMODE},
 		{NULL, 0, 0}
 	};
@@ -374,9 +372,6 @@ void CCommandLine::ParseCommandLine( LPCWSTR pszCmdLineSrc, bool bResponse )
 					auto_strcpy( m_fi.m_szDocType , L"grepout" );
 				}
 				break;
-			case CMDLINEOPT_GREPDLG:	//	GREPDLG
-				m_bGrepDlg = true;
-				break;
 			case CMDLINEOPT_GKEY:	//	GKEY
 				//	前後の""を取り除く
 				m_gi.cmGrepKey.SetString( arg,  lstrlen( arg ) );
@@ -474,7 +469,6 @@ void CCommandLine::ParseCommandLine( LPCWSTR pszCmdLineSrc, bool bResponse )
 CCommandLine::CCommandLine()
 {
 	m_bGrepMode				= false;
-	m_bGrepDlg				= false;
 	m_bDebugMode			= false;
 	m_bNoWindow				= false;
 	m_bWriteQuit			= false;

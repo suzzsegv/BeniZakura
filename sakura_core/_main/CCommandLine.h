@@ -76,7 +76,6 @@ public:
 	bool IsNoWindow() const {return m_bNoWindow;}
 	bool IsWriteQuit() const {return m_bWriteQuit;}	// 2007.05.19 ryoji sakuext用に追加
 	bool IsGrepMode() const {return m_bGrepMode;}
-	bool IsGrepDlg() const {return m_bGrepDlg;}
 	bool IsDebugMode() const {return m_bDebugMode;}
 	bool IsViewMode() const {return m_bViewMode;}
 	bool GetEditInfo(EditInfo* fi) const { *fi = m_fi; return true; }
@@ -90,7 +89,6 @@ public:
 // member valiables
 private:
 	bool		m_bGrepMode;		//! [out] TRUE: Grep Mode
-	bool		m_bGrepDlg;			//  Grepダイアログ
 	bool		m_bDebugMode;		
 	bool		m_bNoWindow;		//! [out] TRUE: 編集Windowを開かない
 	bool		m_bWriteQuit;		//! [out] TRUE: 設定を保存して終了	// 2007.05.19 ryoji sakuext用に追加

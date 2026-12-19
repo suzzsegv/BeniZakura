@@ -105,7 +105,6 @@ bool CNormalProcess::InitializeProcess()
 	bool			bViewMode = false;
 	bool			bDebugMode;
 	bool			bGrepMode;
-	bool			bGrepDlg;
 	GrepInfo		gi;
 	EditInfo		fi;
 	
@@ -166,7 +165,6 @@ bool CNormalProcess::InitializeProcess()
 	/* コマンドラインの解析 */	 // 2002/2/8 aroka ここに移動
 	bDebugMode = CCommandLine::getInstance()->IsDebugMode();
 	bGrepMode  = CCommandLine::getInstance()->IsGrepMode();
-	bGrepDlg   = CCommandLine::getInstance()->IsGrepDlg();
 
 	MY_TRACETIME( cRunningTimer, "CheckFile" );
 
@@ -197,83 +195,28 @@ bool CNormalProcess::InitializeProcess()
 			::SendMessageAny( hEditWnd, WM_SIZE, ::IsZoomed( hEditWnd )? SIZE_MAXIMIZED: SIZE_RESTORED, MAKELONG( rc.right - rc.left, rc.bottom - rc.top ) );
 		}
 		CCommandLine::getInstance()->GetGrepInfo(&gi); // 2002/2/8 aroka ここに移動
-		if( !bGrepDlg ){
-			WCHAR szWork[MAX_PATH];
-			/* ロングファイル名を取得する */
-			if( ::GetLongFileName( gi.cmGrepFolder.GetStringPtr(), szWork ) ){
-				gi.cmGrepFolder.SetString( szWork, wcslen( szWork ) );
-			}
-			// 2003.06.23 Moca GREP実行前にMutexを開放
-			//	こうしないとGrepが終わるまで新しいウィンドウを開けない
-			// (2026.11.30 Mutex はウィンドウの作成後に手放すように変更した)
-			SetMainWindow( pEditWnd->GetHwnd() );
-			this->m_pcEditApp->m_pcGrepAgent->DoGrep(
-				&pEditWnd->GetActiveView(),
-				&gi.cmGrepKey,
-				&gi.cmGrepFile,
-				&gi.cmGrepFolder,
-				gi.bGrepSubFolder,
-				gi.bGrepUseGitIgnore,
-				gi.bGrepUseHgIgnore,
-				gi.sGrepSearchOption,
-				gi.nGrepCharSet,	//	2002/09/21 Moca
-				gi.bGrepOutputLine,
-				gi.nGrepOutputStyle
-			);
-			//return true; // 2003.06.23 Moca
+		WCHAR szWork[MAX_PATH];
+		/* ロングファイル名を取得する */
+		if( ::GetLongFileName( gi.cmGrepFolder.GetStringPtr(), szWork ) ){
+			gi.cmGrepFolder.SetString( szWork, wcslen( szWork ) );
 		}
-		else{
-			CAppNodeManager::getInstance()->GetNoNameNumber( pEditWnd->GetHwnd() );
-			pEditWnd->UpdateCaption();
-			
-			//-GREPDLGでダイアログを出す。　引数も反映（2002/03/24 YAZAKI）
-			if( gi.cmGrepKey.GetStringLength() < _MAX_PATH ){
-				CSearchKeywordManager().AddToSearchKeyArr( gi.cmGrepKey.GetStringPtr() );
-			}
-			if( gi.cmGrepFile.GetStringLength() < _MAX_PATH ){
-				CSearchKeywordManager().AddToGrepFileArr( gi.cmGrepFile.GetStringPtr() );
-			}
-			CNativeW cmemGrepFolder = gi.cmGrepFolder;
-			if( gi.cmGrepFolder.GetStringLength() < _MAX_PATH ){
-				CSearchKeywordManager().AddToGrepFolderArr( gi.cmGrepFolder.GetStringPtr() );
-				// 2013.05.21 指定なしの場合はカレントフォルダにする
-				if( cmemGrepFolder.GetStringLength() == 0 ){
-					WCHAR szCurDir[_MAX_PATH];
-					::GetCurrentDirectory( _countof(szCurDir), szCurDir );
-					cmemGrepFolder.SetString( szCurDir );
-				}
-			}
-			GetDllShareData().m_Common.m_sSearch.m_bGrepSubFolder = gi.bGrepSubFolder;
-			GetDllShareData().m_Common.m_sSearch.m_bGrepUseGitIgnore = gi.bGrepUseGitIgnore;
-			GetDllShareData().m_Common.m_sSearch.m_bGrepUseHgIgnore = gi.bGrepUseHgIgnore;
-			GetDllShareData().m_Common.m_sSearch.m_sSearchOption = gi.sGrepSearchOption;
-			GetDllShareData().m_Common.m_sSearch.m_nGrepCharSet = gi.nGrepCharSet;
-			GetDllShareData().m_Common.m_sSearch.m_bGrepOutputLine = gi.bGrepOutputLine;
-			GetDllShareData().m_Common.m_sSearch.m_nGrepOutputStyle = gi.nGrepOutputStyle;
-			// 2003.06.23 Moca GREPダイアログ表示前にMutexを開放
-			//	こうしないとGrepが終わるまで新しいウィンドウを開けない
-			// (2026.11.30 Mutex はウィンドウの作成後に手放すように変更した)
-			SetMainWindow( pEditWnd->GetHwnd() );
-			
-			//	Oct. 9, 2003 genta コマンドラインからGERPダイアログを表示させた場合に
-			//	引数の設定がBOXに反映されない
-			pEditWnd->m_cDlgGrep.m_strText = gi.cmGrepKey.GetStringPtr();		/* 検索文字列 */
-			int nSize = _countof2(pEditWnd->m_cDlgGrep.m_szFile);
-			wcsncpy( pEditWnd->m_cDlgGrep.m_szFile, gi.cmGrepFile.GetStringPtr(), nSize );	/* 検索ファイル */
-			pEditWnd->m_cDlgGrep.m_szFile[nSize-1] = L'\0';
-			nSize = _countof2(pEditWnd->m_cDlgGrep.m_szFolder);
-			wcsncpy( pEditWnd->m_cDlgGrep.m_szFolder, cmemGrepFolder.GetStringPtr(), nSize );	/* 検索フォルダ */
-			pEditWnd->m_cDlgGrep.m_szFolder[nSize-1] = L'\0';
-
-			
-			// Feb. 23, 2003 Moca Owner windowが正しく指定されていなかった
-			int nRet = pEditWnd->m_cDlgGrep.DoModal( GetProcessInstance(), pEditWnd->GetHwnd(),  NULL);
-			if( FALSE != nRet ){
-				pEditWnd->GetActiveView().GetCommander().HandleCommand(F_GREP, true, 0, 0, 0, 0);
-			}
-			pEditWnd->m_cDlgFuncList.Refresh();	// アウトラインを再解析する
-			//return true; // 2003.06.23 Moca
-		}
+		// 2003.06.23 Moca GREP実行前にMutexを開放
+		//	こうしないとGrepが終わるまで新しいウィンドウを開けない
+		// (2026.11.30 Mutex はウィンドウの作成後に手放すように変更した)
+		SetMainWindow( pEditWnd->GetHwnd() );
+		this->m_pcEditApp->m_pcGrepAgent->DoGrep(
+			&pEditWnd->GetActiveView(),
+			&gi.cmGrepKey,
+			&gi.cmGrepFile,
+			&gi.cmGrepFolder,
+			gi.bGrepSubFolder,
+			gi.bGrepUseGitIgnore,
+			gi.bGrepUseHgIgnore,
+			gi.sGrepSearchOption,
+			gi.nGrepCharSet,	//	2002/09/21 Moca
+			gi.bGrepOutputLine,
+			gi.nGrepOutputStyle
+		);
 		return true; // 2003.06.23 Moca
 	}
 	else{
