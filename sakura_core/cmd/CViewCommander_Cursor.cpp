@@ -202,6 +202,7 @@ int CViewCommander::Command_LEFT( bool bSelect, bool bRepeat )
 				ptPos.x += it.getColumn() - it.getColumnDelta();
 				ptPos.y --;
 			} else {
+				m_pCommanderView->GetSelectionInfo().DisableEmptySelectArea();
 				nRes = 0;
 				break; // これ以上左に動けぬ。
 			}
@@ -501,6 +502,7 @@ try_again:;
 	const CLayout* pcLayout;
 	pcLayout = GetDocument()->m_cLayoutMgr.SearchLineByLayoutY( nCurLine );
 	if( NULL == pcLayout ){
+		m_pCommanderView->GetSelectionInfo().DisableEmptySelectArea();
 		return;
 	}
 	if( bTryAgain ){

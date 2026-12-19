@@ -83,6 +83,29 @@ void CViewSelect::DisableSelectArea( bool bDraw, bool bDrawBracketCursorLine )
 
 
 
+/*!
+ * CViewSelect::DisableEmptySelectArea - 長さ 0 の選択範囲を取り消す
+ *
+ * 選択範囲がない場合と, 選択範囲の長さが 0 でない場合は, 何もしない
+ * DisableSelectArea() と異なり, 選択のロックと矩形選択中の状態は解除しない
+ * カーソルが選択開始位置にあるときに呼び出す
+ */
+void CViewSelect::DisableEmptySelectArea()
+{
+	if( !IsTextSelected() || !m_sSelect.IsOne() ){
+		return;
+	}
+
+	CEditView* pView = GetEditView();
+	ChangeSelectAreaByCurrentCursor( pView->GetCaret().GetCaretLayoutPos() );
+
+	// 矩形選択の開始時に消されたカーソル行アンダーラインを表示する
+	pView->GetCaret().m_cUnderLine.CaretUnderLineON( true, false );
+	PrintSelectionInfoMsg();
+}
+
+
+
 // 現在のカーソル位置によって選択範囲を変更
 void CViewSelect::ChangeSelectAreaByCurrentCursor( const CLayoutPoint& ptCaretPos )
 {
