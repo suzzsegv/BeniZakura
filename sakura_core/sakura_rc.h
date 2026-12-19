@@ -163,7 +163,6 @@
 #define IDC_BUTTON_FOLDER               1121
 #define IDC_CHK_SUBFOLDER               1122
 #define IDC_STATIC_CURPATH              1123
-#define IDC_CHK_DEFAULTFOLDER           1124
 #define IDC_CHK_GITIGNORE               1660
 #define IDC_CHK_HGIGNORE                1661
 #define IDC_STATIC_HITCOUNT             1125

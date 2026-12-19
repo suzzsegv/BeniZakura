@@ -416,7 +416,6 @@ bool CShareData::InitShareData()
 			m_pShareData->m_Common.m_sSearch.m_bGrepUseHgIgnore = TRUE;		/* Grep: .hgignore の除外指定に従う */
 			m_pShareData->m_Common.m_sSearch.m_bGrepOutputLine = TRUE;			/* Grep: 行を出力するか該当部分だけ出力するか */
 			m_pShareData->m_Common.m_sSearch.m_nGrepOutputStyle = 1;			/* Grep: 出力形式 */
-			m_pShareData->m_Common.m_sSearch.m_bGrepDefaultFolder = true;		/* Grep: フォルダの初期値をカレントフォルダにする */
 			m_pShareData->m_Common.m_sSearch.m_nGrepCharSet = CODE_AUTODETECT;	/* Grep: 文字コードセット */
 
 			m_pShareData->m_Common.m_sSearch.m_bGTJW_RETURN = TRUE;				/* エンターキーでタグジャンプ */

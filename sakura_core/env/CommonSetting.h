@@ -359,7 +359,6 @@ struct CommonSetting_Search
 	BOOL			m_bGrepUseHgIgnore;		// Grep: .hgignore の除外指定に従う
 	BOOL			m_bGrepOutputLine;			// Grep: 行を出力するか該当部分だけ出力するか
 	int				m_nGrepOutputStyle;			// Grep: 出力形式
-	int				m_bGrepDefaultFolder;		// Grep: フォルダの初期値をカレントフォルダにする
 	ECodeType		m_nGrepCharSet;				// Grep: 文字コードセット // 2002/09/20 Moca Add
 
 	BOOL			m_bCaretTextForSearch;		// カーソル位置の文字列をデフォルトの検索文字列にする 2006.08.23 ryoji
