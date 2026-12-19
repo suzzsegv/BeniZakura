@@ -370,21 +370,6 @@ void CDlgFuncList::SetData()
 		SetTree();
 		::SetWindowText( GetHwnd(), L"ルールファイル" );
 	}
-	else if( OUTLINE_WZTXT == m_nListType ){ //@@@ 2003.05.20 zenryaku 階層付テキストアウトライン解析
-		m_nViewType = VIEWTYPE_TREE;
-		SetTree();
-		::SetWindowText( GetHwnd(), L"WZ階層付テキスト" ); //	2003.06.22 Moca 名前変更
-	}
-	else if( OUTLINE_HTML == m_nListType ){ //@@@ 2003.05.20 zenryaku HTMLアウトライン解析
-		m_nViewType = VIEWTYPE_TREE;
-		SetTree();
-		::SetWindowText( GetHwnd(), L"HTML" );
-	}
-	else if( OUTLINE_TEX == m_nListType ){ //@@@ 2003.07.20 naoh TeXアウトライン解析
-		m_nViewType = VIEWTYPE_TREE;
-		SetTree();
-		::SetWindowText( GetHwnd(), L"TeX" );
-	}
 	else if( OUTLINE_TEXT == m_nListType ){ /* テキスト・トピックリスト */
 		m_nViewType = VIEWTYPE_TREE;
 		SetTree();	//@@@ 2002.04.01 YAZAKI テキストトピックツリーも、汎用SetTreeを呼ぶように変更。
@@ -400,16 +385,6 @@ void CDlgFuncList::SetData()
 		m_nViewType = VIEWTYPE_TREE;
 		SetTree( true );
 		::SetWindowText( GetHwnd(), L"Python メソッドツリー" );
-	}
-	else if( OUTLINE_COBOL == m_nListType ){ /* COBOL アウトライン */
-		m_nViewType = VIEWTYPE_TREE;
-		SetTreeJava( GetHwnd(), FALSE );
-		::SetWindowText( GetHwnd(), L"COBOL アウトライン" );
-	}
-	else if( OUTLINE_VB == m_nListType ){	/* VisualBasic アウトライン */
-		m_nViewType = VIEWTYPE_LIST;
-		SetListVB();
-		::SetWindowText( GetHwnd(), L"Visual Basic アウトライン" );
 	}
 	else if( OUTLINE_TREE == m_nListType ){ /* 汎用ツリー */
 		m_nViewType = VIEWTYPE_TREE;
@@ -432,22 +407,8 @@ void CDlgFuncList::SetData()
 		case OUTLINE_C:
 			::SetWindowText( GetHwnd(), L"C 関数一覧" );
 			break;
-		case OUTLINE_PLSQL:
-			::SetWindowText( GetHwnd(), L"PL/SQL 関数一覧" );
-			break;
 		case OUTLINE_ASM:
 			::SetWindowText( GetHwnd(), L"アセンブラ アウトライン" );
-			break;
-		case OUTLINE_PERL:	//	Sep. 8, 2000 genta
-			::SetWindowText( GetHwnd(), L"Perl 関数一覧" );
-			break;
-// Jul 10, 2003  little YOSHI  上に移動しました--->>
-//		case OUTLINE_VB:	// 2001/06/23 N.Nakatani for Visual Basic
-//			::SetWindowText( GetHwnd(), "Visual Basic アウトライン" );
-//			break;
-// <<---ここまで
-		case OUTLINE_ERLANG:	//	2009.08.10 genta
-			::SetWindowText( GetHwnd(), L"Erlang 関数一覧" );
 			break;
 		case OUTLINE_BOOKMARK:
 			LV_COLUMN col;
@@ -568,9 +529,6 @@ void CDlgFuncList::SetData()
 			if( 50 == pcFuncInfo->m_nInfo ){item.pszText = L"PROC";}else
 			if( 51 == pcFuncInfo->m_nInfo ){item.pszText = L"ラベル";}else
 			if( 52 == pcFuncInfo->m_nInfo ){item.pszText = L"ENDP";}else{
-				// Jul 10, 2003  little YOSHI
-				// ここにあったVB関係の処理はSetListVB()メソッドに移動しました。
-
 				item.pszText = L"";
 			}
 			item.iItem = i;
@@ -1073,254 +1031,6 @@ void CDlgFuncList::SetTreeJava( HWND hwndDlg, BOOL bAddClass )
 	return;
 }
 
-
-/*! リストビューコントロールの初期化：VisualBasic
-
-  長くなったので独立させました。
-
-  @date Jul 10, 2003  little YOSHI
-*/
-void CDlgFuncList::SetListVB (void)
-{
-	int				i;
-	WCHAR			szType[64];
-	WCHAR			szOption[64];
-	const CFuncInfo*	pcFuncInfo;
-	LV_ITEM			item;
-	HWND			hwndList;
-	int				bSelected;
-	CLayoutInt		nFuncLineOld;
-	CLayoutInt		nFuncColOld;
-	int				nSelectedLine = 0;
-	RECT			rc;
-
-	::EnableWindow( ::GetDlgItem( GetHwnd() , IDC_BUTTON_COPY ), TRUE );
-
-	hwndList = ::GetDlgItem( GetHwnd(), IDC_LIST_FL );
-
-	
-	m_cmemClipText.SetString( L"" );
-	{
-		const int nBuffLenTag = 17 + wcslen(to_wchar(m_pcFuncInfoArr->m_szFilePath));
-		const int nNum = m_pcFuncInfoArr->GetNum();
-		int nBuffLen = 0;
-		for( int i = 0; i < nNum; i++ ){
-			const CFuncInfo* pcFuncInfo = m_pcFuncInfoArr->GetAt(i);
-			nBuffLen += pcFuncInfo->m_cmemFuncName.GetStringLength();
-		}
-		m_cmemClipText.AllocStringBuffer( nBuffLen + nBuffLenTag * nNum );
-	}
-
-	nFuncLineOld = CLayoutInt(-1);
-	nFuncColOld = CLayoutInt(-1);
-	CLayoutInt nFuncLineTop(INT_MAX);
-	CLayoutInt nFuncColTop(INT_MAX);
-	int nSelectedLineTop = 0;
-	bSelected = FALSE;
-	for( i = 0; i < m_pcFuncInfoArr->GetNum(); ++i ){
-		pcFuncInfo = m_pcFuncInfoArr->GetAt( i );
-		if( !bSelected ){
-			if( pcFuncInfo->m_nFuncLineLAYOUT < nFuncLineTop
-				|| (pcFuncInfo->m_nFuncLineLAYOUT == nFuncLineTop && pcFuncInfo->m_nFuncColLAYOUT <= nFuncColTop) ){
-				nFuncLineTop = pcFuncInfo->m_nFuncLineLAYOUT;
-				nFuncColTop = pcFuncInfo->m_nFuncColLAYOUT;
-				nSelectedLineTop = i;
-			}
-		}
-		{
-			if( (nFuncLineOld < pcFuncInfo->m_nFuncLineLAYOUT
-				|| (nFuncLineOld == pcFuncInfo->m_nFuncColLAYOUT && nFuncColOld <= pcFuncInfo->m_nFuncColLAYOUT))
-			  && (pcFuncInfo->m_nFuncLineLAYOUT < m_nCurLine
-				|| (pcFuncInfo->m_nFuncLineLAYOUT == m_nCurLine && pcFuncInfo->m_nFuncColLAYOUT <= m_nCurCol)) ){
-				nFuncLineOld = pcFuncInfo->m_nFuncLineLAYOUT;
-				nFuncColOld = pcFuncInfo->m_nFuncColLAYOUT;
-				bSelected = TRUE;
-				nSelectedLine = i;
-			}
-		}
-	}
-	if( 0 < m_pcFuncInfoArr->GetNum() && !bSelected ){
-		bSelected = TRUE;
-		nSelectedLine =  nSelectedLineTop;
-	}
-
-	WCHAR			szText[2048];
-	for( i = 0; i < m_pcFuncInfoArr->GetNum(); ++i ){
-		/* 現在の解析結果要素 */
-		pcFuncInfo = m_pcFuncInfoArr->GetAt( i );
-
-		//	From Here Apr. 23, 2005 genta 行番号を左端へ
-		/* 行番号の表示 FALSE=折り返し単位／TRUE=改行単位 */
-		if(m_bLineNumIsCRLF ){
-			auto_sprintf( szText, L"%d", pcFuncInfo->m_nFuncLineCRLF );
-		}else{
-			auto_sprintf( szText, L"%d", pcFuncInfo->m_nFuncLineLAYOUT );
-		}
-		item.mask = LVIF_TEXT | LVIF_PARAM;
-		item.pszText = szText;
-		item.iItem = i;
-		item.iSubItem = FL_COL_ROW;
-		item.lParam	= i;
-		ListView_InsertItem( hwndList, &item);
-
-		// 2010.03.17 syat 桁追加
-		/* 行番号の表示 FALSE=折り返し単位／TRUE=改行単位 */
-		if(m_bLineNumIsCRLF ){
-			auto_sprintf( szText, L"%d", pcFuncInfo->m_nFuncColCRLF );
-		}else{
-			auto_sprintf( szText, L"%d", pcFuncInfo->m_nFuncColLAYOUT );
-		}
-		item.mask = LVIF_TEXT;
-		item.pszText = szText;
-		item.iItem = i;
-		item.iSubItem = FL_COL_COL;
-		ListView_SetItem( hwndList, &item);
-
-		item.mask = LVIF_TEXT;
-		item.pszText = const_cast<WCHAR*>(pcFuncInfo->m_cmemFuncName.GetStringPtr());
-		item.iItem = i;
-		item.iSubItem = FL_COL_NAME;
-		ListView_SetItem( hwndList, &item);
-		//	To Here Apr. 23, 2005 genta 行番号を左端へ
-
-		item.mask = LVIF_TEXT;
-
-		// 2001/06/23 N.Nakatani for Visual Basic
-		//	Jun. 26, 2001 genta 半角かな→全角に
-		auto_memset(szText, L'\0', _countof(szText));
-		auto_memset(szType, L'\0', _countof(szType));
-		auto_memset(szOption, L'\0', _countof(szOption));
-		if( 1 == ((pcFuncInfo->m_nInfo >> 8) & 0x01) ){
-			// スタティック宣言(Static)
-			// 2006.12.12 Moca 末尾にスペース追加
-			wcscpy(szOption, L"静的 ");
-		}
-		switch ((pcFuncInfo->m_nInfo >> 4) & 0x0f) {
-			case 2  :	// プライベート(Private)
-				wcsncat(szOption, L"プライベート", _countof(szOption) - wcslen(szOption)); //	2006.12.17 genta サイズ誤り修正
-				break;
-
-			case 3  :	// フレンド(Friend)
-				wcsncat(szOption, L"フレンド", _countof(szOption) - wcslen(szOption)); //	2006.12.17 genta サイズ誤り修正
-				break;
-
-			default :	// パブリック(Public)
-				wcsncat(szOption, L"パブリック", _countof(szOption) - wcslen(szOption)); //	2006.12.17 genta サイズ誤り修正
-		}
-		int nInfo = pcFuncInfo->m_nInfo;
-		switch (nInfo & 0x0f) {
-			case 1:		// 関数(Function)
-				wcscpy(szType, L"関数");
-				break;
-
-			// 2006.12.12 Moca ステータス→プロシージャに変更
-			case 2:		// プロシージャ(Sub)
-				wcscpy(szType, L"プロシージャ");
-				break;
-
-			case 3:		// プロパティ 取得(Property Get)
-				wcscpy(szType, L"プロパティ 取得");
-				break;
-
-			case 4:		// プロパティ 設定(Property Let)
-				wcscpy(szType, L"プロパティ 設定");
-				break;
-
-			case 5:		// プロパティ 参照(Property Set)
-				wcscpy(szType, L"プロパティ 参照");
-				break;
-
-			case 6:		// 定数(Const)
-				wcscpy(szType, L"定数");
-				break;
-
-			case 7:		// 列挙型(Enum)
-				wcscpy(szType, L"列挙型");
-				break;
-
-			case 8:		// ユーザ定義型(Type)
-				wcscpy(szType, L"ユーザ定義型");
-				break;
-
-			case 9:		// イベント(Event)
-				wcscpy(szType, L"イベント");
-				break;
-
-			default:	// 未定義なのでクリア
-				nInfo	= 0;
-
-		}
-		if ( 2 == ((nInfo >> 8) & 0x02) ) {
-			// 宣言(Declareなど)
-			wcsncat(szType, L"宣言", _countof(szType) - wcslen(szType));
-		}
-
-		WCHAR szTypeOption[256]; // 2006.12.12 Moca auto_sprintfの入出力で同一変数を使わないための作業領域追加
-		if ( 0 == nInfo ) {
-			szTypeOption[0] = L'\0';	//	2006.12.17 genta 全体を0で埋める必要はない
-		} else
-		if ( szOption[0] == L'\0' ) {
-			auto_sprintf(szTypeOption, L"%ts", szType);
-		} else {
-			auto_sprintf(szTypeOption, L"%ts（%ts）", szType, szOption);
-		}
-		item.pszText = szTypeOption;
-		item.iItem = i;
-		item.iSubItem = FL_COL_REMARK;
-		ListView_SetItem( hwndList, &item);
-
-		/* クリップボードにコピーするテキストを編集 */
-		if(item.pszText[0] != L'\0'){
-			// 検出結果の種類(関数,,,)があるとき
-			// 2006.12.12 Moca szText を自分自身にコピーしていたバグを修正
-			auto_sprintf(
-				szText,
-				L"%ts(%d,%d): ",
-				m_pcFuncInfoArr->m_szFilePath.c_str(),		/* 解析対象ファイル名 */
-				pcFuncInfo->m_nFuncLineCRLF,		/* 検出行番号 */
-				pcFuncInfo->m_nFuncColCRLF		/* 検出桁番号 */
-			);
-			m_cmemClipText.AppendString(szText);
-			// "%ts(%ts)\r\n"
-			m_cmemClipText.AppendNativeData(pcFuncInfo->m_cmemFuncName);
-			m_cmemClipText.AppendString(L"(");
-			m_cmemClipText.AppendString(item.pszText);
-			m_cmemClipText.AppendString(L")\r\n");
-		}else{
-			// 検出結果の種類(関数,,,)がないとき
-			auto_sprintf(
-				szText,
-				L"%ts(%d,%d): ",
-				m_pcFuncInfoArr->m_szFilePath.c_str(),		/* 解析対象ファイル名 */
-				pcFuncInfo->m_nFuncLineCRLF,		/* 検出行番号 */
-				pcFuncInfo->m_nFuncColCRLF		/* 検出桁番号 */
-			);
-			m_cmemClipText.AppendString(szText);
-			// "%ts\r\n"
-			m_cmemClipText.AppendNativeData(pcFuncInfo->m_cmemFuncName);
-			m_cmemClipText.AppendString(L"\r\n");
-		}
-	}
-
-	//2002.02.08 hor Listは列幅調整とかを実行する前に表示しとかないと変になる
-	::ShowWindow( hwndList, SW_SHOW );
-	/* 列の幅をデータに合わせて調整 */
-	ListView_SetColumnWidth( hwndList, FL_COL_ROW, LVSCW_AUTOSIZE );
-	ListView_SetColumnWidth( hwndList, FL_COL_COL, LVSCW_AUTOSIZE );
-	ListView_SetColumnWidth( hwndList, FL_COL_NAME, LVSCW_AUTOSIZE );
-	ListView_SetColumnWidth( hwndList, FL_COL_REMARK, LVSCW_AUTOSIZE );
-	ListView_SetColumnWidth( hwndList, FL_COL_ROW, ListView_GetColumnWidth( hwndList, FL_COL_ROW ) + 16 );
-	ListView_SetColumnWidth( hwndList, FL_COL_COL, ListView_GetColumnWidth( hwndList, FL_COL_COL ) + 16 );
-	ListView_SetColumnWidth( hwndList, FL_COL_NAME, ListView_GetColumnWidth( hwndList, FL_COL_NAME ) + 16 );
-	ListView_SetColumnWidth( hwndList, FL_COL_REMARK, ListView_GetColumnWidth( hwndList, FL_COL_REMARK ) + 16 );
-	if( bSelected ){
-		ListView_GetItemRect( hwndList, 0, &rc, LVIR_BOUNDS );
-		ListView_Scroll( hwndList, 0, nSelectedLine * ( rc.bottom - rc.top ) );
-		ListView_SetItemState( hwndList, nSelectedLine, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED );
-	}
-
-	return;
-}
 
 /*! 汎用ツリーコントロールの初期化：CFuncInfo::m_nDepthを利用して親子を設定
 

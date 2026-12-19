@@ -38,19 +38,19 @@
 enum EOutlineType{
 	OUTLINE_C,
 	OUTLINE_CPP,
-	OUTLINE_PLSQL,
+	__REMOVED__OUTLINE_PLSQL,	// (削除) PL/SQL
 	OUTLINE_TEXT,
 	OUTLINE_JAVA,
-	OUTLINE_COBOL,
+	__REMOVED__OUTLINE_COBOL,	// (削除) COBOL
 	OUTLINE_ASM,
-	OUTLINE_PERL,		//	Sep. 8, 2000 genta
-	OUTLINE_VB,			//	June 23, 2001 N.Nakatani
-	OUTLINE_WZTXT,		// 2003.05.20 zenryaku 階層付テキストアウトライン解析
-	OUTLINE_HTML,		// 2003.05.20 zenryaku HTMLアウトライン解析
-	OUTLINE_TEX,		// 2003.07.20 naoh TeXアウトライン解析
+	__REMOVED__OUTLINE_PERL,	// (削除) Perl
+	__REMOVED__OUTLINE_VB,		// (削除) Visual Basic
+	__REMOVED__OUTLINE_WZTXT,	// (削除) WZ階層付テキスト
+	__REMOVED__OUTLINE_HTML,	// (削除) HTML
+	__REMOVED__OUTLINE_TEX,		// (削除) TeX
 	OUTLINE_FILE,		//	2002.04.01 YAZAKI ルールファイル用
 	OUTLINE_PYTHON,		//	2007.02.08 genta Pythonアウトライン解析
-	OUTLINE_ERLANG,		//	2009.08.10 genta Erlangアウトライン解析
+	__REMOVED__OUTLINE_ERLANG,	// (削除) Erlang
 	//	新しいアウトライン解析は必ずこの直前へ挿入
 	OUTLINE_CODEMAX,
 	OUTLINE_BOOKMARK,	//	2001.12.03 hor

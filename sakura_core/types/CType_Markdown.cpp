@@ -45,7 +45,7 @@ void CType_Markdown::InitTypeConfigImp(STypeConfig* pType)
 
 	//設定
 	pType->m_nMaxLineKetas = CLayoutInt(120);					/* 折り返し桁数 */
-	pType->m_eDefaultOutline = OUTLINE_HTML;					/* アウトライン解析方法 */
+	pType->m_eDefaultOutline = OUTLINE_TEXT;					/* アウトライン解析方法 */
 
 	//正規表現キーワード
 	wchar_t* pKeyword = pType->m_RegexKeywordList;

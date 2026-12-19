@@ -33,17 +33,9 @@
 TYPE_NAME<EOutlineType> OlmArr[] = {
 //	{ OUTLINE_C,		L"C" },
 	{ OUTLINE_CPP,		L"C/C++" },
-	{ OUTLINE_PLSQL,	L"PL/SQL" },
 	{ OUTLINE_JAVA,		L"Java" },
-	{ OUTLINE_COBOL,	L"COBOL" },
-	{ OUTLINE_PERL,		L"Perl" },				//Sep. 8, 2000 genta
 	{ OUTLINE_ASM,		L"アセンブラ" },
-	{ OUTLINE_VB,		L"Visual Basic" },		// 2001/06/23 N.Nakatani
 	{ OUTLINE_PYTHON,	L"Python" },				//	2007.02.08 genta
-	{ OUTLINE_ERLANG,	L"Erlang" },				//	2009.08.10 genta
-	{ OUTLINE_WZTXT,	L"WZ階層付テキスト" },	// 2003.05.20 zenryaku, 2003.06.23 Moca 名称変更
-	{ OUTLINE_HTML,		L"HTML" },				// 2003.05.20 zenryaku
-	{ OUTLINE_TEX,		L"TeX" },				// 2003.07.20 naoh
 	{ OUTLINE_TEXT,		L"テキスト" }			//Jul. 08, 2001 JEPRO 常に最後尾におく
 };
 

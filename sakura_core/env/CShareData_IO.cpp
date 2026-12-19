@@ -93,6 +93,33 @@ static bool IsRemovedFunctionCode(
 	return __REMOVED__USER_MACRO_FIRST <= functionCode && functionCode <= __REMOVED__USER_MACRO_LAST;
 }
 
+/*!
+ * IsRemovedOutlineType - 削除したアウトライン解析の方法かどうかを返す
+ *
+ * 既存の ini の nDefaultOutline に数値で残っている, 削除したアウトライン解析の方法
+ * (PL/SQL・COBOL・Perl・Visual Basic・WZ階層付テキスト・HTML・TeX・Erlang) を判定する.
+ * 該当する値は, 読み込み時にテキストの解析に置き換える
+ *
+ *	@return	true: 削除した方法 / false: 削除していない方法
+ */
+static bool IsRemovedOutlineType(
+	EOutlineType	outlineType		//!< [in] アウトライン解析の方法
+)
+{
+	switch( outlineType ){
+	case __REMOVED__OUTLINE_PLSQL:
+	case __REMOVED__OUTLINE_COBOL:
+	case __REMOVED__OUTLINE_PERL:
+	case __REMOVED__OUTLINE_VB:
+	case __REMOVED__OUTLINE_WZTXT:
+	case __REMOVED__OUTLINE_HTML:
+	case __REMOVED__OUTLINE_TEX:
+	case __REMOVED__OUTLINE_ERLANG:
+		return true;
+	}
+	return false;
+}
+
 template <typename T>
 void SetValueLimit(T& target, int minval, int maxval)
 {
@@ -1477,6 +1504,12 @@ void CShareData_IO::ShareData_IO_Type_One( CDataProfile& cProfile, int nType, co
 		}
 	}
 	cProfile.IOProfileData_WrapInt( pszSecName, LTEXT("nDefaultOutline")	, types.m_eDefaultOutline );/* アウトライン解析方法 */
+	if( cProfile.IsReadingMode() ){
+		// 削除したアウトライン解析の方法 (WZ階層付テキストなど) のときは、テキストにする
+		if( IsRemovedOutlineType( types.m_eDefaultOutline ) ){
+			types.m_eDefaultOutline = OUTLINE_TEXT;
+		}
+	}
 	cProfile.IOProfileData( pszSecName, LTEXT("szOutlineRuleFilename")	, types.m_szOutlineRuleFilename );/* アウトライン解析ルールファイル */
 	cProfile.IOProfileData( pszSecName, LTEXT("nOutlineSortCol")		, types.m_nOutlineSortCol );/* アウトライン解析ソート列番号 */
 	cProfile.IOProfileData( pszSecName, LTEXT("bOutlineSortDesc")		, types.m_bOutlineSortDesc );/* アウトライン解析ソート降順 */
