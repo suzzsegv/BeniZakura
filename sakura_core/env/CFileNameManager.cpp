@@ -350,7 +350,7 @@ static void GetAccessKeyLabelByIndex(WCHAR* pszLabel, bool bEspaceAmp, int index
 */
 bool CFileNameManager::GetMenuFullLabel(
 	WCHAR* pszOutput, int nBuffSize, bool bEspaceAmp,
-	const EditInfo* editInfo, int nId, bool bFavorite,
+	const EditInfo* editInfo, int nId,
 	int index, bool bAccKeyZeroOrigin
 ){
 	const EditInfo* pfi = editInfo;
@@ -393,7 +393,7 @@ bool CFileNameManager::GetMenuFullLabel(
 		GetAccessKeyLabelByIndex( szAccKey, bEspaceAmp, index, bAccKeyZeroOrigin );
 		ret = auto_snprintf_s( pszOutput, nBuffSize, L"【アウトプット】 (%ts)", szAccKey );
 	}else{
-		return GetMenuFullLabel(pszOutput, nBuffSize, bEspaceAmp, pfi->m_szPath, nId, pfi->m_bIsModified, pfi->m_nCharCode, bFavorite,
+		return GetMenuFullLabel(pszOutput, nBuffSize, bEspaceAmp, pfi->m_szPath, nId, pfi->m_bIsModified, pfi->m_nCharCode,
 			 index, bAccKeyZeroOrigin);
 	}
 	return 0 < ret;
@@ -401,7 +401,7 @@ bool CFileNameManager::GetMenuFullLabel(
 
 bool CFileNameManager::GetMenuFullLabel(
 	WCHAR* pszOutput, int nBuffSize, bool bEspaceAmp,
-	const WCHAR* pszFile, int nId, bool bModified, ECodeType nCharCode, bool bFavorite,
+	const WCHAR* pszFile, int nId, bool bModified, ECodeType nCharCode,
 	int index, bool bAccKeyZeroOrigin
 ){
 	WCHAR szAccKey[4];
@@ -435,8 +435,8 @@ bool CFileNameManager::GetMenuFullLabel(
 	SplitPath_FolderAndFile( pszName, szFolder, szFile );
 	wcsReplace( szFolder, L'\\', L'/' );
 
-	int ret = auto_snprintf_s( pszOutput, nBuffSize, L"%ts%ts%ts  -  %ts (%ts)",
-		(bFavorite ? L"★ " : L""), szFile, (bModified ? L"*":L""),
+	int ret = auto_snprintf_s( pszOutput, nBuffSize, L"%ts%ts  -  %ts (%ts)",
+		szFile, (bModified ? L"*":L""),
 		szFolder,
 		szAccKey
 	);

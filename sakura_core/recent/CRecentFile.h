@@ -37,8 +37,6 @@ public:
 	int				CompareItem( const EditInfo* p1, const EditInfo* p2 ) const;
 	void			CopyItem( EditInfo* dst, const EditInfo* src ) const;
 	const WCHAR*	GetItemText( int nIndex ) const;
-	bool			DataToReceiveType( const EditInfo** dst, const EditInfo* src ) const;
-	bool			TextToDataType( EditInfo* dst, LPCWSTR pszText ) const;
 	//固有インターフェース
 	int FindItemByPath(const WCHAR* pszPath) const;
 };

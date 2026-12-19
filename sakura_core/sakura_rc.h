@@ -23,7 +23,6 @@
 #define IDD_PRINTING                    128
 #define IDD_FILEOPEN                    130
 #define IDD_FILEUPDATEQUERY             131
-#define IDD_FAVORITE                    132
 #define IDD_TAGJUMPLIST                 133
 #define IDD_TAG_MAKE                    134
 #define IDD_OPERATIONRUNNING            135
@@ -439,14 +438,6 @@
 #define IDC_LIST_FNAME                  1438
 #define IDC_EDIT_FNAME_FROM             1439
 #define IDC_CHECK_TAB_ARROW             1440
-#define IDC_TAB_FAVORITE                1441
-#define IDC_LIST_FAVORITE_FILE          1442
-#define IDC_LIST_FAVORITE_FOLDER        1443
-#define IDC_LIST_FAVORITE_GREP_FILE     1444
-#define IDC_LIST_FAVORITE_GREP_FOLDER   1445
-#define IDC_LIST_FAVORITE_REPLACE       1446
-#define IDC_LIST_FAVORITE_SEARCH        1447
-#define IDC_LIST_FAVORITE_CMD           1448
 #define IDC_BUTTON_CLEAR                1449
 #define IDC_LIST_TAGJUMP                1450
 #define IDC_WINCAPTION_ACTIVE           1451
@@ -456,7 +447,6 @@
 #define IDC_TABWND_CAPTION              1455
 #define IDC_CHECK_TAG_MAKE_RECURSE      1456
 #define IDC_EDIT_TAG_MAKE_FOLDER        1457
-#define IDC_STATIC_FAVORITE_MSG         1460
 #define IDC_CHECK_REALTIMEVIEW          1461
 #define IDC_CHECK_BOM                   1462
 #define IDC_CHECK_GREPREALTIME          1463
@@ -539,10 +529,6 @@
 #define IDC_STATIC_TYPE_TO              1579
 #define IDC_STATIC_TYPE_FILE            1580
 #define IDC_BUTTON_MENU                 1582
-#define IDC_STATIC_BUTTONS              1582
-#define IDC_BUTTON_DELETE_NOFAVORATE    1583
-#define IDC_BUTTON_DELETE_NOTFOUND      1584
-#define IDC_BUTTON_DELETE_SELECTED      1585
 #define IDC_STATIC_BASEDIR              1588
 #define IDC_TREE_RES                    1589
 #define IDC_BUTTON_INSERT_NODE          1590
@@ -568,8 +554,6 @@
 #define IDC_CHECK_OpenNewWin            1612
 #define IDC_BUTTON_TABFONT              1613
 #define IDC_CHECK_INHERIT_KEY_OTHER_VIEW 1616
-#define IDC_LIST_FAVORITE_EXCEPTMRU     1617
-#define IDC_BUTTON_ADD_FAVORITE         1618
 #define IDC_BTN_AUTOLOAD                1619
 #define IDC_LABEL_AUTOLOAD_DELAY        1620
 #define IDC_EDIT_AUTOLOAD_DELAY         1621
@@ -606,7 +590,6 @@
 #define IDC_CHECK_CUR_DIR               1646
 #define IDC_COMBO_CUR_DIR               1647
 #define IDC_BUTTON_REFERENCE2           1648
-#define IDC_LIST_FAVORITE_CUR_DIR       1649
 #define IDC_CHECK_STRINGENDLINE         1652
 #define IDC_CHECK_DispTabClose          1653
 #define IDC_COMBO_THEME                 1654

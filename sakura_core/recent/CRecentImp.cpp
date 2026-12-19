@@ -22,7 +22,6 @@ template <class T, class S>
 bool CRecentImp<T, S>::Create( 
 	DataType*		pszItemArray,	//!< アイテム配列へのポインタ
 	int*			pnItemCount,	//!< アイテム個数へのポインタ
-	bool*			pbItemFavorite,	//!< お気に入りへのポインタ(NULL許可)
 	int				nArrayCount,	//!< 最大管理可能なアイテム数
 	int*			pnViewCount		//!< 表示個数(NULL許可)
 )
@@ -38,7 +37,6 @@ bool CRecentImp<T, S>::Create(
 	//各パラメータ格納
 	m_puUserItemData		= pszItemArray;
 	m_pnUserItemCount		= pnItemCount;
-	m_pbUserItemFavorite	= pbItemFavorite;
 	m_nArrayCount			= nArrayCount;
 	m_pnUserViewCount		= pnViewCount;
 	m_bCreate = true;
@@ -60,7 +58,6 @@ void CRecentImp<T, S>::Terminate()
 	m_puUserItemData     = NULL;
 	m_pnUserItemCount    = NULL;
 	m_pnUserViewCount    = NULL;
-	m_pbUserItemFavorite = NULL;
 
 	m_nArrayCount  = 0;
 }
@@ -98,60 +95,6 @@ void CRecentImp<T, S>::_Recovery()
 
 
 // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
-//                        お気に入り                           //
-// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
-
-/*
-	お気に入り状態を設定する。
-
-	true	設定
-	false	解除
-*/
-template <class T, class S>
-bool CRecentImp<T, S>::SetFavorite( int nIndex, bool bFavorite )
-{
-	if( ! IsAvailable() ) return false;
-	if( nIndex < 0 || nIndex >= *m_pnUserItemCount ) return false;
-	if( NULL == m_pbUserItemFavorite ) return false;
-
-	m_pbUserItemFavorite[nIndex] = bFavorite;
-
-	return true;
-}
-
-/*
-	すべてのお気に入り状態を解除する。
-*/
-template <class T, class S>
-void CRecentImp<T, S>::ResetAllFavorite()
-{
-	if( ! IsAvailable() ) return;
-
-	for( int i = 0; i < *m_pnUserItemCount; i++ )
-	{
-		SetFavorite( i, false );
-	}
-}
-
-/*
-	お気に入り状態かどうか調べる。
-
-	true	お気に入り
-	false	通常
-*/
-template <class T, class S>
-bool CRecentImp<T, S>::IsFavorite( int nIndex ) const
-{
-	if( ! IsAvailable() ) return false;
-	if( nIndex < 0 || nIndex >= *m_pnUserItemCount ) return false;
-	if( NULL == m_pbUserItemFavorite ) return false;
-
-	return m_pbUserItemFavorite[nIndex];
-}
-
-
-
-// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 //                       アイテム制御                          //
 // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 
@@ -160,7 +103,6 @@ bool CRecentImp<T, S>::IsFavorite( int nIndex ) const
 
 	@note	すでに登録済みの場合は先頭に移動する。
 	@note	いっぱいのときは最古のアイテムを削除する。
-	@note	お気に入りは削除されない。
 */
 template <class T, class S>
 bool CRecentImp<T, S>::AppendItem( ReceiveType pItemData )
@@ -178,19 +120,13 @@ bool CRecentImp<T, S>::AppendItem( ReceiveType pItemData )
 
 		//先頭に持ってくる。
 		MoveItem( nIndex, 0 );
-		goto reconfigure;
+		return true;
 	}
 
-	//いっぱいのときは最古の通常アイテムを削除する。
+	//いっぱいのときは最古のアイテムを削除する。
 	if( m_nArrayCount <= *m_pnUserItemCount )
 	{
-		nIndex = GetOldestItem( *m_pnUserItemCount - 1, false );
-		if( -1 == nIndex )
-		{
-			return false;
-		}
-
-		DeleteItem( nIndex );
+		DeleteItem( *m_pnUserItemCount - 1 );
 	}
 
 	for( i = *m_pnUserItemCount; i > 0; i-- )
@@ -200,59 +136,8 @@ bool CRecentImp<T, S>::AppendItem( ReceiveType pItemData )
 
 	CopyItem( GetItemPointer(0), pItemData );
 
-	//(void)SetFavorite( 0, true );
-	//内部処理しないとだめ。
-	if( m_pbUserItemFavorite ) m_pbUserItemFavorite[0] = false;
-
 	*m_pnUserItemCount += 1;
 
-
-reconfigure:
-	//お気に入りを表示内に移動する。
-	if( m_pnUserViewCount )
-	{
-		ChangeViewCount( *m_pnUserViewCount );
-	}
-	return true;
-}
-
-
-template <class T, class S>
-bool CRecentImp<T, S>::AppendItemText( LPCWSTR pText )
-{
-	DataType data;
-	ReceiveType receiveData;
-	if( !TextToDataType( &data, pText ) ){
-		return false;
-	}
-	if( !DataToReceiveType( &receiveData, &data ) ){
-		return false;
-	}
-	int findIndex = FindItem( receiveData );
-	if( -1 != findIndex ){
-		return false;
-	}
-	return AppendItem( receiveData );
-}
-
-template <class T, class S>
-bool CRecentImp<T, S>::EditItemText( int nIndex, LPCWSTR pText )
-{
-	DataType data;
-	ReceiveType receiveData;
-	memcpy_raw( &data, GetItemPointer( nIndex ), sizeof(data) );
-	if( !TextToDataType( &data, pText ) ){
-		return false;
-	}
-	if( !DataToReceiveType( &receiveData, &data ) ){
-		return false;
-	}
-	int findIndex = FindItem( receiveData );
-	if( -1 != findIndex && nIndex != findIndex ){
-		// 重複不可。ただし同じ場合は大文字小文字の変更かもしれないのでOK
-		return false;
-	}
-	CopyItem( GetItemPointer(nIndex), receiveData );
 	return true;
 }
 
@@ -267,8 +152,6 @@ void CRecentImp<T, S>::ZeroItem( int nIndex )
 	if( nIndex < 0 || nIndex >= m_nArrayCount ) return;
 
 	memset_raw( GetItemPointer( nIndex ), 0, sizeof(DataType) );
-
-	if( m_pbUserItemFavorite ) m_pbUserItemFavorite[nIndex] = false;
 
 	return;
 }
@@ -295,30 +178,6 @@ bool CRecentImp<T, S>::DeleteItem( int nIndex )
 	*m_pnUserItemCount -= 1;
 
 	return true;
-}
-
-/*
-	お気に入り以外のアイテムを削除する。
-*/
-template <class T, class S>
-bool CRecentImp<T, S>::DeleteItemsNoFavorite()
-{
-	if( ! IsAvailable() ) return false;
-
-	bool bDeleted = false;
-	int i;
-	for( i = *m_pnUserItemCount - 1; 0 <= i; i-- )
-	{
-		if( false == IsFavorite( i ) )
-		{
-			if( DeleteItem( i ) )
-			{
-				bDeleted = true;
-			}
-		}
-	}
-
-	return bDeleted;
 }
 
 /*
@@ -350,7 +209,6 @@ template <class T, class S>
 bool CRecentImp<T, S>::MoveItem( int nSrcIndex, int nDstIndex )
 {
 	int	i;
-	bool	bFavorite;
 
 	if( ! IsAvailable() ) return false;
 	if( nSrcIndex < 0 || nSrcIndex >= *m_pnUserItemCount ) return false;
@@ -362,7 +220,6 @@ bool CRecentImp<T, S>::MoveItem( int nSrcIndex, int nDstIndex )
 
 	//移動する情報を退避
 	memcpy_raw( &pri, GetItemPointer( nSrcIndex ), sizeof(pri) );
-	bFavorite = IsFavorite( nSrcIndex );
 
 	if( nSrcIndex < nDstIndex )
 	{
@@ -381,8 +238,6 @@ bool CRecentImp<T, S>::MoveItem( int nSrcIndex, int nDstIndex )
 
 	//新しい位置に格納
 	memcpy_raw( GetItemPointer( nDstIndex ), &pri, sizeof(pri) );
-	SetFavorite( nDstIndex, bFavorite );
-
 
 	return true;
 }
@@ -397,10 +252,6 @@ bool CRecentImp<T, S>::CopyItem( int nSrcIndex, int nDstIndex )
 	if( nSrcIndex == nDstIndex ) return true;
 
 	memcpy_raw( GetItemPointer( nDstIndex ), GetItemPointer( nSrcIndex ), sizeof(DataType) );
-
-	//(void)SetFavorite( nDstIndex, IsFavorite( nSrcIndex ) );
-	//内部処理しないとだめ。
-	if( m_pbUserItemFavorite ) m_pbUserItemFavorite[nDstIndex] = m_pbUserItemFavorite[nSrcIndex];
 
 	return true;
 }
@@ -442,25 +293,6 @@ int CRecentImp<T, S>::FindItem( ReceiveType pItemData ) const
 	return -1;
 }
 
-/*
-	アイテムリストからもっとも古い｛お気に入り・通常｝のアイテムを探す。
-
-	bFavorite=true	お気に入りの中から探す
-	bFavorite=false	通常の中から探す
-*/
-template <class T, class S>
-int CRecentImp<T, S>::GetOldestItem( int nIndex, bool bFavorite )
-{
-	if( ! IsAvailable() ) return -1;
-	if( nIndex >= *m_pnUserItemCount ) nIndex = *m_pnUserItemCount - 1;
-
-	for( int i = nIndex; i >= 0; i-- )
-	{
-		if( IsFavorite( i ) == bFavorite ) return i;
-	}
-
-	return -1;
-}
 
 
 
@@ -471,15 +303,10 @@ int CRecentImp<T, S>::GetOldestItem( int nIndex, bool bFavorite )
 
 /*
 	管理されているアイテムのうちの表示個数を変更する。
-
-	@note	お気に入りは可能な限り表示内に移動させる。
 */
 template <class T, class S>
 bool CRecentImp<T, S>::ChangeViewCount( int nViewCount )
 {
-	int	i;
-	int	nIndex;
-
 	//範囲外ならエラー
 	if( ! IsAvailable() ) return false;
 	if( nViewCount < 0 || nViewCount > m_nArrayCount ) return false;
@@ -488,27 +315,6 @@ bool CRecentImp<T, S>::ChangeViewCount( int nViewCount )
 	if( m_pnUserViewCount )
 	{
 		*m_pnUserViewCount = nViewCount;
-	}
-
-	//範囲内にすべて収まっているので何もしなくてよい。
-	if( nViewCount >= *m_pnUserItemCount ) return true;
-
-	//最も古いお気に入りを探す。
-	i = GetOldestItem( *m_pnUserItemCount - 1, true );
-	if( -1 == i ) return true;	//ないので何もしないで終了
-
-	//表示外アイテムを表示内に移動する。
-	for( ; i >= nViewCount; i-- )
-	{
-		if( IsFavorite( i ) )
-		{
-			//カレント位置から上に通常アイテムを探す
-			nIndex = GetOldestItem( i - 1, false );
-			if( -1 == nIndex ) break;	//もう1個もない
-
-			//見つかったアイテムをカレント位置に移動する
-			MoveItem( nIndex, i );
-		}
 	}
 
 	return true;

@@ -16,7 +16,6 @@ CRecentExceptMRU::CRecentExceptMRU()
 	Create(
 		GetShareData()->m_sHistory.m_aExceptMRU.dataPtr(),
 		&GetShareData()->m_sHistory.m_aExceptMRU._GetSizeRef(),
-		NULL,
 		MAX_MRU,
 		NULL
 	);
@@ -34,18 +33,6 @@ CRecentExceptMRU::CRecentExceptMRU()
 const WCHAR* CRecentExceptMRU::GetItemText( int nIndex ) const
 {
 	return *GetItem(nIndex);
-}
-
-bool CRecentExceptMRU::DataToReceiveType( LPCWSTR* dst, const CMetaPath* src ) const
-{
-	*dst = *src;
-	return true;
-}
-
-bool CRecentExceptMRU::TextToDataType( CMetaPath* dst, LPCWSTR pszText ) const
-{
-	CopyItem(dst, pszText);
-	return true;
 }
 
 int CRecentExceptMRU::CompareItem( const CMetaPath* p1, LPCWSTR p2 ) const

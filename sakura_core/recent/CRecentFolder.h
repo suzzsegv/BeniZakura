@@ -41,8 +41,6 @@ public:
 	int				CompareItem( const CPathString* p1, LPCWSTR p2 ) const;
 	void			CopyItem( CPathString* dst, LPCWSTR src ) const;
 	const WCHAR*	GetItemText( int nIndex ) const;
-	bool			DataToReceiveType( LPCWSTR* dst, const CPathString* src ) const;
-	bool			TextToDataType( CPathString* dst, LPCWSTR pszText ) const;
 };
 
 #endif /* SAKURA_CRECENTFOLDER_A671E5A1_CE40_4BEF_BA37_B468B056F081_H_ */

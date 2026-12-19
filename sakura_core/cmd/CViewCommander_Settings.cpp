@@ -23,7 +23,6 @@
 #include "CViewCommander_inline.h"
 
 #include "typeprop/CDlgTypeList.h"
-#include "dlg/CDlgFavorite.h"	//履歴の管理	//@@@ 2003.04.08 MIK
 #include "CEditApp.h"
 #include "util/shell.h"
 #include "CPropertyManager.h"
@@ -321,25 +320,6 @@ void CViewCommander::Command_WRAPWINDOWWIDTH( void )	//	Oct. 7, 2000 JEPRO WRAPW
 
 
 //	from CViewCommander_New.cpp
-/*!	履歴の管理(ダイアログ)
-	@author	MIK
-	@date	2003/04/07
-*/
-void CViewCommander::Command_Favorite( void )
-{
-	CDlgFavorite	cDlgFavorite;
-
-	//ダイアログを表示する
-	if( !cDlgFavorite.DoModal( G_AppInstance(), m_pCommanderView->GetHwnd(), (LPARAM)GetDocument() ) )
-	{
-		return;
-	}
-
-	return;
-}
-
-
-
 /*!
 	@brief テキストの折り返し方法を変更する
 	

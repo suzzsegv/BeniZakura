@@ -13,7 +13,6 @@ CRecentEditNode::CRecentEditNode()
 	Create(
 		GetShareData()->m_sNodes.m_pEditArr,
 		&GetShareData()->m_sNodes.m_nEditArrNum,
-		NULL,
 		MAX_EDITWINDOWS,
 		NULL
 	);
@@ -31,17 +30,6 @@ CRecentEditNode::CRecentEditNode()
 const WCHAR* CRecentEditNode::GetItemText( int nIndex ) const
 {
 	return L"WIN"; //※テキスト情報は無い (GetWindowTextしてあげても良いけど、この関数は実行されないので、意味は無い)
-}
-
-bool CRecentEditNode::DataToReceiveType( const EditNode** dst, const EditNode* src ) const
-{
-	*dst = src;
-	return true;
-}
-
-bool CRecentEditNode::TextToDataType( EditNode* dst, LPCWSTR pszText ) const
-{
-	return false;
 }
 
 int CRecentEditNode::CompareItem( const EditNode* p1, const EditNode* p2 ) const

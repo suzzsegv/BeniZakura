@@ -13,7 +13,6 @@ CRecentReplace::CRecentReplace()
 	Create(
 		GetShareData()->m_sSearchKeywords.m_aReplaceKeys.dataPtr(),
 		&GetShareData()->m_sSearchKeywords.m_aReplaceKeys._GetSizeRef(),
-		NULL,
 		MAX_REPLACEKEY,
 		NULL
 	);
@@ -32,19 +31,6 @@ const WCHAR* CRecentReplace::GetItemText( int nIndex ) const
 {
 	return to_wchar(*GetItem(nIndex));
 }
-
-bool CRecentReplace::DataToReceiveType( LPCWSTR* dst, const CReplaceString* src ) const
-{
-	*dst = *src;
-	return true;
-}
-
-bool CRecentReplace::TextToDataType( CReplaceString* dst, LPCWSTR pszText ) const
-{
-	CopyItem(dst, to_wchar(pszText));
-	return true;
-}
-
 
 int CRecentReplace::CompareItem( const CReplaceString* p1, LPCWSTR p2 ) const
 {

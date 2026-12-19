@@ -13,7 +13,6 @@ CRecentGrepFolder::CRecentGrepFolder()
 	Create(
 		GetShareData()->m_sSearchKeywords.m_aGrepFolders.dataPtr(),
 		&GetShareData()->m_sSearchKeywords.m_aGrepFolders._GetSizeRef(),
-		NULL,
 		MAX_GREPFOLDER,
 		NULL
 	);
@@ -31,18 +30,6 @@ CRecentGrepFolder::CRecentGrepFolder()
 const WCHAR* CRecentGrepFolder::GetItemText( int nIndex ) const
 {
 	return *GetItem(nIndex);
-}
-
-bool CRecentGrepFolder::DataToReceiveType( LPCWSTR* dst, const CGrepFolderString* src ) const
-{
-	*dst = *src;
-	return true;
-}
-
-bool CRecentGrepFolder::TextToDataType( CGrepFolderString* dst, LPCWSTR pszText ) const
-{
-	CopyItem(dst, pszText);
-	return true;
 }
 
 int CRecentGrepFolder::CompareItem( const CGrepFolderString* p1, LPCWSTR p2 ) const

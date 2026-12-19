@@ -38,7 +38,6 @@ CRecentCurDir::CRecentCurDir()
 	Create(
 		GetShareData()->m_sHistory.m_aCurDirs.dataPtr(),
 		&GetShareData()->m_sHistory.m_aCurDirs._GetSizeRef(),
-		NULL,
 		MAX_CMDARR,
 		NULL
 	);
@@ -56,18 +55,6 @@ CRecentCurDir::CRecentCurDir()
 const WCHAR* CRecentCurDir::GetItemText( int nIndex ) const
 {
 	return *GetItem(nIndex);
-}
-
-bool CRecentCurDir::DataToReceiveType( LPCWSTR* dst, const CCurDirString* src ) const
-{
-	*dst = *src;
-	return true;
-}
-
-bool CRecentCurDir::TextToDataType( CCurDirString* dst, LPCWSTR pszText ) const
-{
-	CopyItem(dst, pszText);
-	return true;
 }
 
 int CRecentCurDir::CompareItem( const CCurDirString* p1, LPCWSTR p2 ) const

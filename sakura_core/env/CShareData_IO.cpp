@@ -53,7 +53,7 @@ void ShareData_IO_Sub_LogFont( CDataProfile& cProfile, const WCHAR* pszSecName,
  * 次の差分へ・前の差分へ・差分表示の全解除・Base64デコードして保存・uudecodeして保存・
  * Oracle SQL*Plusをアクティブ表示・Oracle SQL*Plusで実行・ファイルのプロパティ・
  * UTF-7で開き直す・UTF-7→SJISコード変換・SJIS→UTF-7コード変換・JISで開き直す・
- * E-Mail(JIS→SJIS)コード変換・SJIS→JISコード変換・CESU-8で開き直すの機能番号を判定する。
+ * E-Mail(JIS→SJIS)コード変換・SJIS→JISコード変換・CESU-8で開き直す・履歴の管理の機能番号を判定する。
  * これらの番号は、Funccode_x.hsrc に __REMOVED__ で始まる名前で予約として残している。
  *
  *	@return true: 削除した機能の機能番号 / false: それ以外
@@ -87,6 +87,7 @@ static bool IsRemovedFunctionCode(
 	case __REMOVED__CODECNV_UTF72SJIS:
 	case __REMOVED__CODECNV_SJIS2UTF7:
 	case __REMOVED__FILE_REOPEN_CESU8:
+	case __REMOVED__FAVORITE:
 		return true;
 	}
 	return __REMOVED__USER_MACRO_FIRST <= functionCode && functionCode <= __REMOVED__USER_MACRO_LAST;
@@ -283,9 +284,6 @@ void CShareData_IO::ShareData_IO_Mru( CDataProfile& cProfile )
 		int nType = pfiWork->m_nType.GetIndex();
 		cProfile.IOProfileData( pszSecName, szKeyName, nType );
 		pfiWork->m_nType = CTypeConfig(nType);
-		//お気に入り	//@@@ 2003.04.08 MIK
-		auto_sprintf( szKeyName, LTEXT("MRU[%02d].bFavorite"), i );
-		cProfile.IOProfileData( pszSecName, szKeyName, pShare->m_sHistory.m_bMRUArrFavorite[i] );
 	}
 	//@@@ 2001.12.26 YAZAKI 残りのm_fiMRUArrを初期化。
 	if ( cProfile.IsReadingMode() ){
@@ -299,7 +297,6 @@ void CShareData_IO::ShareData_IO_Mru( CDataProfile& cProfile )
 		wcscpy( fiInit.m_szMarkLines, L"" );	// 2002.01.16 hor
 		for( ; i < MAX_MRU; ++i){
 			pShare->m_sHistory.m_fiMRUArr[i] = fiInit;
-			pShare->m_sHistory.m_bMRUArrFavorite[i] = false;	//お気に入り	//@@@ 2003.04.08 MIK
 		}
 	}
 
@@ -309,16 +306,12 @@ void CShareData_IO::ShareData_IO_Mru( CDataProfile& cProfile )
 	for( i = 0; i < nSize; ++i ){
 		auto_sprintf( szKeyName, LTEXT("MRUFOLDER[%02d]"), i );
 		cProfile.IOProfileData( pszSecName, szKeyName, pShare->m_sHistory.m_szOPENFOLDERArr[i] );
-		//お気に入り	//@@@ 2003.04.08 MIK
-		wcscat( szKeyName, LTEXT(".bFavorite") );
-		cProfile.IOProfileData( pszSecName, szKeyName, pShare->m_sHistory.m_bOPENFOLDERArrFavorite[i] );
 	}
 	//読み込み時は残りを初期化
 	if ( cProfile.IsReadingMode() ){
 		for (; i< MAX_OPENFOLDER; ++i){
 			// 2005.04.05 D.S.Koba
 			pShare->m_sHistory.m_szOPENFOLDERArr[i][0] = L'\0';
-			pShare->m_sHistory.m_bOPENFOLDERArrFavorite[i] = false;	//お気に入り	//@@@ 2003.04.08 MIK
 		}
 	}
 	
@@ -705,7 +698,6 @@ void CShareData_IO::ShareData_IO_Common( CDataProfile& cProfile )
 	
 	/* 「開く」ダイアログのサイズと位置 */
 	ShareData_IO_RECT( cProfile,  pszSecName, LTEXT("rcOpenDialog"), common.m_sOthers.m_rcOpenDialog );
-	ShareData_IO_RECT( cProfile,  pszSecName, LTEXT("rcFavoriteDialog"), common.m_sOthers.m_rcFavoriteDialog );
 	ShareData_IO_RECT( cProfile,  pszSecName, LTEXT("rcTagJumpDialog"), common.m_sOthers.m_rcTagJumpDialog );
 	
 	//2002.02.08 aroka,hor

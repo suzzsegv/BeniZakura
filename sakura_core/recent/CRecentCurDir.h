@@ -40,8 +40,6 @@ public:
 	int				CompareItem( const CCurDirString* p1, LPCWSTR p2 ) const;
 	void			CopyItem( CCurDirString* dst, LPCWSTR src ) const;
 	const WCHAR*	GetItemText( int nIndex ) const;
-	bool			DataToReceiveType( LPCWSTR* dst, const CCurDirString* src ) const;
-	bool			TextToDataType( CCurDirString* dst, LPCWSTR pszText ) const;
 };
 
 #endif /* SAKURA_CRECENTCURDIR_606E7B1E_F285_4232_92B8_C47260107806_H_ */

@@ -39,8 +39,6 @@ public:
 	int				CompareItem( const CGrepFolderString* p1, LPCWSTR p2 ) const;
 	void			CopyItem( CGrepFolderString* dst, LPCWSTR src ) const;
 	const WCHAR*	GetItemText( int nIndex ) const;
-	bool			DataToReceiveType( LPCWSTR* dst, const CGrepFolderString* src ) const;
-	bool			TextToDataType( CGrepFolderString* dst, LPCWSTR pszText ) const;
 };
 
 #endif /* SAKURA_CRECENTGREPFOLDER_6162D952_F009_44DB_9C13_80E73507D8E7_H_ */

@@ -70,23 +70,23 @@ public:
 
 	//メニュー類のファイル名作成
 	bool GetMenuFullLabel_WinList(WCHAR* pszOutput, int nBuffSize, const EditInfo* editInfo, int id, int index){
-		return GetMenuFullLabel(pszOutput, nBuffSize, true, editInfo, id, false, index, false);
+		return GetMenuFullLabel(pszOutput, nBuffSize, true, editInfo, id, index, false);
 	}
-	bool GetMenuFullLabel_MRU(WCHAR* pszOutput, int nBuffSize, const EditInfo* editInfo, int id, bool bFavorite, int index){
-		return GetMenuFullLabel(pszOutput, nBuffSize, true, editInfo, id, bFavorite, index, true);
+	bool GetMenuFullLabel_MRU(WCHAR* pszOutput, int nBuffSize, const EditInfo* editInfo, int id, int index){
+		return GetMenuFullLabel(pszOutput, nBuffSize, true, editInfo, id, index, true);
 	}
 	bool GetMenuFullLabel_WinListNoEscape(WCHAR* pszOutput, int nBuffSize, const EditInfo* editInfo, int id, int index){
-		return GetMenuFullLabel(pszOutput, nBuffSize, false, editInfo, id, false, index, false);
+		return GetMenuFullLabel(pszOutput, nBuffSize, false, editInfo, id, index, false);
 	}
 	bool GetMenuFullLabel_File(WCHAR* pszOutput, int nBuffSize, const WCHAR* pszFile, int id, bool bModified = false, ECodeType nCharCode = CODE_NONE){
-		return GetMenuFullLabel(pszOutput, nBuffSize, true, pszFile, id, false, nCharCode, false, -1, false);
+		return GetMenuFullLabel(pszOutput, nBuffSize, true, pszFile, id, false, nCharCode, -1, false);
 	}
 	bool GetMenuFullLabel_FileNoEscape(WCHAR* pszOutput, int nBuffSize, const WCHAR* pszFile, int id, bool bModified = false, ECodeType nCharCode = CODE_NONE){
-		return GetMenuFullLabel(pszOutput, nBuffSize, false, pszFile, id, false, nCharCode, false, -1, false);
+		return GetMenuFullLabel(pszOutput, nBuffSize, false, pszFile, id, false, nCharCode, -1, false);
 	}
 
-	bool GetMenuFullLabel(WCHAR* pszOutput, int nBuffSize, bool bEspaceAmp, const EditInfo* editInfo, int id, bool bFavorite, int index, bool bAccKeyZeroOrigin);
-	bool GetMenuFullLabel(WCHAR* pszOutput, int nBuffSize, bool bEspaceAmp, const WCHAR* pszFile, int id, bool bModified, ECodeType nCharCode, bool bFavorite, int index, bool bAccKeyZeroOrigin);
+	bool GetMenuFullLabel(WCHAR* pszOutput, int nBuffSize, bool bEspaceAmp, const EditInfo* editInfo, int id, int index, bool bAccKeyZeroOrigin);
+	bool GetMenuFullLabel(WCHAR* pszOutput, int nBuffSize, bool bEspaceAmp, const WCHAR* pszFile, int id, bool bModified, ECodeType nCharCode, int index, bool bAccKeyZeroOrigin);
 	
 	static WCHAR GetAccessKeyByIndex(int index, bool bZeroOrigin);
 

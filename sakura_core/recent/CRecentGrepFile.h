@@ -39,8 +39,6 @@ public:
 	int				CompareItem( const CGrepFileString* p1, LPCWSTR p2 ) const;
 	void			CopyItem( CGrepFileString* dst, LPCWSTR src ) const;
 	const WCHAR*	GetItemText( int nIndex ) const;
-	bool			DataToReceiveType( LPCWSTR* dst, const CGrepFileString* src ) const;
-	bool			TextToDataType( CGrepFileString* dst, LPCWSTR pszText ) const;
 };
 
 #endif /* SAKURA_CRECENTGREPFILE_6DFF8FB2_B7D0_4828_8191_744A9580C467_H_ */

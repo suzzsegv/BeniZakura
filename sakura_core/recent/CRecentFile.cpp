@@ -26,25 +26,9 @@ CRecentFile::CRecentFile()
 	Create(
 		GetShareData()->m_sHistory.m_fiMRUArr,
 		&GetShareData()->m_sHistory.m_nMRUArrNum,
-		GetShareData()->m_sHistory.m_bMRUArrFavorite,
 		MAX_MRU,
 		&(GetShareData()->m_Common.m_sGeneral.m_nMRUArrNum_MAX)
 	);
-}
-
-bool CRecentFile::DataToReceiveType( const EditInfo** dst, const EditInfo* src ) const
-{
-	*dst = src;
-	return true;
-}
-
-bool CRecentFile::TextToDataType( EditInfo* dst, LPCWSTR pszText ) const
-{
-	if( _countof(dst->m_szPath) < auto_strlen(pszText) + 1 ){
-		return false;
-	}
-	wcscpy(dst->m_szPath, pszText);
-	return true;
 }
 
 int CRecentFile::CompareItem( const EditInfo* p1, const EditInfo* p2 ) const

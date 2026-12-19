@@ -37,8 +37,6 @@ public:
 	int				CompareItem( const EditNode* p1, const EditNode* p2 ) const;
 	void			CopyItem( EditNode* dst, const EditNode* src ) const;
 	const WCHAR*	GetItemText( int nIndex ) const;
-	bool			DataToReceiveType( const EditNode** dst, const EditNode* src ) const;
-	bool			TextToDataType( EditNode* dst, LPCWSTR pszText ) const;
 	//固有インターフェース
 	int FindItemByHwnd(HWND hwnd) const;
 	void DeleteItemByHwnd(HWND hwnd);

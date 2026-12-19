@@ -31,7 +31,6 @@
 #include "cmd/CViewCommander_inline.h"
 #include "window/CEditWnd.h"
 #include "dlg/CDlgCtrlCode.h"	//コントロールコードの入力(ダイアログ)
-#include "dlg/CDlgFavorite.h"	//履歴の管理	//@@@ 2003.04.08 MIK
 #include "debug/CRunningTimer.h"
 
 using namespace std; // 2002/2/3 aroka

@@ -31,12 +31,10 @@ struct SShare_History{
 	//@@@ 2001.12.26 YAZAKI	以下の2つは、直接アクセスしないでください。CMRUを経由してください。
 	int					m_nMRUArrNum;
 	EditInfo			m_fiMRUArr[MAX_MRU];
-	bool				m_bMRUArrFavorite[MAX_MRU];	//お気に入り	//@@@ 2003.04.08 MIK
 
 	//@@@ 2001.12.26 YAZAKI	以下の2つは、直接アクセスしないでください。CMRUFolderを経由してください。
 	int								m_nOPENFOLDERArrNum;
 	StaticString<WCHAR,_MAX_PATH>	m_szOPENFOLDERArr[MAX_OPENFOLDER];
-	bool							m_bOPENFOLDERArrFavorite[MAX_OPENFOLDER];	//お気に入り	//@@@ 2003.04.08 MIK
 
 	//MRU除外リスト一覧
 	StaticVector< StaticString<WCHAR, _MAX_PATH>, MAX_MRU,  const WCHAR* >	m_aExceptMRU;

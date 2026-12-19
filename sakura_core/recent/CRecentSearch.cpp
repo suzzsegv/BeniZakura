@@ -17,7 +17,6 @@ CRecentSearch::CRecentSearch()
 	Create(
 		GetShareData()->m_sSearchKeywords.m_aSearchKeys.dataPtr(),
 		&GetShareData()->m_sSearchKeywords.m_aSearchKeys._GetSizeRef(),
-		NULL,
 		MAX_SEARCHKEY,
 		NULL
 	);
@@ -35,18 +34,6 @@ CRecentSearch::CRecentSearch()
 const WCHAR* CRecentSearch::GetItemText( int nIndex ) const
 {
 	return to_wchar(*GetItem(nIndex));
-}
-
-bool CRecentSearch::DataToReceiveType( LPCWSTR* dst, const CSearchString* src ) const
-{
-	*dst = *src;
-	return true;
-}
-
-bool CRecentSearch::TextToDataType( CSearchString* dst, LPCWSTR pszText ) const
-{
-	CopyItem(dst, to_wchar(pszText));
-	return true;
 }
 
 int CRecentSearch::CompareItem( const CSearchString* p1, LPCWSTR p2 ) const

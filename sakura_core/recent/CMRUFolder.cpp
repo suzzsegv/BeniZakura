@@ -69,7 +69,6 @@ HMENU CMRUFolder::CreateMenu( HMENU	hMenuPopUp, CMenuDrawer* pCMenuDrawer ) cons
 	WCHAR	szFolder2[_MAX_PATH * 2];	//	全部&でも問題ないように :-)
 	WCHAR	szMemu[_MAX_PATH * 2 + 10];				//	メニューキャプション
 	int		i;
-	bool	bFavorite;
 
 	CFileNameManager::getInstance()->TransformFileName_MakeCache();
 	for( i = 0; i < m_cRecentFolder.GetItemCount(); ++i )
@@ -83,16 +82,13 @@ HMENU CMRUFolder::CreateMenu( HMENU	hMenuPopUp, CMenuDrawer* pCMenuDrawer ) cons
 		//	Jan. 19, 2002 genta
 		dupamp( szMemu, szFolder2 );
 
-		bFavorite = m_cRecentFolder.IsFavorite( i );
 		const int nAccKey = i % 36;
-		auto_sprintf( szMemu, L"%ts%ts (&%tc)", 
-			(!m_pShareData->m_Common.m_sWindow.m_bMenuIcon && bFavorite) ? L"★ " : L"",
+		auto_sprintf( szMemu, L"%ts (&%tc)",
 			szFolder2,
 			(nAccKey < 10) ? (L'0' + nAccKey) : (L'A' + nAccKey - 10) );
 
 		//	メニューに追加
-		pCMenuDrawer->MyAppendMenu( hMenuPopUp, MF_BYPOSITION | MF_STRING, IDM_SELOPENFOLDER + i, szMemu, L"", TRUE,
-			bFavorite ? F_FAVORITE : -1 );
+		pCMenuDrawer->MyAppendMenu( hMenuPopUp, MF_BYPOSITION | MF_STRING, IDM_SELOPENFOLDER + i, szMemu, L"", TRUE, -1 );
 	}
 	return hMenuPopUp;
 }

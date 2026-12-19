@@ -345,7 +345,6 @@
     <ClInclude Include="..\sakura_core\dlg\CDlgCancel.h" />
     <ClInclude Include="..\sakura_core\dlg\CDlgCtrlCode.h" />
     <ClInclude Include="..\sakura_core\dlg\CDlgExec.h" />
-    <ClInclude Include="..\sakura_core\dlg\CDlgFavorite.h" />
     <ClInclude Include="..\sakura_core\dlg\CDlgFileUpdateQuery.h" />
     <ClInclude Include="..\sakura_core\dlg\CDlgFind.h" />
     <ClInclude Include="..\sakura_core\dlg\CDlgGrep.h" />
@@ -713,7 +712,6 @@
     <ClCompile Include="..\sakura_core\dlg\CDlgCancel.cpp" />
     <ClCompile Include="..\sakura_core\dlg\CDlgCtrlCode.cpp" />
     <ClCompile Include="..\sakura_core\dlg\CDlgExec.cpp" />
-    <ClCompile Include="..\sakura_core\dlg\CDlgFavorite.cpp" />
     <ClCompile Include="..\sakura_core\dlg\CDlgFileUpdateQuery.cpp" />
     <ClCompile Include="..\sakura_core\dlg\CDlgFind.cpp" />
     <ClCompile Include="..\sakura_core\dlg\CDlgGrep.cpp" />

@@ -13,7 +13,6 @@ CRecentTagjumpKeyword::CRecentTagjumpKeyword()
 	Create(
 		GetShareData()->m_sTagJump.m_aTagJumpKeywords.dataPtr(),
 		&GetShareData()->m_sTagJump.m_aTagJumpKeywords._GetSizeRef(),
-		NULL,
 		MAX_TAGJUMP_KEYWORD,
 		NULL
 	);
@@ -31,18 +30,6 @@ CRecentTagjumpKeyword::CRecentTagjumpKeyword()
 const WCHAR* CRecentTagjumpKeyword::GetItemText( int nIndex ) const
 {
 	return to_wchar(*GetItem(nIndex));
-}
-
-bool CRecentTagjumpKeyword::DataToReceiveType( LPCWSTR* dst, const CTagjumpKeywordString* src ) const
-{
-	*dst = *src;
-	return true;
-}
-
-bool CRecentTagjumpKeyword::TextToDataType( CTagjumpKeywordString* dst, LPCWSTR pszText ) const
-{
-	CopyItem(dst, to_wchar(pszText));
-	return true;
 }
 
 int CRecentTagjumpKeyword::CompareItem( const CTagjumpKeywordString* p1, LPCWSTR p2 ) const

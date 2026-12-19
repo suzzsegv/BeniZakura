@@ -16,7 +16,6 @@ CRecentFolder::CRecentFolder()
 	Create(
 		&GetShareData()->m_sHistory.m_szOPENFOLDERArr[0],
 		&GetShareData()->m_sHistory.m_nOPENFOLDERArrNum,
-		GetShareData()->m_sHistory.m_bOPENFOLDERArrFavorite,
 		MAX_OPENFOLDER,
 		&(GetShareData()->m_Common.m_sGeneral.m_nOPENFOLDERArrNum_MAX)
 	);
@@ -34,18 +33,6 @@ CRecentFolder::CRecentFolder()
 const WCHAR* CRecentFolder::GetItemText( int nIndex ) const
 {
 	return *GetItem(nIndex);
-}
-
-bool CRecentFolder::DataToReceiveType( LPCWSTR* dst, const CPathString* src ) const
-{
-	*dst = *src;
-	return true;
-}
-
-bool CRecentFolder::TextToDataType( CPathString* dst, LPCWSTR pszText ) const
-{
-	CopyItem(dst, pszText);
-	return true;
 }
 
 int CRecentFolder::CompareItem( const CPathString* p1, LPCWSTR p2 ) const

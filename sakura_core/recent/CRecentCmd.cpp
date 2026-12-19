@@ -14,7 +14,6 @@ CRecentCmd::CRecentCmd()
 	Create(
 		GetShareData()->m_sHistory.m_aCommands.dataPtr(),
 		&GetShareData()->m_sHistory.m_aCommands._GetSizeRef(),
-		NULL,
 		MAX_CMDARR,
 		NULL
 	);
@@ -32,18 +31,6 @@ CRecentCmd::CRecentCmd()
 const WCHAR* CRecentCmd::GetItemText( int nIndex ) const
 {
 	return *GetItem(nIndex);
-}
-
-bool CRecentCmd::DataToReceiveType( LPCWSTR* dst, const CCmdString* src ) const
-{
-	*dst = *src;
-	return true;
-}
-
-bool CRecentCmd::TextToDataType( CCmdString* dst, LPCWSTR pszText ) const
-{
-	CopyItem(dst, pszText);
-	return true;
 }
 
 int CRecentCmd::CompareItem( const CCmdString* p1, LPCWSTR p2 ) const

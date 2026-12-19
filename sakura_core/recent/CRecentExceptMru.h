@@ -15,6 +15,4 @@ public:
 	int				CompareItem( const CMetaPath* p1, LPCWSTR p2 ) const;
 	void			CopyItem( CMetaPath* dst, LPCWSTR src ) const;
 	const WCHAR*	GetItemText( int nIndex ) const;
-	bool			DataToReceiveType( LPCWSTR* dst, const CMetaPath* src ) const;
-	bool			TextToDataType( CMetaPath* dst, LPCWSTR pszText ) const;
 };

@@ -13,7 +13,6 @@ CRecentGrepFile::CRecentGrepFile()
 	Create(
 		GetShareData()->m_sSearchKeywords.m_aGrepFiles.dataPtr(),
 		&GetShareData()->m_sSearchKeywords.m_aGrepFiles._GetSizeRef(),
-		NULL,
 		MAX_GREPFILE,
 		NULL
 	);
@@ -31,18 +30,6 @@ CRecentGrepFile::CRecentGrepFile()
 const WCHAR* CRecentGrepFile::GetItemText( int nIndex ) const
 {
 	return *GetItem(nIndex);
-}
-
-bool CRecentGrepFile::DataToReceiveType( LPCWSTR* dst, const CGrepFileString* src ) const
-{
-	*dst = *src;
-	return true;
-}
-
-bool CRecentGrepFile::TextToDataType( CGrepFileString* dst, LPCWSTR pszText ) const
-{
-	CopyItem(dst, pszText);
-	return true;
 }
 
 int CRecentGrepFile::CompareItem( const CGrepFileString* p1, LPCWSTR p2 ) const
