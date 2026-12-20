@@ -1,4 +1,4 @@
-.vs
+docs/
 tools/
 *.orig
 Debug*
@@ -11,4 +11,7 @@ Release*
 *.suo
 *.iobj
 *.ipdb
+sakura_core/*.aps
 sakura_core/gitrev.h
+.*
+tags

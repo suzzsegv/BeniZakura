@@ -1,9 +1,12 @@
 syntax: glob
-*.orig
-Debug*
-Release*
-*.vcproj.*
-*.exe
-*.ncb
-*.pdb
-*.suo
+.*
+colorSettings/
+HeaderMake/
+resource/
+sakura/
+sakura_core/
+test/
+tools/
+README.md
+tags
+*.txt
