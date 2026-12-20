@@ -622,6 +622,9 @@ BOOL CViewCommander::HandleCommand(
 		break;
 	}
 
+	// 矩形選択しながらの移動で開始位置に戻った場合は, 次の選択が矩形選択にならないように, 矩形選択を終える
+	m_pCommanderView->GetSelectionInfo().EndBoxSelectionIfNoSelection();
+
 	/* アンドゥバッファの処理 */
 	m_pCommanderView->SetUndoBuffer( true );
 

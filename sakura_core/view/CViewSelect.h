@@ -45,6 +45,7 @@ public:
 
 	void BeginSelectArea( const CLayoutPoint* po = NULL );								// 現在のカーソル位置から選択を開始する
 	void DisableEmptySelectArea();	// 長さ 0 の選択範囲を取り消す
+	void EndBoxSelectionIfNoSelection();	// 選択範囲がなければ矩形選択を終える
 	void ChangeSelectAreaByCurrentCursor( const CLayoutPoint& ptCaretPos );			// 現在のカーソル位置によって選択範囲を変更
 	void ChangeSelectAreaByCurrentCursorTEST( const CLayoutPoint& ptCaretPos, CLayoutRange* pSelect );// 現在のカーソル位置によって選択範囲を変更
 

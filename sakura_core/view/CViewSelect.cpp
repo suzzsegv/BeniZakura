@@ -112,6 +112,27 @@ void CViewSelect::DisableEmptySelectArea()
 
 
 
+/*!
+ * CViewSelect::EndBoxSelectionIfNoSelection - 選択範囲がなければ矩形選択を終える
+ *
+ * 矩形選択しながらの移動で開始位置に戻ると, 選択範囲だけがなくなる. 矩形選択中のフラグをオフにし,
+ * ステータス行の選択情報を更新する. 選択範囲がある場合と, 矩形選択の操作が続いている場合は, 何もしない
+ * 1 つの機能の中でカーソルを複数回移動することがあるため, 機能の実行が終わった後に呼び出す
+ */
+void CViewSelect::EndBoxSelectionIfNoSelection()
+{
+	if( !IsBoxSelecting() || IsTextSelected() || IsBoxSelectionContinuing() ){
+		return;
+	}
+
+	SetBoxSelect( false );
+	if( GetEditView()->GetDrawSwitch() ){
+		PrintSelectionInfoMsg();
+	}
+}
+
+
+
 // 現在のカーソル位置によって選択範囲を変更
 void CViewSelect::ChangeSelectAreaByCurrentCursor( const CLayoutPoint& ptCaretPos )
 {
