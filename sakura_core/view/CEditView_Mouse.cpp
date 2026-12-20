@@ -195,6 +195,7 @@ normal_action:;
 		/* 現在のカーソル位置から選択を開始する */
 		GetSelectionInfo().BeginSelectArea( );
 		GetCaret().m_cUnderLine.CaretUnderLineOFF( TRUE );
+		GetSelectionInfo().RedrawZeroWidthBoxSelectLines( GetSelectionInfo().m_sSelect );
 		GetCaret().m_cUnderLine.UnderLineLock();
 		if( ptMouse.x < GetTextArea().GetAreaLeft() ){
 			/* カーソル下移動 */

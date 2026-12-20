@@ -87,6 +87,7 @@ void CViewSelect::DisableSelectArea( bool bDraw, bool bDrawBracketCursorLine )
  * CViewSelect::DisableEmptySelectArea - 長さ 0 の選択範囲を取り消す
  *
  * 選択範囲がない場合と, 選択範囲の長さが 0 でない場合は, 何もしない
+ * 矩形選択の操作が続いている場合は, 幅 0 の矩形選択として扱うため, 取り消さない
  * DisableSelectArea() と異なり, 選択のロックと矩形選択中の状態は解除しない
  * カーソルが選択開始位置にあるときに呼び出す
  */
@@ -132,8 +133,13 @@ void CViewSelect::ChangeSelectAreaByCurrentCursorTEST(
 {
 	if(m_sSelectBgn.GetFrom()==m_sSelectBgn.GetTo()){
 		if( ptCaretPos==m_sSelectBgn.GetFrom() ){
-			// 選択解除
-			pSelect->Clear(-1);
+			if( IsBoxSelectionContinuing() ){
+				// 幅 0 の矩形選択の線を表示するため, 選択の開始直後と同じ長さ 0 の選択範囲にする
+				*pSelect = m_sSelectBgn;
+			}else{
+				// 選択解除
+				pSelect->Clear(-1);
+			}
 			m_nLastSelectedByteLen = 0;		// 前回選択時の選択バイト数
 		}
 		else if( PointCompare(ptCaretPos,m_sSelectBgn.GetFrom() ) < 0 ){ //キャレット位置がm_sSelectBgnのfromより小さかったら
@@ -284,6 +290,12 @@ void CViewSelect::DrawSelectArea(bool bDrawBracketCursorLine)
 		}
 		HDC hdc = pView->GetDC();
 		DrawSelectArea2( hdc );
+		// 幅 0 の矩形選択は反転する部分がないため, 行を描き直して線を更新する
+		// マウスのドラッグ中は, 選択範囲が変わらなくても繰り返し呼ばれるため, 変わった場合だけ描き直す
+		if( m_sSelect != m_sSelectOld ){
+			RedrawZeroWidthBoxSelectLines( m_sSelectOld );
+			RedrawZeroWidthBoxSelectLines( m_sSelect );
+		}
 		// 描き直した部分が再び反転しないように, 反転処理の後に描き直す
 		if( needsCaretLineRedraw ){
 			pView->RedrawCaretLine();
@@ -307,6 +319,49 @@ void CViewSelect::DrawSelectArea(bool bDrawBracketCursorLine)
 
 	//	Jul. 9, 2005 genta 選択領域の情報を表示
 	PrintSelectionInfoMsg();
+}
+
+/*!
+ * CViewSelect::RedrawZeroWidthBoxSelectLines - 幅 0 の矩形選択の行を描き直す
+ *
+ * 幅 0 の矩形選択の位置を示す線を, 現在の選択状態に合わせて表示または消去する
+ * 矩形選択中でない場合と, 指定した範囲の幅が 0 でない場合は, 何もしない
+ * 選択範囲が変わる前の範囲を指定すると, 古い線を消去できる
+ */
+void CViewSelect::RedrawZeroWidthBoxSelectLines(
+	const CLayoutRange& rRange	//!< [in] 描き直す行を表す選択範囲
+)
+{
+	CEditView* pView = GetEditView();
+	if( !IsBoxSelecting()
+	 || !rRange.IsValid()
+	 || rRange.GetFrom().x != rRange.GetTo().x
+	 || !pView->GetDrawSwitch()
+	 || pView->m_bDoing_UndoRedo
+	){
+		return;
+	}
+
+	const CTextArea& rTextArea = pView->GetTextArea();
+	const CLayoutInt topLine = t_max( t_min( rRange.GetFrom().y, rRange.GetTo().y ), rTextArea.GetViewTopLine() );
+	const CLayoutInt bottomLine = t_min( t_max( rRange.GetFrom().y, rRange.GetTo().y ), rTextArea.GetBottomLine() );
+	if( topLine > bottomLine ){
+		return;
+	}
+
+	pView->GetCaret().m_cUnderLine.Lock();
+
+	PAINTSTRUCT paintStruct;
+	paintStruct.rcPaint.left = rTextArea.GetAreaLeft();
+	paintStruct.rcPaint.right = rTextArea.GetAreaRight();
+	paintStruct.rcPaint.top = rTextArea.GenerateYPx( topLine );
+	paintStruct.rcPaint.bottom = t_min( (int)rTextArea.GenerateYPx( bottomLine + 1 ), rTextArea.GetAreaBottom() );
+
+	HDC deviceContext = pView->GetDC();
+	pView->OnPaint( deviceContext, &paintStruct, FALSE );
+	pView->ReleaseDC( deviceContext );
+
+	pView->GetCaret().m_cUnderLine.UnLock();
 }
 
 /*!

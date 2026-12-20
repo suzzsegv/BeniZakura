@@ -1161,6 +1161,7 @@ void CEditView::DispZeroWidthSelected(
 
 	HBRUSH hbrSelect = ::CreateSolidBrush(crSelect);
 	::FillRect(gr, &rcClip, hbrSelect);
+	::DeleteObject(hbrSelect);
 }
 
 

@@ -99,6 +99,7 @@ public:
 	//                           描画                              //
 	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 	void DrawSelectArea(bool bDrawBracketCursorLine = true);		//!< 指定行の選択領域の描画
+	void RedrawZeroWidthBoxSelectLines( const CLayoutRange& rRange );	// 幅 0 の矩形選択の行を描き直す
 private:
 	void DrawSelectArea2(HDC) const;		//!< 指定範囲の選択領域の描画
 	void DrawSelectAreaLine(			//!< 指定行の選択領域の描画
@@ -162,6 +163,19 @@ public:
 	bool IsBoxSelecting() const
 	{
 		return m_bBeginBoxSelect;
+	}
+
+	/*!
+	 * CViewSelect::IsBoxSelectionContinuing - 矩形選択の操作が続いているかを返す
+	 *
+	 * マウスのボタンを押し続けている間と, 選択のロック中は, 矩形選択が続いているとみなす
+	 * Alt + 矢印キーによる矩形選択は, 1 回ごとの操作のため, 続いているとみなさない
+	 *
+	 *	@return true: 矩形選択が続いている / false: 矩形選択中ではない, または続いていない
+	 */
+	bool IsBoxSelectionContinuing() const
+	{
+		return IsBoxSelecting() && ( IsMouseSelecting() || m_bSelectingLock );
 	}
 
 

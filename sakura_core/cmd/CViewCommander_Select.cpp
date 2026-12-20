@@ -246,5 +246,6 @@ void CViewCommander::Command_BEGIN_BOXSELECT( bool bSelectingLock )
 
 	m_pCommanderView->GetSelectionInfo().PrintSelectionInfoMsg();
 	GetCaret().m_cUnderLine.CaretUnderLineOFF(true);
+	m_pCommanderView->GetSelectionInfo().RedrawZeroWidthBoxSelectLines( GetSelect() );
 	return;
 }
