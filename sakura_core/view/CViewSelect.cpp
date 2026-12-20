@@ -76,6 +76,11 @@ void CViewSelect::DisableSelectArea( bool bDraw, bool bDrawBracketCursorLine )
 	m_bBeginWordSelect = false;		// 単語単位選択中
 	m_nLastSelectedByteLen = 0;		// 前回選択時の選択バイト数
 
+	// DrawSelectArea() がステータス行を更新した時点では, 矩形選択中のフラグが残っているため, 解除後の状態で表示し直す
+	if( bDraw && pView->GetDrawSwitch() ){
+		PrintSelectionInfoMsg();
+	}
+
 	// 2002.02.16 hor 直前のカーソル位置をリセット
 	pView2->GetCaret().m_nCaretPosX_Prev=pView->GetCaret().GetCaretLayoutPos().GetX();
 
