@@ -91,6 +91,7 @@
     <ClCompile Include="..\..\sakura_core\util\CHgIgnore.cpp" />
     <ClCompile Include="..\..\sakura_core\util\CVcsIgnore.cpp" />
     <ClCompile Include="..\..\sakura_core\util\TabEolDispCycle.cpp" />
+    <ClCompile Include="..\..\sakura_core\util\TagFileText.cpp" />
     <ClCompile Include="CColorThemeTest.cpp" />
     <ClCompile Include="DarkModeColorTest.cpp" />
     <ClCompile Include="MenuLabelTest.cpp" />
@@ -103,6 +104,7 @@
     <ClCompile Include="CHgIgnoreTest.cpp" />
     <ClCompile Include="CVcsIgnoreTest.cpp" />
     <ClCompile Include="TabEolDispCycleTest.cpp" />
+    <ClCompile Include="TagFileTextTest.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\sakura_core\doc\CColorTheme.h" />
@@ -117,6 +119,7 @@
     <ClInclude Include="..\..\sakura_core\util\CHgIgnore.h" />
     <ClInclude Include="..\..\sakura_core\util\CVcsIgnore.h" />
     <ClInclude Include="..\..\sakura_core\util\TabEolDispCycle.h" />
+    <ClInclude Include="..\..\sakura_core\util\TagFileText.h" />
     <ClInclude Include="TestTempDir.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -30,6 +30,7 @@
 
 #include "StdAfx.h"
 #include "CSortedTagJumpList.h"
+#include "util/TagFileText.h"
 
 /*!
 	@date 2005.04.23 genta 管理数の最大値を指定する引数追加
@@ -96,6 +97,8 @@ int CSortedTagJumpList::AddBaseDir( const WCHAR* baseDir )
 	アイテムをソートされた状態でリストに追加する。
 	アイテムが最大数を超える場合は、超えるアイテムを削除する。
 	文字列はコピーを作成するので、呼び出し側は文字列のアドレス先を保持する必要はない。
+	キーワード・ファイル名・備考は、タグファイルの項目のバイト列を UTF-8 として変換する
+	(紅桜のフォルダの ctags.exe はファイル名を UTF-8 で書くため)。
 	
 	@param[in] keyword	キーワード
 	@param[in] filename	ファイル名
@@ -108,7 +111,7 @@ int CSortedTagJumpList::AddBaseDir( const WCHAR* baseDir )
 	@retval FALSE 追加失敗
 	@date 2010.07.23 Moca baseDirId 追加
 */
-BOOL CSortedTagJumpList::AddParamA( const ACHAR* keyword, const ACHAR* filename, int no,
+BOOL CSortedTagJumpList::AddParamUtf8( const ACHAR* keyword, const ACHAR* filename, int no,
 	ACHAR type, const ACHAR* note, int depth, int baseDirId )
 {
 	TagJumpInfo*	p;
@@ -120,11 +123,11 @@ BOOL CSortedTagJumpList::AddParamA( const ACHAR* keyword, const ACHAR* filename,
 	//アイテムを作成する。
 	item = (TagJumpInfo*)malloc( sizeof( TagJumpInfo ) );
 	if( NULL == item ) return FALSE;
-	item->keyword  = _wcsdup( to_wchar(keyword) );
-	item->filename = _wcsdup( to_wchar(filename) );
+	item->keyword  = _wcsdup( DecodeTagFileText(keyword).c_str() );
+	item->filename = _wcsdup( DecodeTagFileText(filename).c_str() );
 	item->no       = no;
 	item->type     = to_wchar(typeStr)[0];
-	item->note     = _wcsdup( to_wchar(note) );
+	item->note     = _wcsdup( DecodeTagFileText(note).c_str() );
 	item->depth    = depth;
 	item->next     = NULL;
 	item->baseDirId = baseDirId;

@@ -43,6 +43,7 @@
 #include "util/shell.h"
 #include "util/file.h"
 #include "util/window.h"
+#include "util/TagFileText.h"
 #include "sakura_rc.h"
 
 
@@ -843,10 +844,11 @@ int CDlgTagJumpList::find_key_core(
 	bool bTagJumpExactMatch, // 完全一致
 	bool bTagJumpICaseByTags // Tagファイル側のソートに従う
 ){
-	// to_acharは一時バッファで破壊される可能性があるのでコピー
-	CNativeA cmemKeyA = CNativeA(to_achar(keyword));
-	const ACHAR* paszKeyword = cmemKeyA.GetStringPtr();
-	int	length = cmemKeyA.GetStringLength();
+	// タグファイルの項目は UTF-8 で書かれているため、キーワードも UTF-8 に変換して比べる
+	std::string utf8Keyword;
+	const bool isKeywordEncoded = EncodeTagFileText( &utf8Keyword, keyword );
+	const ACHAR* paszKeyword = utf8Keyword.c_str();
+	int	length = (int)utf8Keyword.length();
 
 	Empty();
 
@@ -855,8 +857,8 @@ int CDlgTagJumpList::find_key_core(
 	if( length == 0 ){
 		return -1;
 	}
-	// 往復変換してみて一致しなかったら、検索キーには一致しないということにする
-	if( 0 != wcscmp( to_wchar( paszKeyword ), keyword ) ){
+	// UTF-8 に変換できない文字を含む場合は、検索キーには一致しないということにする
+	if( !isKeywordEncoded ){
 		return -1;
 	}
 	STagFindState state;
@@ -1011,7 +1013,8 @@ int CDlgTagJumpList::SearchKeywordInTagFile
 			}
 			goto next_line;	//コメントならスキップ
 		}
-		if( szLineData[0] < '!' ) goto next_line;
+		// 漢字などで始まる行 (先頭のバイトが 0x80 以上) を読み飛ばさないように、符号なしで比べる
+		if( (unsigned char)szLineData[0] < '!' ) goto next_line;
 
 		s[0][0] = s[1][0] = s[2][0] = s[3][0] = '\0';
 		n2 = 0;
@@ -1066,7 +1069,7 @@ int CDlgTagJumpList::SearchKeywordInTagFile
 			}
 		}
 		if(cmp == 0){
-			cList.AddParamA( s[0], s[1], n2, s[2][0], s[3], rState.m_nDepth, baseDirId );
+			cList.AddParamUtf8( s[0], s[1], n2, s[2][0], s[3], rState.m_nDepth, baseDirId );
 			rState.m_nMatchAll++;
 			if(rState.m_nMatchAll >= TAGJUMP_LIST_MAX ){
 				// 探索打ち切り
@@ -1170,7 +1173,8 @@ int CDlgTagJumpList::FuzzyMatchInTagFile
 			}
 			goto next_line;	//コメントならスキップ
 		}
-		if( szLineData[0] < '!' ) goto next_line;
+		// 漢字などで始まる行 (先頭のバイトが 0x80 以上) を読み飛ばさないように、符号なしで比べる
+		if( (unsigned char)szLineData[0] < '!' ) goto next_line;
 
 		s[0][0] = s[1][0] = s[2][0] = s[3][0] = '\0';
 		n2 = 0;
@@ -1194,7 +1198,7 @@ int CDlgTagJumpList::FuzzyMatchInTagFile
 
 		if( bTagJumpICase ){
 			if( isIncludedCharsByCaseInsensitive(s[0], paszKeyword) == true ){
-				cList.AddParamA( s[0], s[1], n2, s[2][0], s[3], rState.m_nDepth, baseDirId );
+				cList.AddParamUtf8( s[0], s[1], n2, s[2][0], s[3], rState.m_nDepth, baseDirId );
 				rState.m_nMatchAll++;
 				if(rState.m_nMatchAll >= TAGJUMP_LIST_MAX ){
 					// 探索打ち切り
@@ -1204,7 +1208,7 @@ int CDlgTagJumpList::FuzzyMatchInTagFile
 			}
 		}else{
 			if( isIncludedCharsByCaseSensitive(s[0], paszKeyword) == true ){
-				cList.AddParamA( s[0], s[1], n2, s[2][0], s[3], rState.m_nDepth, baseDirId );
+				cList.AddParamUtf8( s[0], s[1], n2, s[2][0], s[3], rState.m_nDepth, baseDirId );
 				rState.m_nMatchAll++;
 				if(rState.m_nMatchAll >= TAGJUMP_LIST_MAX ){
 					// 探索打ち切り

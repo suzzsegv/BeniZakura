@@ -42,7 +42,7 @@ public:
 	~CSortedTagJumpList();
 
 	int AddBaseDir( const WCHAR* baseDir );
-	BOOL AddParamA( const ACHAR* keyword, const ACHAR* filename, int no, ACHAR type, const ACHAR* note, int depth, const int baseDirId );
+	BOOL AddParamUtf8( const ACHAR* keyword, const ACHAR* filename, int no, ACHAR type, const ACHAR* note, int depth, const int baseDirId );
 	BOOL GetParam( int index, WCHAR* keyword, WCHAR* filename, int* no, WCHAR* type, WCHAR* note, int* depth, WCHAR* baseDir );
 	int GetCount( void ){ return m_nCount; }
 	void Empty( void );
