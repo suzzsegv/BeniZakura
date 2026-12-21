@@ -63,7 +63,7 @@ public:
 	int DoModal( HINSTANCE, HWND, LPARAM );	/* モーダルダイアログの表示 */
 
 	//	@@ 2005.03.31 MIK 階層パラメータを追加
-//	bool AddParamA( const ACHAR*, const ACHAR*, int, const ACHAR*, const ACHAR*, int depth, int baseDirId );	//登録
+//	bool AddParamUtf8( const ACHAR*, const ACHAR*, int, const ACHAR*, const ACHAR*, int depth, int baseDirId );	//登録
 	bool GetSelectedParam( WCHAR *s0, WCHAR *s1, int *n2, WCHAR *s3, WCHAR *s4, int *depth, WCHAR* fileBase  );	//取得
 	void SetFileName( const WCHAR *pszFileName );
 	void SetKeyword( const wchar_t *pszKeyword );	//	@@ 2005.03.31 MIK
