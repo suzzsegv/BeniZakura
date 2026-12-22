@@ -108,6 +108,7 @@ INT_PTR CPropKeybind::DispatchEvent(
 		Combo_AddString(hwndWork, L"紅桜");
 		Combo_AddString(hwndWork, L"サクラエディタ");
 		Combo_AddString(hwndWork, L"秀丸エディタ");
+		Combo_AddString(hwndWork, L"VS Code");
 
 		/* ダイアログデータの設定 Keybind */
 		SetData( hwndDlg );
@@ -374,6 +375,9 @@ INT_PTR CPropKeybind::DispatchEvent(
 					break;
 				case 2:
 					CKeyBind::SetDefaultKeyBindToHidemaru(&m_Common.m_sKeyBind);
+					break;
+				case 3:
+					CKeyBind::SetDefaultKeyBindToVsCode(&m_Common.m_sKeyBind);
 					break;
 				default:
 					break;

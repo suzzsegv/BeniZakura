@@ -520,7 +520,7 @@ struct DefaultKey
 	const WCHAR*	pName;		//!< キーの名前
 };
 
-//! 初期値を割り当てるキーの一覧 (3 つのプリセットで共通)
+//! 初期値を割り当てるキーの一覧 (各プリセットで共通)
 // 下の機能コードの表 (○○DefaultKeyBindTable) は、この表と同じ順番に並べる
 static const DefaultKey DefaultKeyTable[] = {
 	/* マウスボタン */
@@ -1002,6 +1002,125 @@ static const WORD HidemaruDefaultKeyBindTable[][8] = {
 };
 static_assert( _countof( HidemaruDefaultKeyBindTable ) == _countof( DefaultKeyTable ), "DefaultKeyTable と行数が異なります" );
 
+// VS Code (Windows 版) の既定のキー割り当て。該当する機能がない主なキーには、VS Code での機能をコメントで記載する
+static const WORD VsCodeDefaultKeyBindTable[][8] = {
+	/* マウスボタン */
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_SEARCH_WORD,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "ダブルクリック"
+	{	F_MENU_RBUTTON,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "右クリック"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "中クリック"
+	{	F_JUMPHIST_PREV,	F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "左サイドクリック"
+	{	F_JUMPHIST_NEXT,	F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "右サイドクリック"
+	{	F_SELECTLINE,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "トリプルクリック"
+	{	F_SELECTALL,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "クアドラプルクリック"
+
+	/* ファンクションキー */
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_MENU_ALLFUNC,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F1"
+	{	/*名前の変更*/ F_0,	F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F2"
+	{	F_SEARCH_NEXT,		F_SEARCH_PREV,		F_SEARCH_WORD,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "F3"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F4"
+	{	F_EXECKEYMACRO,		F_RECKEYMACRO,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F5"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F6"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F7"
+	{	/*次の問題*/ F_0,	F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F8"
+	{	F_BOOKMARK_SET,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F9"
+	{	/*ステップ実行*/ F_0,	F_MENU_RBUTTON,	F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F10"
+	{	F_MAXIMIZE,			F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F11"
+	{	F_TAGJUMP,			F_TAGJUMPBACK,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F12"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F13"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F14"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F15"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F16"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F17"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F18"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F19"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F20"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F21"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F22"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F23"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "F24"
+
+	/* 特殊キー */
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_INDENT_TAB,		F_UNINDENT_TAB,		F_NEXTWINDOW,				F_PREVWINDOW,		F_0,					F_0,				F_0,					F_0				},	// "Tab"
+	{	F_0,				F_0,				/*下に行を挿入*/ F_0,		/*上に行挿入*/ F_0,	F_0,					F_0,				F_0,					F_0				},	// "Enter"
+	{	F_CANCEL_MODE,		F_CANCEL_MODE,		F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Esc"
+	{	F_DELETE_BACK,		F_DELETE_BACK,		F_WordDeleteToStart,		F_0,				F_0,					F_0,				F_0,					F_0				},	// "BkSp"
+	{	F_CHGMOD_INS,		F_PASTE,			F_COPY,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Ins"
+	{	F_DELETE,			F_CUT,				F_WordDeleteToEnd,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "Del"
+	{	F_GOLINETOP,		F_GOLINETOP_SEL,	F_GOFILETOP,				F_GOFILETOP_SEL,	F_0,					F_0,				F_0,					F_0				},	// "Home"
+	{	F_GOLINEEND,		F_GOLINEEND_SEL,	F_GOFILEEND,				F_GOFILEEND_SEL,	F_0,					F_0,				F_0,					F_0				},	// "End(Help)"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Pause"
+	{	F_LEFT,				F_LEFT_SEL,			F_WORDLEFT,					F_WORDLEFT_SEL,		F_JUMPHIST_PREV,		F_0,				F_TAB_JOINTPREV,		F_LEFT_BOX		},	// "←"
+	{	F_UP,				F_UP_SEL,			F_WndScrollDown,			F_UP_SEL,			/*行を上に移動*/ F_0,	F_DUPLICATELINE,	F_UP_BOX,				F_UP_BOX		},	// "↑"
+	{	F_RIGHT,			F_RIGHT_SEL,		F_WORDRIGHT,				F_WORDRIGHT_SEL,	F_JUMPHIST_NEXT,		F_0,				F_TAB_JOINTNEXT,		F_RIGHT_BOX		},	// "→"
+	{	F_DOWN,				F_DOWN_SEL,			F_WndScrollUp,				F_DOWN_SEL,			/*行を下に移動*/ F_0,	F_DUPLICATELINE,	F_DOWN_BOX,				F_DOWN_BOX		},	// "↓"
+	{	F_1PageDown,		F_1PageDown_Sel,	F_NEXTWINDOW,				F_TAB_MOVERIGHT,	F_0,					F_0,				F_0,					F_1PageDown_BOX	},	// "PgDn(RollUp)"
+	{	F_1PageUp,			F_1PageUp_Sel,		F_PREVWINDOW,				F_TAB_MOVELEFT,		F_0,					F_0,				F_0,					F_1PageUp_BOX	},	// "PgUp(RollDn)"
+	{	F_0,				F_0,				F_HOKAN,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "Space"
+
+	/* 数字 */
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_0,				F_0,				F_FONT_ZOOM_RESET,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "0"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "1"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "2"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "3"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "4"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "5"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "6"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "7"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "8"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "9"
+
+	/* アルファベット */
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_0,				F_0,				F_SELECTALL,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "A"
+	{	F_0,				F_0,				F_OUTLINE_TOGGLE,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "B"
+	{	F_0,				F_0,				F_COPY,						F_EXEC_CMD_PROMPT,	F_0,					F_COPYPATH,			F_0,					F_0				},	// "C"
+	{	F_0,				F_0,				F_SELECTWORD,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "D"
+	{	F_0,				F_0,				F_WINLIST,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "E"
+	{	F_0,				F_0,				F_SEARCH_DIALOG,			F_GREP_DIALOG,		F_0,					F_CLANG_FORMAT,		F_0,					F_0				},	// "F"
+	{	F_0,				F_0,				F_JUMP_DIALOG,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "G"
+	{	F_0,				F_0,				F_REPLACE_DIALOG,			/*Grep置換*/ F_0,	F_0,					F_0,				F_0,					F_0				},	// "H"
+	{	F_0,				F_0,				F_HOKAN,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "I"
+	{	F_0,				F_0,				F_WIN_OUTPUT,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "J"
+	{	F_0,				F_0,				F_CUSTMENU_7,				F_DELETE_LINE,		F_0,					F_0,				F_0,					F_0				},	// "K"
+	{	F_0,				F_0,				F_SELECTLINE,				/*一致を選択*/ F_0,	F_0,					F_0,				F_0,					F_0				},	// "L"
+	{	F_0,				F_0,				F_BOOKMARK_VIEW,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "M"
+	{	F_0,				F_0,				F_FILENEW,					F_FILENEW_NEWWINDOW,	F_0,				F_0,				F_0,					F_0				},	// "N"
+	{	F_0,				F_0,				F_FILEOPEN,					F_OUTLINE,			F_0,					F_0,				F_0,					F_0				},	// "O"
+	{	F_0,				F_0,				F_SYMBOL_SEARCH,			F_MENU_ALLFUNC,		F_0,					F_0,				F_0,					F_0				},	// "P"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Q"
+	{	F_0,				F_0,				/*最近使ったファイル*/ F_0,	F_0,				F_0,					F_EXEC_EXPLORER,	F_0,					F_0				},	// "R"
+	{	F_0,				F_0,				F_FILESAVE,					F_FILESAVEAS_DIALOG,	F_0,				F_0,				F_0,					F_0				},	// "S"
+	{	F_0,				F_0,				F_SYMBOL_SEARCH,			/*閉タブ復元*/ F_0,	F_0,					F_0,				F_0,					F_0				},	// "T"
+	{	F_0,				F_0,				/*カーソルを戻す*/ F_0,		F_WIN_OUTPUT,		F_0,					F_0,				F_0,					F_0				},	// "U"
+	{	F_0,				F_0,				F_PASTE,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "V"
+	{	F_0,				F_0,				F_WINCLOSE,					F_GROUPCLOSE,		F_0,					F_0,				F_0,					F_0				},	// "W"
+	{	F_0,				F_0,				F_CUT,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "X"
+	{	F_0,				F_0,				F_REDO,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Y"
+	{	F_0,				F_0,				F_UNDO,						F_REDO,				F_WRAPWINDOWWIDTH,		F_0,				F_0,					F_0				},	// "Z"
+
+	/* 記号 */
+	//	なし,				Shitf+,				Ctrl+,						Shift+Ctrl+,		Alt+,					Shit+Alt+,			Ctrl+Alt+,				Shift+Ctrl+Alt+
+	{	F_0,				F_0,				F_FONT_ZOOM_OUT,			F_FONT_ZOOM_OUT,	F_0,					F_0,				F_0,					F_0				},	// "-"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "^(英語')"
+	{	F_0,				F_0,				F_SPLIT_H,					F_BRACKETPAIR,		F_0,					F_0,				F_0,					F_0				},	// "\\"
+	{	F_0,				F_0,				F_EXEC_CMD_PROMPT,			F_EXEC_CMD_PROMPT,	F_0,					F_0,				F_0,					F_0				},	// "@(英語`)"
+	{	F_0,				F_0,				/*逆インデント*/ F_0,		/*折りたたみ*/ F_0,	F_0,					F_0,				F_0,					F_0				},	// "["
+	{	F_0,				F_0,				F_FONT_ZOOM_IN,				F_FONT_ZOOM_IN,		F_0,					F_0,				F_0,					F_0				},	// ";"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// ":"
+	{	F_0,				F_0,				/*インデント*/ F_0,			/*展開*/ F_0,		F_0,					F_0,				F_0,					F_0				},	// "]"
+	{	F_0,				F_0,				F_OPTION,					F_0,				F_0,					F_0,				F_0,					F_0				},	// ","
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "."
+	{	F_0,				F_0,				/*行コメント*/ F_0,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "/"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "_"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "_(PC-98)"
+	{	F_MENU_RBUTTON,		F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "アプリキー"
+};
+static_assert( _countof( VsCodeDefaultKeyBindTable ) == _countof( DefaultKeyTable ), "DefaultKeyTable と行数が異なります" );
+
 bool CKeyBind::InitKeyAssign(DLLSHAREDATA* pShareData)
 {
 	SetDefaultKeyBind(&pShareData->m_Common.m_sKeyBind, &BenizakuraDefaultKeyBindTable[0]);
@@ -1024,6 +1143,22 @@ void CKeyBind::SetDefaultKeyBindToSakura(struct CommonSetting_KeyBind* pKeyBind)
 void CKeyBind::SetDefaultKeyBindToHidemaru(struct CommonSetting_KeyBind* pKeyBind)
 {
 	SetDefaultKeyBind(pKeyBind, &HidemaruDefaultKeyBindTable[0]);
+}
+
+
+/*!
+ * CKeyBind::SetDefaultKeyBindToVsCode - キー割り当てを VS Code のプリセットに置き換える
+ *
+ * Visual Studio Code (Windows 版) の既定のキー割り当てのうち, 紅桜に同じ機能または
+ * 近い機能があるものを割り当てる. それ以外のキーは, 一部を除いて未割り当てにする.
+ * Ctrl+K にはカスタムメニュー 7 を割り当てる. メニューの内容は, 設定の初期値として
+ * CShareData::InitPopupMenu() で設定しているため, ここでは変更しない
+ */
+void CKeyBind::SetDefaultKeyBindToVsCode(
+	struct CommonSetting_KeyBind* pKeyBind	//!< [out] キー割り当ての設定
+)
+{
+	SetDefaultKeyBind(pKeyBind, &VsCodeDefaultKeyBindTable[0]);
 }
 
 

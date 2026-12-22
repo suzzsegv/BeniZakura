@@ -76,6 +76,7 @@ public:
 	static void SetDefaultKeyBindToBenizakura(struct CommonSetting_KeyBind* pKeyBind);
 	static void SetDefaultKeyBindToSakura(struct CommonSetting_KeyBind* pKeyBind);
 	static void SetDefaultKeyBindToHidemaru(struct CommonSetting_KeyBind* pKeyBind);
+	static void SetDefaultKeyBindToVsCode(struct CommonSetting_KeyBind* pKeyBind);
 
 private:
 	static void SetDefaultKeyBind(struct CommonSetting_KeyBind* pKeyBind, const WORD (*pFunctionCodes)[8]);

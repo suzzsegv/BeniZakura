@@ -1395,6 +1395,56 @@ void CShareData::InitPopupMenu(DLLSHAREDATA* pShareData)
 	n++;
 	rMenu.m_nCustMenuItemNumArr[6] = n;
 
+	/* カスタムメニュー７ (キー割り当てのプリセット「VS Code」の Ctrl+K で表示する) */
+	auto_sprintf(rMenu.m_szCustMenuNameArr[7], LTEXT("VS Code Ctrl+K MENU"));
+	n = 0;
+	rMenu.m_nCustMenuItemFuncArr[7][n] = F_FILESAVEALL;
+	rMenu.m_nCustMenuItemKeyArr[7][n] = 'S';
+	n++;
+	rMenu.m_nCustMenuItemFuncArr[7][n] = F_WIN_CLOSEALL;
+	rMenu.m_nCustMenuItemKeyArr[7][n] = 'W';
+	n++;
+	rMenu.m_nCustMenuItemFuncArr[7][n] = F_TAB_SEPARATE;
+	rMenu.m_nCustMenuItemKeyArr[7][n] = 'O';
+	n++;
+	rMenu.m_nCustMenuItemFuncArr[7][n] = F_0; /* ------ */
+	rMenu.m_nCustMenuItemKeyArr[7][n] = '\0';
+	n++;
+	rMenu.m_nCustMenuItemFuncArr[7][n] = F_COPYPATH;
+	rMenu.m_nCustMenuItemKeyArr[7][n] = 'P';
+	n++;
+	rMenu.m_nCustMenuItemFuncArr[7][n] = F_EXEC_EXPLORER;
+	rMenu.m_nCustMenuItemKeyArr[7][n] = 'R';
+	n++;
+	rMenu.m_nCustMenuItemFuncArr[7][n] = F_0; /* ------ */
+	rMenu.m_nCustMenuItemKeyArr[7][n] = '\0';
+	n++;
+	rMenu.m_nCustMenuItemFuncArr[7][n] = F_RTRIM;
+	rMenu.m_nCustMenuItemKeyArr[7][n] = 'X';
+	n++;
+	rMenu.m_nCustMenuItemFuncArr[7][n] = F_CLANG_FORMAT;
+	rMenu.m_nCustMenuItemKeyArr[7][n] = 'F';
+	n++;
+	rMenu.m_nCustMenuItemFuncArr[7][n] = F_0; /* ------ */
+	rMenu.m_nCustMenuItemKeyArr[7][n] = '\0';
+	n++;
+	rMenu.m_nCustMenuItemFuncArr[7][n] = F_JUMP_LASTEDITPOS;
+	rMenu.m_nCustMenuItemKeyArr[7][n] = 'Q';
+	n++;
+	rMenu.m_nCustMenuItemFuncArr[7][n] = F_BEGIN_SEL;
+	rMenu.m_nCustMenuItemKeyArr[7][n] = 'B';
+	n++;
+	rMenu.m_nCustMenuItemFuncArr[7][n] = F_0; /* ------ */
+	rMenu.m_nCustMenuItemKeyArr[7][n] = '\0';
+	n++;
+	rMenu.m_nCustMenuItemFuncArr[7][n] = F_SPLIT_V;
+	rMenu.m_nCustMenuItemKeyArr[7][n] = '\\';
+	n++;
+	rMenu.m_nCustMenuItemFuncArr[7][n] = F_TYPE_LIST;
+	rMenu.m_nCustMenuItemKeyArr[7][n] = 'M';
+	n++;
+	rMenu.m_nCustMenuItemNumArr[7] = n;
+
 	/* タブメニュー */
 	auto_sprintf(rMenu.m_szCustMenuNameArr[CUSTMENU_INDEX_FOR_TABWND], LTEXT("タブメニュー"));
 	n = 0;
