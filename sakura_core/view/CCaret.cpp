@@ -373,6 +373,7 @@ CLayoutInt CCaret::MoveCursor(
 	m_pEditView->SetBracketPairPos( true );
 	m_pEditView->DrawBracketPair( true );
 // 02/09/18 対括弧の強調表示 ai End		03/02/18 ai mod E
+	m_pEditView->UpdatePreprocessorConditionalHighlight();
 
 	return nScrollRowNum;
 

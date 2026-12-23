@@ -427,6 +427,7 @@ void CViewCommander::Command_UNDO( void )
 		m_pCommanderView->m_bDoing_UndoRedo = FALSE;	/* アンドゥ・リドゥの実行中か */
 
 		m_pCommanderView->SetBracketPairPos( true );	// 03/03/07 ai
+		m_pCommanderView->UpdatePreprocessorConditionalHighlight();
 
 		/* 再描画 */
 		// ルーラー再描画の必要があるときは DispRuler() ではなく他の部分と同時に Call_OnPaint() で描画する	// 2010.08.20 ryoji
@@ -631,6 +632,7 @@ void CViewCommander::Command_REDO( void )
 		m_pCommanderView->m_bDoing_UndoRedo = FALSE;	/* アンドゥ・リドゥの実行中か */
 
 		m_pCommanderView->SetBracketPairPos( true );	// 03/03/07 ai
+		m_pCommanderView->UpdatePreprocessorConditionalHighlight();
 
 		/* 再描画 */
 		// ルーラー再描画の必要があるときは DispRuler() ではなく他の部分と同時に Call_OnPaint() で描画する	// 2010.08.20 ryoji

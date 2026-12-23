@@ -960,6 +960,7 @@ void CEditView::OnSetFocus( void )
 	// 03/02/18 対括弧の強調表示(描画) ai
 	m_bDrawBracketPairFlag = TRUE;
 	DrawBracketPair( true );
+	UpdatePreprocessorConditionalHighlight();
 
 	GetDocument()->m_pcEditWnd->m_cToolbar.AcceptSharedSearchKey();
 }
@@ -971,6 +972,7 @@ void CEditView::OnKillFocus( void )
 	// 03/02/18 対括弧の強調表示(消去) ai
 	DrawBracketPair( false );
 	m_bDrawBracketPairFlag = FALSE;
+	UpdatePreprocessorConditionalHighlight();
 
 	GetCaret().DestroyCaret();
 

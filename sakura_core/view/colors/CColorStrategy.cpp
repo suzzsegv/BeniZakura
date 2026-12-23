@@ -10,6 +10,7 @@
 #include "CColor_Url.h"
 #include "CColor_Numeric.h"
 #include "CColor_KeywordSet.h"
+#include "Color_PreprocessorConditional.h"
 #include "CColor_Found.h"
 #include "doc/layout/CLayout.h"
 #include "window/CEditWnd.h"
@@ -51,6 +52,7 @@ bool SColorStrategyInfo::DoChangeColor(const CStringRef& cLineStr, CColor3Settin
 	pool->SetCurrentView(this->pcView);
 	CColor_Found*  pcFound  = pool->GetFoundStrategy();
 	CColor_Select* pcSelect = pool->GetSelectStrategy();
+	Color_PreprocessorConditional* pPreprocessorConditional = pool->GetPreprocessorConditionalStrategy();
 	bool bChange = false;
 
 	//選択範囲色終了
@@ -80,6 +82,22 @@ bool SColorStrategyInfo::DoChangeColor(const CStringRef& cLineStr, CColor3Settin
 	if(!this->pStrategyFound){
 		if(pcFound->BeginColor(cLineStr,this->GetPosInLogic())){
 			this->pStrategyFound = pcFound;
+			bChange = true;
+		}
+	}
+
+	//プリプロセッサの条件分岐の強調表示の終了
+	if( this->pStrategyPreprocessorConditional ){
+		if( this->pStrategyPreprocessorConditional->EndColor( cLineStr, this->GetPosInLogic() ) ){
+			this->pStrategyPreprocessorConditional = NULL;
+			bChange = true;
+		}
+	}
+
+	//プリプロセッサの条件分岐の強調表示の開始
+	if( !this->pStrategyPreprocessorConditional ){
+		if( pPreprocessorConditional->BeginColorEx( cLineStr, this->GetPosInLogic(), this->GetLayout() ) ){
+			this->pStrategyPreprocessorConditional = pPreprocessorConditional;
 			bChange = true;
 		}
 	}
@@ -135,6 +153,8 @@ EColorIndexType SColorStrategyInfo::GetCurrentColor() const
 		return pStrategySelect->GetStrategyColor();
 	}else if(pStrategyFound){
 		return pStrategyFound->GetStrategyColor();
+	}else if( pStrategyPreprocessorConditional ){
+		return pStrategyPreprocessorConditional->GetStrategyColor();
 	}
 	return pStrategy->GetStrategyColorSafe();
 }
@@ -143,6 +163,8 @@ EColorIndexType SColorStrategyInfo::GetCurrentColor2() const
 {
 	if(pStrategyFound){
 		return pStrategyFound->GetStrategyColor();
+	}else if( pStrategyPreprocessorConditional ){
+		return pStrategyPreprocessorConditional->GetStrategyColor();
 	}
 	return pStrategy->GetStrategyColorSafe();
 }
@@ -157,6 +179,7 @@ CColorStrategyPool::CColorStrategyPool()
 	m_pcView = &(CEditWnd::getInstance()->GetView(0));
 	m_pcSelectStrategy = new CColor_Select();
 	m_pcFoundStrategy = new CColor_Found();
+	m_pPreprocessorConditionalStrategy = new Color_PreprocessorConditional();
 //	m_vStrategies.push_back(new CColor_Found);				// マッチ文字列
 	m_vStrategies.push_back(new CColor_RegexKeyword);		// 正規表現キーワード
 	m_vStrategies.push_back(new CColor_LineComment);		// 行コメント
@@ -188,6 +211,7 @@ CColorStrategyPool::~CColorStrategyPool()
 {
 	SAFE_DELETE(m_pcSelectStrategy);
 	SAFE_DELETE(m_pcFoundStrategy);
+	SAFE_DELETE( m_pPreprocessorConditionalStrategy );
 	int size = (int)m_vStrategies.size();
 	for(int i = 0; i < size; i++ ){
 		delete m_vStrategies[i];
@@ -265,6 +289,7 @@ void CColorStrategyPool::OnChangeSetting(void)
 {
 	m_pcSelectStrategy->Update();
 	m_pcFoundStrategy->Update();
+	m_pPreprocessorConditionalStrategy->Update();
 	int size = (int)m_vStrategies.size();
 	for(int i = 0; i < size; i++){
 		m_vStrategies[i]->Update();

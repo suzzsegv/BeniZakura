@@ -340,7 +340,11 @@ void CViewSelect::DrawSelectArea(bool bDrawBracketCursorLine)
 		if( bDrawBracketCursorLine ){
 			pView->SetBracketPairPos( true );
 			pView->DrawBracketPair( true );
+			pView->UpdatePreprocessorConditionalHighlight();
 		}
+	}else{
+		// 選択中は強調表示しないため、表示を消す
+		pView->UpdatePreprocessorConditionalHighlight();
 	}
 
 	//	Jul. 9, 2005 genta 選択領域の情報を表示

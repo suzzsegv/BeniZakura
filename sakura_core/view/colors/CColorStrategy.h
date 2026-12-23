@@ -80,6 +80,7 @@ class CColorStrategy;
 
 class CColor_Found;
 class CColor_Select;
+class Color_PreprocessorConditional;
 
 //! 色設定
 struct CColor3Setting {
@@ -89,7 +90,7 @@ struct CColor3Setting {
 };
 
 struct SColorStrategyInfo{
-	SColorStrategyInfo() : sDispPosBegin(0,0), pStrategy(NULL), pStrategyFound(NULL), pStrategySelect(NULL), m_colorIdxBackLine(COLORIDX_TEXT) {}
+	SColorStrategyInfo() : sDispPosBegin(0,0), pStrategy(NULL), pStrategyFound(NULL), pStrategySelect(NULL), pStrategyPreprocessorConditional(NULL), m_colorIdxBackLine(COLORIDX_TEXT) {}
 
 	//参照
 	CEditView*	pcView;
@@ -108,6 +109,7 @@ struct SColorStrategyInfo{
 	CColorStrategy*		pStrategy;
 	CColor_Found*		pStrategyFound;
 	CColor_Select*		pStrategySelect;
+	Color_PreprocessorConditional*	pStrategyPreprocessorConditional;
 	EColorIndexType		m_colorIdxBackLine;
 	ColorStrategyState	colorStrategyState;
 
@@ -190,6 +192,7 @@ public:
 	//特定取得
 	CColor_Found*   GetFoundStrategy() const{ return m_pcFoundStrategy; }
 	CColor_Select*  GetSelectStrategy() const{ return m_pcSelectStrategy; }
+	Color_PreprocessorConditional*	GetPreprocessorConditionalStrategy() const{ return m_pPreprocessorConditionalStrategy; }
 
 	//イベント
 	void NotifyOnStartScanLogic();
@@ -217,6 +220,7 @@ private:
 	std::vector<CColorStrategy*>	m_vStrategies;
 	CColor_Found*					m_pcFoundStrategy;
 	CColor_Select*					m_pcSelectStrategy;
+	Color_PreprocessorConditional*	m_pPreprocessorConditionalStrategy;
 
 	CColor_LineComment*				m_pcLineComment;
 	CColor_BlockComment*			m_pcBlockComment1;

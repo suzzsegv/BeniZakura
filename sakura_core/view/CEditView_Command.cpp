@@ -468,5 +468,6 @@ void CEditView::DrawBracketCursorLine(bool bDraw)
 		DrawBracketPair(false);
 		SetBracketPairPos(true);
 		DrawBracketPair(true);
+		UpdatePreprocessorConditionalHighlight();
 	}
 }

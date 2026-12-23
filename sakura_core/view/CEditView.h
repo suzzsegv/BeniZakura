@@ -62,6 +62,7 @@
 #include "doc/CDocListener.h"	// parent
 #include "basis/SakuraBasis.h"	// CLogicInt, CLayoutInt
 #include "util/container.h"		// vector_ex
+#include <vector>
 
 
 class CViewFont;
@@ -74,6 +75,13 @@ class CAutoMarkMgr; /// 2002/2/3 aroka ヘッダ軽量化 to here
 class CEditDoc;	//	2002/5/13 YAZAKI ヘッダ軽量化
 class CLayout;	//	2002/5/13 YAZAKI ヘッダ軽量化
 struct SColorStrategyInfo;
+
+//! 強調表示する、プリプロセッサの条件分岐の指令 (#if・#else・#endif など) の位置
+struct PreprocessorConditionalPosition {
+	CLogicInt line;		//!< 論理行番号 (0 開始)
+	int start;			//!< '#' の位置 (行の先頭からの文字数)
+	int end;			//!< 語の末尾の次の位置 (行の先頭からの文字数)
+};
 
 // struct DispPos; //	誰かがincludeしてます
 // class CColorStrategy;	// 誰かがincludeしてます
@@ -459,6 +467,17 @@ public:
 	bool IsBracket( const wchar_t*, CLogicInt, CLogicInt );					/* 括弧判定 03/01/09 ai */
 
 	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
+	//             プリプロセッサの条件分岐の強調表示              //
+	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
+public:
+	void UpdatePreprocessorConditionalHighlight();
+	bool IsPreprocessorConditionalHighlighted( const CLayout* pLayout, int position ) const;
+private:
+	bool CanHighlightPreprocessorConditional() const;
+	std::vector<PreprocessorConditionalPosition> FindPreprocessorConditionalGroup() const;
+	void RedrawLogicLine( CLogicInt line );
+
+	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 	//                           補完                              //
 	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 public:
@@ -618,6 +637,9 @@ public:
 	CLogicPoint		m_ptBracketCaretPos_PHY;	// 前カーソル位置の括弧の位置 (改行単位行先頭からのバイト数(0開始), 改行単位行の行番号(0開始))
 	CLogicPoint		m_ptBracketPairPos_PHY;		// 対括弧の位置 (改行単位行先頭からのバイト数(0開始), 改行単位行の行番号(0開始))
 	BOOL			m_bDrawBracketPairFlag;		/* 対括弧の強調表示を行なうか */						// 03/02/18 ai
+
+	//! 強調表示する、プリプロセッサの条件分岐の指令の位置。強調表示しない場合は空
+	std::vector<PreprocessorConditionalPosition>	m_preprocessorConditionalPositions;
 
 	//マウス
 	bool			m_bActivateByMouse;		//!< マウスによるアクティベート	//2007.10.02 nasukoji
