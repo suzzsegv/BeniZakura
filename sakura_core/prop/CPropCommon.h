@@ -235,6 +235,9 @@ protected:
 
 private:
 	void ChangeKeyList( HWND ); /* キーリストをチェックボックスの状態に合わせて更新する*/
+	bool IsPresetSelected( HWND dialogWindow );		//!< プリセット欄でプリセットを選んでいるかを返す
+	void ApplySelectedPreset( HWND dialogWindow );	//!< 選んでいるプリセットを編集用の設定に反映する
+	void UpdateControlState( HWND dialogWindow );	//!< ボタンの有効／無効と案内の表示／非表示を更新する
 };
 
 //==============================================================

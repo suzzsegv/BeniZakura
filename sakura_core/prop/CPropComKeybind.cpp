@@ -31,6 +31,16 @@
 #define STR_ALT_PLUS          L"Alt+"  //@@@ 2001.11.08 add MIK
 
 
+//! プリセット欄 (「プリセットに戻す」のプルダウン) の項目 (値は表示順)
+enum KeyBindPresetItem {
+	KEY_BIND_PRESET_ITEM__NO_CHANGE,	//!< 変更しない
+	KEY_BIND_PRESET_ITEM__BENIZAKURA,	//!< 紅桜
+	KEY_BIND_PRESET_ITEM__SAKURA,		//!< サクラエディタ
+	KEY_BIND_PRESET_ITEM__HIDEMARU,		//!< 秀丸エディタ
+	KEY_BIND_PRESET_ITEM__VS_CODE,		//!< VS Code
+};
+
+
 //	From Here Jun. 2, 2001 genta
 /*!
 	@param hwndDlg ダイアログボックスのWindow Handle
@@ -105,10 +115,13 @@ INT_PTR CPropKeybind::DispatchEvent(
 	case WM_INITDIALOG:
 		HWND	hwndWork;
 		hwndWork = ::GetDlgItem(hwndDlg, IDC_COMBO_KEY_BIND_PRESET);
+		// KeyBindPresetItem の順に追加する
+		Combo_AddString(hwndWork, L"変更しない");
 		Combo_AddString(hwndWork, L"紅桜");
 		Combo_AddString(hwndWork, L"サクラエディタ");
 		Combo_AddString(hwndWork, L"秀丸エディタ");
 		Combo_AddString(hwndWork, L"VS Code");
+		Combo_SetCurSel(hwndWork, KEY_BIND_PRESET_ITEM__NO_CHANGE);
 
 		/* ダイアログデータの設定 Keybind */
 		SetData( hwndDlg );
@@ -147,6 +160,11 @@ INT_PTR CPropKeybind::DispatchEvent(
 //			MYTRACE( L"Keybind PSN_KILLACTIVE\n" );
 			/* ダイアログデータの取得 Keybind */
 			GetData( hwndDlg );
+			return TRUE;
+		case PSN_APPLY:
+			// OK が押されたときに、選んでいるプリセットを反映する (別のタブを表示している場合も通知される)
+			ApplySelectedPreset( hwndDlg );
+			::SetWindowLongPtr( hwndDlg, DWLP_MSGRESULT, PSNRET_NOERROR );
 			return TRUE;
 //@@@ 2002.01.03 YAZAKI 最後に表示していたシートを正しく覚えていないバグ修正
 		case PSN_SETACTIVE:
@@ -365,27 +383,8 @@ INT_PTR CPropKeybind::DispatchEvent(
 		if( hwndCtl == ::GetDlgItem(hwndDlg, IDC_COMBO_KEY_BIND_PRESET) ){
 			switch( wNotifyCode ){
 			case CBN_SELCHANGE:
-				nIndex = Combo_GetCurSel(hwndCtl);
-				switch(nIndex){
-				case 0:
-					CKeyBind::SetDefaultKeyBindToBenizakura(&m_Common.m_sKeyBind);
-					break;
-				case 1:
-					CKeyBind::SetDefaultKeyBindToSakura(&m_Common.m_sKeyBind);
-					break;
-				case 2:
-					CKeyBind::SetDefaultKeyBindToHidemaru(&m_Common.m_sKeyBind);
-					break;
-				case 3:
-					CKeyBind::SetDefaultKeyBindToVsCode(&m_Common.m_sKeyBind);
-					break;
-				default:
-					break;
-				}
-				ChangeKeyList(hwndDlg);
-				HWND hwndCtrl;
-				hwndCtrl = ::GetDlgItem(hwndDlg, IDC_LIST_FUNC);
-				::SendMessageCmd(hwndDlg, WM_COMMAND, MAKELONG(IDC_LIST_FUNC, LBN_SELCHANGE), (LPARAM)hwndCtrl);
+				// キー割り当ては、OK が押されたときに変更する (PSN_APPLY)
+				UpdateControlState( hwndDlg );
 				return TRUE;
 			}
 		}
@@ -393,12 +392,7 @@ INT_PTR CPropKeybind::DispatchEvent(
 		break;
 
 	case WM_TIMER:
-		// ボタンの有効／無効を切り替える	// 2007.11.02 ryoji
-		nIndex = List_GetCurSel( hwndKeyList );
-		nIndex2 = Combo_GetCurSel( hwndCombo );
-		nIndex3 = List_GetCurSel( hwndFuncList );
-		::EnableWindow( ::GetDlgItem( hwndDlg, IDC_BUTTON_ASSIGN ), !( LB_ERR == nIndex || nIndex2 == CB_ERR || nIndex3 == LB_ERR ) );
-		::EnableWindow( ::GetDlgItem( hwndDlg, IDC_BUTTON_RELEASE ), !( LB_ERR == nIndex ) );
+		UpdateControlState( hwndDlg );
 		break;
 
 	case WM_DESTROY:
@@ -490,6 +484,70 @@ void CPropKeybind::ChangeKeyList( HWND hwndDlg){
 	List_SetTopIndex( hwndKeyList, nIndexTop );
 	::SendMessageCmd( hwndDlg, WM_COMMAND, MAKELONG( IDC_LIST_KEY, LBN_SELCHANGE ), (LPARAM)hwndKeyList );
 }
+
+/*!
+ * CPropKeybind::IsPresetSelected - プリセット欄でプリセットを選んでいるかを返す
+ *
+ *	@return true: プリセットを選んでいる / false: 「変更しない」を選んでいる
+ */
+bool CPropKeybind::IsPresetSelected(
+	HWND dialogWindow		//!< [in] 「キー割り当て」タブのウィンドウ
+)
+{
+	return KEY_BIND_PRESET_ITEM__NO_CHANGE < Combo_GetCurSel( ::GetDlgItem( dialogWindow, IDC_COMBO_KEY_BIND_PRESET ) );
+}
+
+
+/*!
+ * CPropKeybind::ApplySelectedPreset - プリセット欄で選んでいるプリセットを, 編集用の設定に反映する
+ *
+ * 編集用の設定 (m_Common) のキー割り当て全体を置き換える. 「変更しない」を選んでいる場合は何もしない.
+ * カスタムメニューなど, キー割り当て以外の設定は変更しない
+ */
+void CPropKeybind::ApplySelectedPreset(
+	HWND dialogWindow		//!< [in] 「キー割り当て」タブのウィンドウ
+)
+{
+	switch( Combo_GetCurSel( ::GetDlgItem( dialogWindow, IDC_COMBO_KEY_BIND_PRESET ) ) ){
+	case KEY_BIND_PRESET_ITEM__BENIZAKURA:
+		CKeyBind::SetDefaultKeyBindToBenizakura( &m_Common.m_sKeyBind );
+		break;
+	case KEY_BIND_PRESET_ITEM__SAKURA:
+		CKeyBind::SetDefaultKeyBindToSakura( &m_Common.m_sKeyBind );
+		break;
+	case KEY_BIND_PRESET_ITEM__HIDEMARU:
+		CKeyBind::SetDefaultKeyBindToHidemaru( &m_Common.m_sKeyBind );
+		break;
+	case KEY_BIND_PRESET_ITEM__VS_CODE:
+		CKeyBind::SetDefaultKeyBindToVsCode( &m_Common.m_sKeyBind );
+		break;
+	default:
+		break;
+	}
+}
+
+
+/*!
+ * CPropKeybind::UpdateControlState - ボタンの有効／無効と, プリセットの案内の表示／非表示を更新する
+ *
+ * プリセットを選んでいる間は, 「キーに割り当て」「割り当て解除」「インポート」を無効にする.
+ * これらで変更しても, OK が押されたときにプリセットで上書きされ, 変更が失われるためである
+ */
+void CPropKeybind::UpdateControlState(
+	HWND dialogWindow		//!< [in] 「キー割り当て」タブのウィンドウ
+)
+{
+	const bool isPresetSelected = IsPresetSelected( dialogWindow );
+	const bool isKeySelected = ( LB_ERR != List_GetCurSel( ::GetDlgItem( dialogWindow, IDC_LIST_KEY ) ) );
+	const bool isFunctionSelected = ( CB_ERR != Combo_GetCurSel( ::GetDlgItem( dialogWindow, IDC_COMBO_FUNCKIND ) )
+									&& LB_ERR != List_GetCurSel( ::GetDlgItem( dialogWindow, IDC_LIST_FUNC ) ) );
+
+	::EnableWindow( ::GetDlgItem( dialogWindow, IDC_BUTTON_ASSIGN ), !isPresetSelected && isKeySelected && isFunctionSelected );
+	::EnableWindow( ::GetDlgItem( dialogWindow, IDC_BUTTON_RELEASE ), !isPresetSelected && isKeySelected );
+	::EnableWindow( ::GetDlgItem( dialogWindow, IDC_BUTTON_IMPORT ), !isPresetSelected );
+	::ShowWindow( ::GetDlgItem( dialogWindow, IDC_STATIC_KEY_BIND_PRESET_NOTICE ), isPresetSelected ? SW_SHOWNA : SW_HIDE );
+}
+
 
 /* Keybind:キー割り当て設定をインポートする */
 void CPropKeybind::Import( HWND hwndDlg )
