@@ -53,7 +53,8 @@ void ShareData_IO_Sub_LogFont( CDataProfile& cProfile, const WCHAR* pszSecName,
  * 次の差分へ・前の差分へ・差分表示の全解除・Base64デコードして保存・uudecodeして保存・
  * Oracle SQL*Plusをアクティブ表示・Oracle SQL*Plusで実行・ファイルのプロパティ・
  * UTF-7で開き直す・UTF-7→SJISコード変換・SJIS→UTF-7コード変換・JISで開き直す・
- * E-Mail(JIS→SJIS)コード変換・SJIS→JISコード変換・CESU-8で開き直す・履歴の管理の機能番号を判定する。
+ * E-Mail(JIS→SJIS)コード変換・SJIS→JISコード変換・CESU-8で開き直す・履歴の管理・
+ * キー割り当て一覧をコピーの機能番号を判定する。
  * これらの番号は、Funccode_x.hsrc に __REMOVED__ で始まる名前で予約として残している。
  *
  *	@return true: 削除した機能の機能番号 / false: それ以外
@@ -88,6 +89,7 @@ static bool IsRemovedFunctionCode(
 	case __REMOVED__CODECNV_SJIS2UTF7:
 	case __REMOVED__FILE_REOPEN_CESU8:
 	case __REMOVED__FAVORITE:
+	case __REMOVED__CREATEKEYBINDLIST:
 		return true;
 	}
 	return __REMOVED__USER_MACRO_FIRST <= functionCode && functionCode <= __REMOVED__USER_MACRO_LAST;

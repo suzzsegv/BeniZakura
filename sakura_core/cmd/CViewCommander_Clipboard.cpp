@@ -23,7 +23,6 @@
 #include "view/colors/CColorStrategy.h"
 #include "view/colors/CColor_Found.h"
 #include "uiparts/CWaitCursor.h"
-#include "util/os.h"
 
 
 /** 切り取り(選択範囲をクリップボードにコピーして削除)
@@ -1152,26 +1151,4 @@ void CViewCommander::Command_COPYTAG( void )
 	else{
 		ErrorBeep();
 	}
-}
-
-
-
-////キー割り当て一覧をコピー
-	//Dec. 26, 2000 JEPRO //Jan. 24, 2001 JEPRO debug version (directed by genta)
-void CViewCommander::Command_CREATEKEYBINDLIST( void )
-{
-	CNativeW		cMemKeyList;
-
-	CKeyBind::CreateKeyBindList(
-		G_AppInstance(),
-		GetDllShareData().m_Common.m_sKeyBind.m_nKeyNameArrNum,
-		GetDllShareData().m_Common.m_sKeyBind.m_pKeyNameArr,
-		cMemKeyList,
-		&GetDocument()->m_cFuncLookup,	//	Oct. 31, 2001 genta 追加
-		FALSE	// 2007.02.22 ryoji 追加
-	);
-
-	// Windowsクリップボードにコピー
-	//2004.02.17 Moca 関数化
-	SetClipboardText( CEditWnd::getInstance()->m_cSplitterWnd.GetHwnd(), cMemKeyList.GetStringPtr(), cMemKeyList.GetStringLength() );
 }

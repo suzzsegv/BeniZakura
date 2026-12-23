@@ -241,7 +241,7 @@ F_COPY_COLOR_HTML_LINENUMBER	= 30614,	//選択範囲内行番号色付きHTMLコ
 F_COPYPATH					= 30620,	//このファイルのパス名をクリップボードにコピー	なし
 F_COPYTAG					= 30621,	//このファイルのパス名とカーソル位置をコピー	なし
 F_COPYFNAME					= 30622,	//このファイル名をクリップボードにコピー		なし
-F_CREATEKEYBINDLIST			= 30630,	//キー割り当て一覧をコピー						なし
+__REMOVED__CREATEKEYBINDLIST	= 30630,	// (削除) キー割り当て一覧をコピー
 
 
 // 挿入系

@@ -2017,11 +2017,6 @@ END
 
 STRINGTABLE
 BEGIN
-    F_CREATEKEYBINDLIST     "キー割り当て一覧をコピー"
-END
-
-STRINGTABLE
-BEGIN
     F_INS_DATE              "日付挿入"
     F_INS_TIME              "時刻挿入"
     F_CTRL_CODE_DIALOG      "コントロールコード入力..."

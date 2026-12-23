@@ -20,7 +20,6 @@
 #include "func/CKeyBind.h"
 #include "env/CShareData.h"
 #include "env/DLLSHAREDATA.h"
-#include "macro/CSMacroMgr.h"// 2002/2/10 aroka
 #include "util/MarkdownTable.h"
 
 
@@ -115,116 +114,6 @@ EFunctionCode CKeyBind::GetFuncCode(
 		}
 	}
 	return F_DEFAULT;
-}
-
-
-
-
-
-
-/*!
-	@return 機能が割り当てられているキーストロークの数
-	
-	@date Oct. 31, 2001 genta 動的な機能名に対応するため引数追加
-	@date 2007.02.22 ryoji デフォルト機能割り当てに関する処理を追加
-*/
-int CKeyBind::CreateKeyBindList(
-	HINSTANCE		hInstance,		//!< [in] インスタンスハンドル
-	int				nKeyNameArrNum,	//!< [in]
-	KeyData*		pKeyNameArr,	//!< [out]
-	CNativeW&		cMemList,		//!<
-	CFuncLookup*	pcFuncLookup,	//!< [in] 機能番号→名前の対応を取る
-	BOOL			bGetDefFuncCode //!< [in] ON:デフォルト機能割り当てを使う/OFF:使わない デフォルト:TRUE
-)
-{
-	int		i;
-	int		j;
-	int		nValidKeys;
-	WCHAR	pszStr[256];
-	WCHAR	szFuncName[256];
-	WCHAR	szFuncNameJapanese[256];
-
-	nValidKeys = 0;
-	cMemList.SetString(LTEXT(""));
-	const WCHAR*	pszSHIFT = LTEXT("Shift+");
-	const WCHAR*	pszCTRL  = LTEXT("Ctrl+");
-	const WCHAR*	pszALT   = LTEXT("Alt+");
-	const WCHAR*	pszTAB   = LTEXT("\t");
-	const WCHAR*	pszCR    = LTEXT("\r\n");	//\r=0x0d=CRを追加
-
-
-	cMemList.AppendString( LTEXT("キー\t機能名\t関数名\t機能番号\tキーマクロ記録可/不可") );
-	cMemList.AppendString( pszCR );
-	cMemList.AppendString( LTEXT("-----\t-----\t-----\t-----\t-----") );
-	cMemList.AppendString( pszCR );
-
-	for( j = 0; j < 8; ++j ){
-		for( i = 0; i < nKeyNameArrNum; ++i ){
-			int iFunc = GetFuncCodeAt( pKeyNameArr[i], j, bGetDefFuncCode );
-
-			if( 0 != iFunc ){
-				nValidKeys++;
-				if( j & _SHIFT ){
-					cMemList.AppendString( pszSHIFT );
-				}
-				if( j & _CTRL ){
-					cMemList.AppendString( pszCTRL );
-				}
-				if( j & _ALT ){
-					cMemList.AppendString( pszALT );
-				}
-				cMemList.AppendString( to_wchar(pKeyNameArr[i].m_szKeyName) );
-				//	Oct. 31, 2001 genta 
-				if( !pcFuncLookup->Funccode2Name(
-					iFunc,
-					szFuncNameJapanese, 255 )){
-					auto_strcpy( szFuncNameJapanese, LTEXT("---名前が定義されていない-----") );
-				}
-				auto_strcpy( szFuncName, LTEXT("")/*"---unknown()--"*/ );
-
-//				/* 機能名日本語 */
-//				::LoadString(
-//					hInstance,
-//					pKeyNameArr[i].m_nFuncCodeArr[j],
-//					 szFuncNameJapanese, 255
-//				);
-				cMemList.AppendString( pszTAB );
-				cMemList.AppendString( szFuncNameJapanese );
-
-				/* 機能ID→関数名，機能名日本語 */
-				//@@@ 2002.2.2 YAZAKI マクロをCSMacroMgrに統一
-				CSMacroMgr::GetFuncInfoByID(
-					hInstance,
-					iFunc,
-					szFuncName,
-					szFuncNameJapanese
-				);
-
-				/* 関数名 */
-				cMemList.AppendString( pszTAB );
-				cMemList.AppendString( szFuncName );
-
-				/* 機能番号 */
-				cMemList.AppendString( pszTAB );
-				auto_sprintf( pszStr, LTEXT("%d"), iFunc );
-				cMemList.AppendString( pszStr );
-
-				/* キーマクロに記録可能な機能かどうかを調べる */
-				cMemList.AppendString( pszTAB );
-				//@@@ 2002.2.2 YAZAKI マクロをCSMacroMgrに統一
-				if( CSMacroMgr::CanFuncIsKeyMacro( iFunc ) ){
-					cMemList.AppendString( LTEXT("○") );
-				}else{
-					cMemList.AppendString( LTEXT("×") );
-				}
-
-
-
-				cMemList.AppendString( pszCR );
-			}
-		}
-	}
-	return nValidKeys;
 }
 
 /*!
@@ -949,7 +838,7 @@ static const WORD SakuraDefaultKeyBindTable[][8] = {
 	{	F_0,				F_0,				F_FILENEW,					F_0,				F_JUMPHIST_NEXT,		F_0,				F_0,					F_0				},	// "N"
 	{	F_0,				F_0,				F_FILEOPEN,					F_0,				F_0,					F_0,				F_0,					F_0				},	// "O"
 	{	F_0,				F_0,				F_PRINT,					F_PRINT_PREVIEW,	F_JUMPHIST_PREV,		F_0,				F_PRINT_PAGESETUP,		F_0				},	// "P"
-	{	F_0,				F_0,				F_CREATEKEYBINDLIST,		F_0,				F_0,					F_0,				F_0,					F_0				},	// "Q"
+	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "Q"
 	{	F_0,				F_0,				F_REPLACE_DIALOG,			F_0,				F_RTRIM,				F_EXEC_EXPLORER,	F_0,					F_0				},	// "R"
 	{	F_0,				F_0,				F_FILESAVE,					F_FILESAVEAS_DIALOG,F_0,					F_0,				F_TMPWRAPSETTING,		F_0				},	// "S"
 	{	F_0,				F_0,				F_TAGJUMP,					F_TAGJUMPBACK,		F_0,					F_0,				F_TILE_H,				F_0				},	// "T"

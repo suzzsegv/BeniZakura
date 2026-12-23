@@ -71,7 +71,6 @@
 //Oct. 10, 2000 JEPRO F_1PageUp_Sel      従来のページアップを半ページアップと名称変更し１ページアップを追加
 //Oct. 10, 2000 JEPRO F_1PageDown_Sel    従来のページダウンを半ページダウンと名称変更し１ページダウンを追加
 //2002/2/3 aroka F_COPYFNAME
-//Sept. 15, 2000 JEPRO F_CREATEKEYBINDLIST 上の行はIDM_TESTのままではうまくいかないのでFに変えて登録
 //2002.06.02     MIK    F_CTRL_CODE_DIALOG			
 //Aug. 29, 2002  ai     F_TOHANKATA				 	
 //Sep. 17, 2000  jepro  F_TOZENKAKUKATA 説明を「半角→全角カタカナ」から変更
