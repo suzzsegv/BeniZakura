@@ -16,6 +16,7 @@
 #define _CKEYBIND_H_
 
 #include <Windows.h>
+#include <string>
 #include <Funccode_enum.h>
 
 class CFuncLookup;
@@ -67,6 +68,7 @@ public:
 
 	//! キー割り当て一覧を作成する
 	static int CreateKeyBindList( HINSTANCE hInstance, int nKeyNameArrNum, KeyData* pKeyNameArr, CNativeW& cMemList, CFuncLookup* pcFuncLookup, BOOL bGetDefFuncCode = TRUE );
+	static std::wstring CreateKeyBindTableText( const struct CommonSetting_KeyBind& rKeyBind, const CFuncLookup& rFunctionLookup, const std::wstring& rEndOfLine );	// キー割り当て一覧を Markdown の表で作る
 	static int GetKeyStr( HINSTANCE hInstance, int nKeyNameArrNum, KeyData* pKeyNameArr, CNativeW& cMemList, int nFuncId, BOOL bGetDefFuncCode = TRUE );	/* 機能に対応するキー名の取得 */
 	static int GetKeyStrList( HINSTANCE	hInstance, int nKeyNameArrNum,KeyData* pKeyNameArr, CNativeW*** pppcMemList, int nFuncId, BOOL bGetDefFuncCode = TRUE );	/* 機能に対応するキー名の取得(複数) */
 	static WCHAR* GetMenuLabel( HINSTANCE hInstance, int nKeyNameArrNum, KeyData* pKeyNameArr, int nFuncId, WCHAR* pszLabel, const WCHAR* pszKey, BOOL bKeyStr, BOOL bGetDefFuncCode = TRUE );	/* メニューラベルの作成 */	// add pszKey	2010/5/17 Uchi

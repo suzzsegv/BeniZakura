@@ -227,6 +227,7 @@
     <ClInclude Include="..\sakura_core\util\FolderList.h" />
     <ClInclude Include="..\sakura_core\util\LineDiff.h" />
     <ClInclude Include="..\sakura_core\util\TagFileText.h" />
+    <ClInclude Include="..\sakura_core\util\MarkdownTable.h" />
     <ClInclude Include="..\sakura_core\util\UndoLineModified.h" />
     <ClInclude Include="..\sakura_core\util\ProcessRunner.h" />
     <ClInclude Include="..\sakura_core\util\CHgIgnore.h" />
@@ -548,6 +549,9 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\sakura_core\util\TagFileText.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\sakura_core\util\MarkdownTable.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\sakura_core\util\UndoLineModified.cpp">

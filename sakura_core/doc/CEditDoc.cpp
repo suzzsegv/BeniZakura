@@ -473,6 +473,7 @@ bool CEditDoc::IsModificationForbidden( EFunctionCode nCommand )
 	case F_INS_DATE:
 	case F_INS_TIME:
 	case F_CTRL_CODE_DIALOG:	//@@@ 2002.06.02 MIK
+	case F_INSERT_KEYBIND_LIST:
 	case F_INSTEXT_W:
 	case F_ADDTAIL_W:
 	case F_PASTEBOX:

@@ -21,6 +21,7 @@
 #include "env/CShareData.h"
 #include "env/DLLSHAREDATA.h"
 #include "macro/CSMacroMgr.h"// 2002/2/10 aroka
+#include "util/MarkdownTable.h"
 
 
 
@@ -224,6 +225,100 @@ int CKeyBind::CreateKeyBindList(
 		}
 	}
 	return nValidKeys;
+}
+
+/*!
+ * GetDisplayWidth - 文字列の表示幅を返す
+ *
+ * 画面のレイアウトと同じ基準 (現在のフォント) で、半角文字を 1、全角文字を 2 として数える
+ *
+ *	@return 表示幅 (半角文字の数)
+ */
+static int GetDisplayWidth(
+	const std::wstring& rText	//!< [in] 文字列
+)
+{
+	const int textLength = (int)rText.size();
+	int displayWidth = 0;
+	for( int i = 0; i < textLength; i++ ){
+		displayWidth += (Int)CNativeW::GetKetaOfChar( rText.c_str(), textLength, i );
+	}
+	return displayWidth;
+}
+
+/*!
+ * GetFunctionNameWithMenuNumber - 機能名を返す (カスタムメニューの場合は番号を付ける)
+ *
+ * カスタムメニューの機能名は、利用者が設定したメニューの名前だけのため、
+ * 「カスタムメニュー6: メニューの名前」の形にして、カスタムメニューであることが分かるようにする
+ *
+ *	@return 機能名
+ */
+static std::wstring GetFunctionNameWithMenuNumber(
+	EFunctionCode functionCode,			//!< [in] 機能コード
+	const CFuncLookup& rFunctionLookup	//!< [in] 機能コードから機能名を調べるオブジェクト
+)
+{
+	WCHAR name[256];
+	rFunctionLookup.Funccode2Name( functionCode, name, _countof( name ) );
+	if( F_CUSTMENU_1 <= functionCode && functionCode < F_CUSTMENU_BASE + MAX_CUSTOM_MENU ){
+		return L"カスタムメニュー" + std::to_wstring( functionCode - F_CUSTMENU_BASE ) + L": " + name;
+	}
+	return name;
+}
+
+/*!
+ * CKeyBind::CreateKeyBindTableText - キー割り当て一覧を Markdown の表で作る
+ *
+ * 機能が割り当てられているキーと、標準の動作があるキーを、1 行に 1 つずつ出力する。
+ * 修飾キーの組み合わせごとにまとめ、その中はキーの一覧の順に並べる
+ *
+ *	@return 表の文字列 (最後の行にも改行を付ける)
+ */
+std::wstring CKeyBind::CreateKeyBindTableText(
+	const struct CommonSetting_KeyBind& rKeyBind,	//!< [in] キー割り当ての設定
+	const CFuncLookup& rFunctionLookup,				//!< [in] 機能コードから機能名を調べるオブジェクト
+	const std::wstring& rEndOfLine					//!< [in] 改行の文字列
+)
+{
+	std::vector<std::vector<std::wstring>> rows;
+	for( int modifierState = 0; modifierState < 8; modifierState++ ){
+		std::wstring modifierText;
+		if( modifierState & _SHIFT ){
+			modifierText += L"Shift+";
+		}
+		if( modifierState & _CTRL ){
+			modifierText += L"Ctrl+";
+		}
+		if( modifierState & _ALT ){
+			modifierText += L"Alt+";
+		}
+
+		for( int i = 0; i < rKeyBind.m_nKeyNameArrNum; i++ ){
+			KeyData keyData = rKeyBind.m_pKeyNameArr[i];
+			std::wstring functionName;
+			const EFunctionCode assignedFunction = GetFuncCodeAt( keyData, modifierState, FALSE );
+			if( F_DEFAULT != assignedFunction ){
+				functionName = GetFunctionNameWithMenuNumber( assignedFunction, rFunctionLookup );
+			}else{
+				const EFunctionCode standardFunction = GetDefFuncCode( keyData.m_nKeyCode, modifierState );
+				if( F_DEFAULT == standardFunction ){
+					continue;
+				}
+				functionName = L"(標準の動作: " + GetFunctionNameWithMenuNumber( standardFunction, rFunctionLookup ) + L")";
+			}
+
+			std::vector<std::wstring> row;
+			row.push_back( modifierText + keyData.m_szKeyName );
+			row.push_back( functionName );
+			rows.push_back( row );
+		}
+	}
+
+	std::vector<std::wstring> headers;
+	headers.push_back( L"キー" );
+	headers.push_back( L"機能名" );
+	return CreateMarkdownTableText( headers, rows, GetDisplayWidth, rEndOfLine );
 }
 
 /** 機能に対応するキー名のサーチ(補助関数)

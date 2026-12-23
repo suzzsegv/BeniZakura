@@ -228,6 +228,7 @@ public:
 	/* 挿入系 */
 	void Command_INS_DATE( void );	//日付挿入
 	void Command_INS_TIME( void );	//時刻挿入
+	void Command_InsertKeyBindList( void );	// キー割り当て一覧を挿入
 
 	/* 変換系 */
 	void Command_TOLOWER( void );				/* 小文字 */
