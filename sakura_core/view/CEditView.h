@@ -472,6 +472,7 @@ public:
 public:
 	void UpdatePreprocessorConditionalHighlight();
 	bool IsPreprocessorConditionalHighlighted( const CLayout* pLayout, int position ) const;
+	bool FindNextPreprocessorConditional( CLayoutPoint* pLayoutPosition ) const;
 private:
 	bool CanHighlightPreprocessorConditional() const;
 	std::vector<PreprocessorConditionalPosition> FindPreprocessorConditionalGroup() const;

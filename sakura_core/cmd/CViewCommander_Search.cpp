@@ -1265,6 +1265,7 @@ void CViewCommander::Command_SEARCH_CLEARMARK( void )
 
 //	Jun. 16, 2000 genta
 //	対括弧の検索
+//	括弧が見つからない場合は、対応するプリプロセッサの条件分岐の指令 (#if・#else・#endif など) へ移動する
 void CViewCommander::Command_BRACKETPAIR( void )
 {
 	CLayoutPoint ptColLine;
@@ -1276,7 +1277,8 @@ void CViewCommander::Command_BRACKETPAIR( void )
 	bit1(in)  : 前方文字を調べるか？   0:調べない  1:調べる
 	bit2(out) : 見つかった位置         0:後ろ      1:前
 	*/
-	if( m_pCommanderView->SearchBracket( GetCaret().GetCaretLayoutPos(), &ptColLine, &mode ) ){	// 02/09/18 ai
+	if( m_pCommanderView->SearchBracket( GetCaret().GetCaretLayoutPos(), &ptColLine, &mode )	// 02/09/18 ai
+		|| m_pCommanderView->FindNextPreprocessorConditional( &ptColLine ) ){
 		//	2005.06.24 Moca
 		//	2006.07.09 genta 表示更新漏れ：新規関数にて対応
 		m_pCommanderView->MoveCursorSelecting( ptColLine, m_pCommanderView->GetSelectionInfo().m_bSelectingLock );

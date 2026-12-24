@@ -225,6 +225,37 @@ std::vector<PreprocessorConditionalPosition> CEditView::FindPreprocessorConditio
 }
 
 /*!
+ * CEditView::FindNextPreprocessorConditional - カーソル位置の条件指令と同じ組の、次の条件指令の位置を返す
+ *
+ * カーソルが組の末尾の条件指令にある場合は、組の先頭の条件指令の位置を返す
+ *
+ *	@return true: 位置を返却 / false: カーソルが条件指令の上にない、または対応する条件指令がない
+ */
+bool CEditView::FindNextPreprocessorConditional(
+	CLayoutPoint* pLayoutPosition	//!< [out] 次の条件指令の '#' の位置 (レイアウト座標)
+) const
+{
+	const std::vector<PreprocessorConditionalPosition> positions = FindPreprocessorConditionalGroup();
+	if( positions.empty() ){
+		return false;
+	}
+
+	CLogicPoint caretLogicPosition;
+	m_pcEditDoc->m_cLayoutMgr.LayoutToLogic( GetCaret().GetCaretLayoutPos(), &caretLogicPosition );
+
+	// positions は行の順に並んでいる
+	PreprocessorConditionalPosition next = positions.front();
+	for( const PreprocessorConditionalPosition& rPosition : positions ){
+		if( caretLogicPosition.y < rPosition.line ){
+			next = rPosition;
+			break;
+		}
+	}
+	m_pcEditDoc->m_cLayoutMgr.LogicToLayout( CLogicPoint( CLogicInt( next.start ), next.line ), pLayoutPosition );
+	return true;
+}
+
+/*!
  * CEditView::RedrawLogicLine - 指定した論理行のうち、表示範囲にある部分を描き直す
  */
 void CEditView::RedrawLogicLine(
