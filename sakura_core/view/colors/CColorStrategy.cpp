@@ -169,6 +169,22 @@ EColorIndexType SColorStrategyInfo::GetCurrentColor2() const
 	return pStrategy->GetStrategyColorSafe();
 }
 
+/*!
+ * SColorStrategyInfo::GetCurrentColorWithoutPreprocessorConditional - 選択範囲と、プリプロセッサの条件分岐の強調表示を除いた、現在の色を返す
+ *
+ * 行の位置が不正確なままで色を求める CEditView::GetColorIndex() で使う。
+ * 除く 2 つの色は、行の位置を使って判定するため、行の位置が不正確な場合は正しく求められない
+ *
+ *	@return 現在の色
+ */
+EColorIndexType SColorStrategyInfo::GetCurrentColorWithoutPreprocessorConditional() const
+{
+	if( pStrategyFound ){
+		return pStrategyFound->GetStrategyColor();
+	}
+	return pStrategy->GetStrategyColorSafe();
+}
+
 
 // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 //                          プール                             //

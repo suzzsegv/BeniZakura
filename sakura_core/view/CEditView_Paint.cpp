@@ -300,6 +300,9 @@ void CEditView::DrawBackImage(HDC hdc, RECT& rcPaint, HDC hdcBgImg)
 /*! 指定位置の ColorIndex および colorStrategyState の取得
 	CEditView::DrawLogicLineを元にしたためCEditView::DrawLogicLineに
 	修正があった場合は、ここも修正が必要。
+
+	選択範囲の色と、プリプロセッサの条件分岐の強調表示の色は、結果に含めない。
+	これらは行の位置を使って判定するが、この関数では行の位置が不正確なため、正しく判定できない。
 */
 EColorIndexType CEditView::GetColorIndex(
 	const CLayout*		pcLayout,
@@ -367,7 +370,7 @@ EColorIndexType CEditView::GetColorIndex(
 									pInfo->nPosInLogic
 								);
 	}
-	eColor = pInfo->GetCurrentColor2();
+	eColor = pInfo->GetCurrentColorWithoutPreprocessorConditional();
 
 	if( ppStrategy ){
 		*ppStrategy = pInfo->pStrategy;

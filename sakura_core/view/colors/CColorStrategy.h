@@ -117,6 +117,7 @@ struct SColorStrategyInfo{
 	bool DoChangeColor(const CStringRef& cLineStr, CColor3Setting *pcColor, ColorStrategyState& rColorStrategyState);
 	EColorIndexType GetCurrentColor() const;
 	EColorIndexType GetCurrentColor2() const;
+	EColorIndexType GetCurrentColorWithoutPreprocessorConditional() const;
 	EColorIndexType GetCurrentColorBg() const{ return m_colorIdxBackLine; }
 
 	//! 現在のスキャン位置
