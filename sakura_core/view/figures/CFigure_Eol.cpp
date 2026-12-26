@@ -46,8 +46,8 @@ bool CFigure_Eol::DrawImp(SColorStrategyInfo* pInfo)
 	CEol cEol = pcLayout2->GetLayoutEol();
 	if(cEol.GetLen()){
 		// CFigureSpace::DrawImp_StyleSelectもどき。選択・検索色を優先する
-		CTypeSupport cCurrentType(pcView, pInfo->GetCurrentColor());	// 周辺の色（現在の指定色/選択色）
-		CTypeSupport cCurrentType2(pcView, pInfo->GetCurrentColor2());	// 周辺の色（現在の指定色）
+		CTypeSupport cCurrentType(pcView, pInfo->GetCurrentTopPriorityColor());	// 周辺の色（現在の指定色/選択色）
+		CTypeSupport cCurrentType2(pcView, pInfo->GetCurrentUnselectedColor());	// 周辺の色（現在の指定色）
 		CTypeSupport cTextType(pcView, COLORIDX_TEXT);				// テキストの指定色
 		CTypeSupport cSpaceType(pcView, pcView->GetTextDrawer()._GetColorIdx(GetColorIdx()));	// 空白の指定色
 		CTypeSupport cSearchType(pcView, COLORIDX_SEARCH);	// 検索色(EOL固有)
@@ -55,7 +55,7 @@ bool CFigure_Eol::DrawImp(SColorStrategyInfo* pInfo)
 		CTypeSupport& cCurrentType3 = (cCurrentType2.GetBackColor() == cTextType.GetBackColor() ? cCurrentTypeBg: cCurrentType2);
 		COLORREF crText;
 		COLORREF crBack;
-		bool bSelecting = pInfo->GetCurrentColor() != pInfo->GetCurrentColor2();
+		bool bSelecting = pInfo->GetCurrentTopPriorityColor() != pInfo->GetCurrentUnselectedColor();
 		bool blendColor = bSelecting && cCurrentType.GetTextColor() == cCurrentType.GetBackColor(); // 選択混合色
 		CTypeSupport& currentStyle = blendColor ? cCurrentType2 : cCurrentType;
 		CTypeSupport *pcText, *pcBack;
@@ -63,7 +63,7 @@ bool CFigure_Eol::DrawImp(SColorStrategyInfo* pInfo)
 			// 選択文字色固定指定
 			pcText = &cCurrentType;
 			pcBack = &cCurrentType;
-		}else if( pInfo->GetCurrentColor2() == COLORIDX_SEARCH ){
+		}else if( pInfo->GetCurrentUnselectedColor() == COLORIDX_SEARCH ){
 			// 検索色優先
 			pcText = &cSearchType;
 			pcBack = &cSearchType;

@@ -139,15 +139,23 @@ bool SColorStrategyInfo::DoChangeColor(const CStringRef& cLineStr, CColor3Settin
 
 	// 色決定
 	if( bChange ){
-		pcColor->eColorIndex = GetCurrentColor();
-		pcColor->eColorIndex2 = GetCurrentColor2();
+		pcColor->eColorIndex = GetCurrentTopPriorityColor();
+		pcColor->eColorIndex2 = GetCurrentUnselectedColor();
 		pcColor->eColorIndexBg = m_colorIdxBackLine;
 	}
 
 	return bChange;
 }
 
-EColorIndexType SColorStrategyInfo::GetCurrentColor() const
+/*!
+ * SColorStrategyInfo::GetCurrentTopPriorityColor - 現在の文字に当てはまる色のうち、優先順位が最も高い色を返す
+ *
+ * 優先順位は高い順に、選択範囲、検索文字列、プリプロセッサの条件分岐の強調表示、その他の色分けである。
+ * 文字が選択されていない場合は、GetCurrentUnselectedColor() と同じ色を返す
+ *
+ *	@return 現在の色
+ */
+EColorIndexType SColorStrategyInfo::GetCurrentTopPriorityColor() const
 {
 	if(pStrategySelect){
 		return pStrategySelect->GetStrategyColor();
@@ -159,7 +167,15 @@ EColorIndexType SColorStrategyInfo::GetCurrentColor() const
 	return pStrategy->GetStrategyColorSafe();
 }
 
-EColorIndexType SColorStrategyInfo::GetCurrentColor2() const
+/*!
+ * SColorStrategyInfo::GetCurrentUnselectedColor - 現在の文字が選択されていないときの色を返す
+ *
+ * 文字が選択されている場合も、選択範囲の色ではなく、選択されていないときの色を返す。
+ * 選択範囲の色と混ぜる元の色を得る場合や、選択中かどうかを調べる場合に使う
+ *
+ *	@return 現在の色
+ */
+EColorIndexType SColorStrategyInfo::GetCurrentUnselectedColor() const
 {
 	if(pStrategyFound){
 		return pStrategyFound->GetStrategyColor();
@@ -170,14 +186,14 @@ EColorIndexType SColorStrategyInfo::GetCurrentColor2() const
 }
 
 /*!
- * SColorStrategyInfo::GetCurrentColorWithoutPreprocessorConditional - 選択範囲と、プリプロセッサの条件分岐の強調表示を除いた、現在の色を返す
+ * SColorStrategyInfo::GetCurrentColorByLineContent - 行の内容だけで決まる、現在の色を返す
  *
  * 行の位置が不正確なままで色を求める CEditView::GetColorIndex() で使う。
- * 除く 2 つの色は、行の位置を使って判定するため、行の位置が不正確な場合は正しく求められない
+ * 行の位置を使って判定する色 (選択範囲と、プリプロセッサの条件分岐の強調表示) は、正しく求められないため含めない
  *
  *	@return 現在の色
  */
-EColorIndexType SColorStrategyInfo::GetCurrentColorWithoutPreprocessorConditional() const
+EColorIndexType SColorStrategyInfo::GetCurrentColorByLineContent() const
 {
 	if( pStrategyFound ){
 		return pStrategyFound->GetStrategyColor();

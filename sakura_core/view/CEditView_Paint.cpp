@@ -370,7 +370,7 @@ EColorIndexType CEditView::GetColorIndex(
 									pInfo->nPosInLogic
 								);
 	}
-	eColor = pInfo->GetCurrentColorWithoutPreprocessorConditional();
+	eColor = pInfo->GetCurrentColorByLineContent();
 
 	if( ppStrategy ){
 		*ppStrategy = pInfo->pStrategy;

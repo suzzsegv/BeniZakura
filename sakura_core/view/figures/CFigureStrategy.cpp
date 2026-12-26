@@ -80,8 +80,8 @@ bool CFigureSpace::DrawImp_StyleSelect(SColorStrategyInfo* pInfo)
 	// 仮想関数なので派生クラス側のオーバーライドで個別に仕様変更可能
 	CEditView* pcView = pInfo->pcView;
 
-	CTypeSupport cCurrentType(pcView, pInfo->GetCurrentColor());	// 周辺の色（現在の指定色/選択色）
-	CTypeSupport cCurrentType2(pcView, pInfo->GetCurrentColor2());	// 周辺の色（現在の指定色）
+	CTypeSupport cCurrentType(pcView, pInfo->GetCurrentTopPriorityColor());	// 周辺の色（現在の指定色/選択色）
+	CTypeSupport cCurrentType2(pcView, pInfo->GetCurrentUnselectedColor());	// 周辺の色（現在の指定色）
 	CTypeSupport cTextType(pcView, COLORIDX_TEXT);				// テキストの指定色
 	CTypeSupport cSpaceType(pcView, pcView->GetTextDrawer()._GetColorIdx(GetColorIdx()));	// 空白の指定色
 	CTypeSupport cCurrentTypeBg(pcView, pInfo->GetCurrentColorBg());
@@ -104,7 +104,7 @@ bool CFigureSpace::DrawImp_StyleSelect(SColorStrategyInfo* pInfo)
 	// ・混合色の場合は従来通り。
 	COLORREF crText;
 	COLORREF crBack;
-	bool blendColor = pInfo->GetCurrentColor() != pInfo->GetCurrentColor2() && cCurrentType.GetTextColor() == cCurrentType.GetBackColor(); // 選択混合色
+	bool blendColor = pInfo->GetCurrentTopPriorityColor() != pInfo->GetCurrentUnselectedColor() && cCurrentType.GetTextColor() == cCurrentType.GetBackColor(); // 選択混合色
 	if( blendColor ){
 		CTypeSupport& cText = cSpaceType.GetTextColor() == cTextType.GetTextColor() ? cCurrentType2 : cSpaceType;
 		CTypeSupport& cBack = cSpaceType.GetBackColor() == cTextType.GetBackColor() ? cCurrentType3 : cSpaceType;
@@ -139,10 +139,10 @@ void CFigureSpace::DrawImp_DrawUnderline(SColorStrategyInfo* pInfo, DispPos& sPo
 {
 	CEditView* pcView = pInfo->pcView;
 
-	CTypeSupport cCurrentType(pcView, pInfo->GetCurrentColor());	// 周辺の色
-	bool blendColor = pInfo->GetCurrentColor() != pInfo->GetCurrentColor2() && cCurrentType.GetTextColor() == cCurrentType.GetBackColor(); // 選択混合色
+	CTypeSupport cCurrentType(pcView, pInfo->GetCurrentTopPriorityColor());	// 周辺の色
+	bool blendColor = pInfo->GetCurrentTopPriorityColor() != pInfo->GetCurrentUnselectedColor() && cCurrentType.GetTextColor() == cCurrentType.GetBackColor(); // 選択混合色
 
-	CTypeSupport colorStyle(pcView, blendColor ? pInfo->GetCurrentColor2() : pInfo->GetCurrentColor());	// 周辺の色
+	CTypeSupport colorStyle(pcView, blendColor ? pInfo->GetCurrentUnselectedColor() : pInfo->GetCurrentTopPriorityColor());	// 周辺の色
 	CTypeSupport cSpaceType(pcView, pcView->GetTextDrawer()._GetColorIdx(GetColorIdx()));	// 空白の指定色
 
 	if( !cSpaceType.HasUnderLine() && colorStyle.HasUnderLine() )
