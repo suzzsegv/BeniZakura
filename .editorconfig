@@ -1,0 +1,55 @@
+# 紅桜(BeniZakura) のエディター設定
+root = true
+
+[*]
+trim_trailing_whitespace = false
+
+# ソースファイル
+[*.{cpp,h,hsrc}]
+charset = utf-8
+end_of_line = crlf
+indent_style = tab
+indent_size = 4
+tab_width = 4
+insert_final_newline = true
+
+# リソーススクリプト
+[*.rc]
+charset = utf-8
+end_of_line = crlf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+
+# Visual Studio のプロジェクト・ソリューション
+[*.{vcxproj,filters,props,targets,manifest}]
+end_of_line = crlf
+indent_style = space
+indent_size = 2
+
+[*.sln]
+charset = utf-8-bom
+end_of_line = crlf
+indent_style = tab
+
+# 設定ファイル・テキスト・バッチファイル
+# .txt と .ini には Shift_JIS のファイルがあるため, 文字コードを指定しない
+[*.{bat,ini,txt}]
+end_of_line = crlf
+
+[*.col]
+charset = utf-8-bom
+end_of_line = crlf
+
+# ドキュメント
+[*.md]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+
+[AGENTS.md]
+charset = utf-8-bom
+
+[README.md]
+charset = utf-8-bom
+end_of_line = crlf
