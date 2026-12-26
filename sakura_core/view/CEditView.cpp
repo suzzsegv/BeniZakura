@@ -1106,7 +1106,7 @@ bool CEditView::IsCurrentPositionURL(
 		for( int i = 0; i < MAX_REGEX_KEYWORD; i++ ){
 			if( *pKeyword == L'\0' )
 				break;
-			if( m_pTypeData->m_RegexKeywordArr[i].m_nColorIndex == COLORIDX_URL ){
+			if( m_pTypeData->m_RegexKeywordArr[i].m_colorInfoIndex == COLORIDX_URL ){
 				bUseRegexKeyword = true;	// URL色指定の正規表現キーワードがある
 				break;
 			}
@@ -2175,7 +2175,7 @@ void CEditView::CaretUnderLineON( bool bDraw, bool bDrawPaint, bool DisalbeUnder
 		HDC		hdc = ::GetDC( GetHwnd() );
 		{
 			CGraphics gr(hdc);
-			gr.SetPen( m_pTypeData->m_ColorInfoArr[COLORIDX_CURSORVLINE].m_colTEXT );
+			gr.SetPen( m_pTypeData->m_ColorInfoArr[COLORIDX_CURSORVLINE].m_textColor );
 			::MoveToEx( gr, m_nOldCursorLineX, GetTextArea().GetAreaTop(), NULL );
 			::LineTo(   gr, m_nOldCursorLineX, GetTextArea().GetAreaBottom() );
 			int nBoldX = m_nOldCursorLineX - 1;
@@ -2217,7 +2217,7 @@ void CEditView::CaretUnderLineON( bool bDraw, bool bDrawPaint, bool DisalbeUnder
 		HDC		hdc = ::GetDC( GetHwnd() );
 		{
 			CGraphics gr(hdc);
-			gr.SetPen( m_pTypeData->m_ColorInfoArr[COLORIDX_UNDERLINE].m_colTEXT );
+			gr.SetPen( m_pTypeData->m_ColorInfoArr[COLORIDX_UNDERLINE].m_textColor );
 			::MoveToEx(
 				gr,
 				GetTextArea().GetAreaLeft(),

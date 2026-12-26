@@ -53,37 +53,37 @@ void CType_Markdown::InitTypeConfigImp(STypeConfig* pType)
 	pType->m_bUseRegexKeyword = true;
 
 	int keywordPos = 0;
-	pType->m_RegexKeywordArr[0].m_nColorIndex = COLORIDX_KEYWORD1;
+	pType->m_RegexKeywordArr[0].m_colorInfoIndex = COLORIDX_KEYWORD1;
 	wcscpyn( &pKeyword[keywordPos],
 		L"/\\s*# .*/k",
 		_countof(pType->m_RegexKeywordList) - 1 );
 	keywordPos += auto_strlen(&pKeyword[keywordPos]) + 1;
 
-	pType->m_RegexKeywordArr[1].m_nColorIndex = COLORIDX_KEYWORD1;
+	pType->m_RegexKeywordArr[1].m_colorInfoIndex = COLORIDX_KEYWORD1;
 	wcscpyn( &pKeyword[keywordPos],
 		L"/\\s*## .*/k",
 		_countof(pType->m_RegexKeywordList) - keywordPos - 1 );
 	keywordPos += auto_strlen(&pKeyword[keywordPos]) + 1;
 
-	pType->m_RegexKeywordArr[2].m_nColorIndex = COLORIDX_KEYWORD1;
+	pType->m_RegexKeywordArr[2].m_colorInfoIndex = COLORIDX_KEYWORD1;
 	wcscpyn( &pKeyword[keywordPos],
 		L"/\\s*### .*/k",
 		_countof(pType->m_RegexKeywordList) - keywordPos - 1 );
 	keywordPos += auto_strlen(&pKeyword[keywordPos]) + 1;
 
-	pType->m_RegexKeywordArr[3].m_nColorIndex = COLORIDX_KEYWORD3;
+	pType->m_RegexKeywordArr[3].m_colorInfoIndex = COLORIDX_KEYWORD3;
 	wcscpyn( &pKeyword[keywordPos],
 		L"/ \\*\\*.*\\*\\* /k",
 		_countof(pType->m_RegexKeywordList) - keywordPos - 1 );
 	keywordPos += auto_strlen(&pKeyword[keywordPos]) + 1;
 
-	pType->m_RegexKeywordArr[4].m_nColorIndex = COLORIDX_KEYWORD3;
+	pType->m_RegexKeywordArr[4].m_colorInfoIndex = COLORIDX_KEYWORD3;
 	wcscpyn( &pKeyword[keywordPos],
 		L"/^\\s*(\\d+\\. |\\* |\\+ |- )/k",
 		_countof(pType->m_RegexKeywordList) - keywordPos - 1 );
 	keywordPos += auto_strlen(&pKeyword[keywordPos]) + 1;
 
-	pType->m_RegexKeywordArr[5].m_nColorIndex = COLORIDX_BRACKET_PAIR;
+	pType->m_RegexKeywordArr[5].m_colorInfoIndex = COLORIDX_BRACKET_PAIR;
 	wcscpyn( &pKeyword[keywordPos],
 		L"/  \\Z/k",
 		_countof(pType->m_RegexKeywordList) - keywordPos - 1 );

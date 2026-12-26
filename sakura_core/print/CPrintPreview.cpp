@@ -1670,11 +1670,11 @@ CColorStrategy* CPrintPreview::Print_DrawLine(
 
 	//色を元に戻す	2012-03-07 ossan
 	if (pcLayout) {
-		int nColorIdx = ToColorInfoArrIndex(COLORIDX_TEXT);
-		if (-1 != nColorIdx) {
-			const ColorInfo& info = m_pParentWnd->GetDocument().m_cDocType.GetDocumentAttribute().m_ColorInfoArr[nColorIdx];
-			::SetTextColor(hdc, info.m_colTEXT);
-//			::SetBkColor(hdc, info.m_colBACK);
+		int colorInfoIndex = ToColorInfoArrIndex(COLORIDX_TEXT);
+		if (-1 != colorInfoIndex) {
+			const ColorInfo& rColorInfo = m_pParentWnd->GetDocument().m_cDocType.GetDocumentAttribute().m_ColorInfoArr[colorInfoIndex];
+			::SetTextColor(hdc, rColorInfo.m_textColor);
+//			::SetBkColor(hdc, rColorInfo.m_backColor);
 		}
 	}
 
@@ -1707,21 +1707,21 @@ void CPrintPreview::Print_DrawBlock(
 	HFONT	hFont = (nKind == 1 ? m_hFontZen : m_hFontHan);
 	// 色設定
 	if (pcLayout) {
-		int nColorIdx = ToColorInfoArrIndex( pStrategy ? pStrategy->GetStrategyColor() : COLORIDX_TEXT );
-		if (-1 != nColorIdx) {
-			const ColorInfo& info = m_pParentWnd->GetDocument().m_cDocType.GetDocumentAttribute().m_ColorInfoArr[nColorIdx];
-			if (nKind == 2 && !info.m_bUnderLine) {
+		int colorInfoIndex = ToColorInfoArrIndex( pStrategy ? pStrategy->GetStrategyColor() : COLORIDX_TEXT );
+		if (-1 != colorInfoIndex) {
+			const ColorInfo& rColorInfo = m_pParentWnd->GetDocument().m_cDocType.GetDocumentAttribute().m_ColorInfoArr[colorInfoIndex];
+			if (nKind == 2 && !rColorInfo.m_bUnderLine) {
 				// TABは下線が無ければ印字不要
 				return;
 			}
-			if (info.m_bBoldFont)
-				if (info.m_bUnderLine)	hFont = (nKind == 1 ? m_hFontZen_bu: m_hFontHan_bu);	// 太字、下線
+			if (rColorInfo.m_bBoldFont)
+				if (rColorInfo.m_bUnderLine)	hFont = (nKind == 1 ? m_hFontZen_bu: m_hFontHan_bu);	// 太字、下線
 				else					hFont = (nKind == 1 ? m_hFontZen_b : m_hFontHan_b);		// 太字
 			else
-				if (info.m_bUnderLine)	hFont = (nKind == 1 ? m_hFontZen_u : m_hFontHan_u);		// 下線
+				if (rColorInfo.m_bUnderLine)	hFont = (nKind == 1 ? m_hFontZen_u : m_hFontHan_u);	// 下線
 			//	else					hFont = (nKind == 1 ? m_hFontZen   : m_hFontHan);		// 標準
-			::SetTextColor( hdc, info.m_colTEXT);
-//			::SetBkColor( hdc, info.m_colBACK);
+			::SetTextColor( hdc, rColorInfo.m_textColor);
+//			::SetBkColor( hdc, rColorInfo.m_backColor);
 		}
 	}
 	::SelectObject( hdc, hFont );

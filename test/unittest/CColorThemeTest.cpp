@@ -54,8 +54,8 @@ namespace BeniZakuraUnitTest
 	{
 		for( int i = 0; i < COLORIDX_LAST; i++ ){
 			const std::wstring strItem = L"item " + std::to_wstring( i );
-			Assert::AreEqual( (unsigned long)pExpected[i].m_colTEXT, (unsigned long)pActual[i].m_colTEXT, strItem.c_str() );
-			Assert::AreEqual( (unsigned long)pExpected[i].m_colBACK, (unsigned long)pActual[i].m_colBACK, strItem.c_str() );
+			Assert::AreEqual( (unsigned long)pExpected[i].m_textColor, (unsigned long)pActual[i].m_textColor, strItem.c_str() );
+			Assert::AreEqual( (unsigned long)pExpected[i].m_backColor, (unsigned long)pActual[i].m_backColor, strItem.c_str() );
 			Assert::AreEqual( pExpected[i].m_bBoldFont, pActual[i].m_bBoldFont, strItem.c_str() );
 			Assert::AreEqual( pExpected[i].m_bUnderLine, pActual[i].m_bUnderLine, strItem.c_str() );
 		}
@@ -131,7 +131,7 @@ namespace BeniZakuraUnitTest
 				AssertDispPattern( arr, true );
 				// 名前とインデックスは変わらない
 				Assert::AreEqual( std::wstring( expected[COLORIDX_TEXT].m_szName ), std::wstring( arr[COLORIDX_TEXT].m_szName ) );
-				Assert::AreEqual( (int)COLORIDX_RULER, arr[COLORIDX_RULER].m_nColorIdx );
+				Assert::AreEqual( (int)COLORIDX_RULER, arr[COLORIDX_RULER].m_colorInfoIndex );
 			}
 		}
 
@@ -142,7 +142,7 @@ namespace BeniZakuraUnitTest
 		{
 			ColorInfo custom[COLORIDX_LAST];
 			SetPresetColorInfo( custom, COLOR_THEME_MONOKAI );
-			custom[COLORIDX_TEXT].m_colTEXT = RGB( 0x12, 0x34, 0x56 );
+			custom[COLORIDX_TEXT].m_textColor = RGB( 0x12, 0x34, 0x56 );
 			custom[COLORIDX_COMMENT].m_bBoldFont = !custom[COLORIDX_COMMENT].m_bBoldFont;
 			custom[COLORIDX_TAB].m_bDisp = !custom[COLORIDX_TAB].m_bDisp;			// テーマも持つ項目 (ApplyColorTheme では使われない)
 			custom[COLORIDX_SSTRING].m_bDisp = !custom[COLORIDX_SSTRING].m_bDisp;	// タイプだけが持つ項目 (使われない)
@@ -155,7 +155,7 @@ namespace BeniZakuraUnitTest
 
 			AssertThemeColorsEqual( custom, arr );
 			AssertDispPattern( arr, true );
-			Assert::AreEqual( (unsigned long)RGB( 0x12, 0x34, 0x56 ), (unsigned long)arr[COLORIDX_TEXT].m_colTEXT );
+			Assert::AreEqual( (unsigned long)RGB( 0x12, 0x34, 0x56 ), (unsigned long)arr[COLORIDX_TEXT].m_textColor );
 		}
 
 		/*!
@@ -220,7 +220,7 @@ namespace BeniZakuraUnitTest
 			for( int nTheme = 0; nTheme < COLOR_THEME_MAX; nTheme++ ){
 				ColorInfo arr[COLORIDX_LAST];
 				SetPresetColorInfo( arr, COLOR_THEME_BENIZAKURA );
-				arr[COLORIDX_TEXT].m_colTEXT = RGB( 0x12, 0x34, 0x56 );
+				arr[COLORIDX_TEXT].m_textColor = RGB( 0x12, 0x34, 0x56 );
 				for( int i = 0; i < COLORIDX_LAST; i++ ){
 					arr[i].m_bDisp = ( i % 3 == 0 );	// 適用前の値 (結果に影響しない)
 				}
@@ -243,7 +243,7 @@ namespace BeniZakuraUnitTest
 		{
 			ColorInfo custom[COLORIDX_LAST];
 			SetPresetColorInfo( custom, COLOR_THEME_MONOKAI );
-			custom[COLORIDX_TEXT].m_colTEXT = RGB( 0x12, 0x34, 0x56 );					// 使われない
+			custom[COLORIDX_TEXT].m_textColor = RGB( 0x12, 0x34, 0x56 );				// 使われない
 			custom[COLORIDX_CURSORVLINE].m_bDisp = !custom[COLORIDX_CURSORVLINE].m_bDisp;
 			custom[COLORIDX_SSTRING].m_bDisp = false;
 			custom[COLORIDX_COMMENT].m_bDisp = true;
@@ -367,8 +367,8 @@ namespace BeniZakuraUnitTest
 			Assert::IsFalse( IsColorThemeApplyNeeded( COLOR_THEME_CUSTOM, oldCustom, &oldView, COLOR_THEME_CUSTOM, newCustom, &newView ) );
 
 			// カスタム: 文字色・背景色・太字・下線だけが異なる
-			newCustom[COLORIDX_TEXT].m_colTEXT = RGB( 0x12, 0x34, 0x56 );
-			newCustom[COLORIDX_TEXT].m_colBACK = RGB( 0x65, 0x43, 0x21 );
+			newCustom[COLORIDX_TEXT].m_textColor = RGB( 0x12, 0x34, 0x56 );
+			newCustom[COLORIDX_TEXT].m_backColor = RGB( 0x65, 0x43, 0x21 );
 			newCustom[COLORIDX_COMMENT].m_bBoldFont = !newCustom[COLORIDX_COMMENT].m_bBoldFont;
 			newCustom[COLORIDX_COMMENT].m_bUnderLine = !newCustom[COLORIDX_COMMENT].m_bUnderLine;
 			Assert::IsFalse( IsColorThemeApplyNeeded( COLOR_THEME_CUSTOM, oldCustom, &oldView, COLOR_THEME_CUSTOM, newCustom, &newView ) );
@@ -427,8 +427,8 @@ namespace BeniZakuraUnitTest
 				ColorInfo arr[COLORIDX_LAST];
 				SetPresetColorInfo( arr, e.nTheme );
 				const std::wstring strTheme = L"theme " + std::to_wstring( e.nTheme );
-				Assert::AreEqual( (unsigned long)e.colText, (unsigned long)arr[COLORIDX_TEXT].m_colTEXT, strTheme.c_str() );
-				Assert::AreEqual( (unsigned long)e.colBack, (unsigned long)arr[COLORIDX_TEXT].m_colBACK, strTheme.c_str() );
+				Assert::AreEqual( (unsigned long)e.colText, (unsigned long)arr[COLORIDX_TEXT].m_textColor, strTheme.c_str() );
+				Assert::AreEqual( (unsigned long)e.colBack, (unsigned long)arr[COLORIDX_TEXT].m_backColor, strTheme.c_str() );
 				Assert::IsTrue( IsColorThemePreset( e.nTheme ), strTheme.c_str() );
 				Assert::AreEqual( e.bCaretLineBg, arr[COLORIDX_CARETLINEBG].m_bDisp, strTheme.c_str() );
 				Assert::AreEqual( e.bUnderLine, arr[COLORIDX_UNDERLINE].m_bDisp, strTheme.c_str() );
@@ -456,9 +456,9 @@ namespace BeniZakuraUnitTest
 			ColorInfo arr[COLORIDX_LAST];
 			SetPresetColorInfo( arr, COLOR_THEME_KANEKO );
 			Assert::IsTrue( IsColorThemePreset( COLOR_THEME_KANEKO ) );
-			Assert::AreEqual( (unsigned long)RGB( 0xff,0xff,0xff ), (unsigned long)arr[COLORIDX_TEXT].m_colTEXT );
-			Assert::AreEqual( (unsigned long)RGB( 0x00,0x00,0x00 ), (unsigned long)arr[COLORIDX_TEXT].m_colBACK );
-			Assert::AreEqual( (unsigned long)RGB( 0x00,0x50,0x00 ), (unsigned long)arr[COLORIDX_RULER].m_colBACK );
+			Assert::AreEqual( (unsigned long)RGB( 0xff,0xff,0xff ), (unsigned long)arr[COLORIDX_TEXT].m_textColor );
+			Assert::AreEqual( (unsigned long)RGB( 0x00,0x00,0x00 ), (unsigned long)arr[COLORIDX_TEXT].m_backColor );
+			Assert::AreEqual( (unsigned long)RGB( 0x00,0x50,0x00 ), (unsigned long)arr[COLORIDX_RULER].m_backColor );
 			Assert::IsFalse( arr[COLORIDX_CARETLINEBG].m_bDisp );
 			Assert::IsTrue( arr[COLORIDX_UNDERLINE].m_bDisp );
 			Assert::IsFalse( arr[COLORIDX_CURSORVLINE].m_bDisp );
@@ -476,9 +476,9 @@ namespace BeniZakuraUnitTest
 			ColorInfo arr[COLORIDX_LAST];
 			SetPresetColorInfo( arr, COLOR_THEME_POIMANDRES );
 			Assert::IsTrue( IsColorThemePreset( COLOR_THEME_POIMANDRES ) );
-			Assert::AreEqual( (unsigned long)RGB( 0xe4,0xf0,0xfb ), (unsigned long)arr[COLORIDX_TEXT].m_colTEXT );
-			Assert::AreEqual( (unsigned long)RGB( 0x1b,0x1e,0x28 ), (unsigned long)arr[COLORIDX_TEXT].m_colBACK );
-			Assert::AreEqual( (unsigned long)RGB( 0x26,0x29,0x34 ), (unsigned long)arr[COLORIDX_RULER].m_colBACK );
+			Assert::AreEqual( (unsigned long)RGB( 0xe4,0xf0,0xfb ), (unsigned long)arr[COLORIDX_TEXT].m_textColor );
+			Assert::AreEqual( (unsigned long)RGB( 0x1b,0x1e,0x28 ), (unsigned long)arr[COLORIDX_TEXT].m_backColor );
+			Assert::AreEqual( (unsigned long)RGB( 0x26,0x29,0x34 ), (unsigned long)arr[COLORIDX_RULER].m_backColor );
 			Assert::IsTrue( arr[COLORIDX_CARETLINEBG].m_bDisp );
 			Assert::IsFalse( arr[COLORIDX_UNDERLINE].m_bDisp );
 			Assert::IsFalse( arr[COLORIDX_CURSORVLINE].m_bDisp );
@@ -604,7 +604,7 @@ namespace BeniZakuraUnitTest
 			ColorInfo arr[COLORIDX_LAST];
 			SetPresetColorInfo( arr, COLOR_THEME_VS2012DARK );
 			for( int i = 0; i < COLORIDX_LAST; i++ ){
-				Assert::AreEqual( i, arr[i].m_nColorIdx );
+				Assert::AreEqual( i, arr[i].m_colorInfoIndex );
 				Assert::IsTrue( arr[i].m_szName[0] != L'\0' );
 			}
 			Assert::AreEqual( std::wstring( L"テキスト" ), std::wstring( arr[COLORIDX_TEXT].m_szName ) );
@@ -619,7 +619,7 @@ namespace BeniZakuraUnitTest
 		{
 			ColorInfo type0[COLORIDX_LAST];
 			SetPresetColorInfo( type0, COLOR_THEME_MIFES_BLUE );
-			type0[COLORIDX_TEXT].m_colBACK = RGB( 0x01, 0x02, 0x03 );
+			type0[COLORIDX_TEXT].m_backColor = RGB( 0x01, 0x02, 0x03 );
 			SetDispPattern( type0, true );
 
 			int nColorTheme = COLOR_THEME_BENIZAKURA;

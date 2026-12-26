@@ -64,8 +64,8 @@ static PreprocessorConditional ParseLayoutConditional(
 	const CLayout* pLayout	//!< [in] レイアウト行
 )
 {
-	const EColorIndexType previousColor = pLayout->GetColorIndexPrev();
-	if( pLayout->GetLogicOffset() != 0 || previousColor == COLORIDX_BLOCK1 || previousColor == COLORIDX_BLOCK2 ){
+	const EColorIndexType colorIndexPrev = pLayout->GetColorIndexPrev();
+	if( pLayout->GetLogicOffset() != 0 || colorIndexPrev == COLORIDX_BLOCK1 || colorIndexPrev == COLORIDX_BLOCK2 ){
 		const PreprocessorConditional none = { PREPROCESSOR_CONDITIONAL_TYPE__NONE, 0, 0 };
 		return none;
 	}

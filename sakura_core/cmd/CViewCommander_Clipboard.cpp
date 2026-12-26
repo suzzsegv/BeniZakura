@@ -704,9 +704,9 @@ static bool AppendColoredHtml(
 			if( pendingTextColor != (COLORREF)-1 ){
 				if( pendingTextColor != rOutputTextColor || pendingBackColor != rOutputBackColor ){
 					WCHAR szColor[60];
-					DWORD dwTEXTColor = (GetRValue(pendingTextColor) << 16) + (GetGValue(pendingTextColor) << 8) + GetBValue(pendingTextColor);
-					DWORD dwBACKColor = (GetRValue(pendingBackColor) << 16) + (GetGValue(pendingBackColor) << 8) + GetBValue(pendingBackColor);
-					swprintf( szColor, L"<span style=\"color:#%06x;background-color:#%06x\">", dwTEXTColor, dwBACKColor);
+					DWORD htmlTextColor = (GetRValue(pendingTextColor) << 16) + (GetGValue(pendingTextColor) << 8) + GetBValue(pendingTextColor);
+					DWORD htmlBackColor = (GetRValue(pendingBackColor) << 16) + (GetGValue(pendingBackColor) << 8) + GetBValue(pendingBackColor);
+					swprintf( szColor, L"<span style=\"color:#%06x;background-color:#%06x\">", htmlTextColor, htmlBackColor);
 					rMemClip.AppendString( szColor );
 				}
 			}
@@ -851,10 +851,10 @@ void CViewCommander::Command_COPY_COLOR_HTML(bool bLineNumber)
 	CNativeW cmemClip;
 	cmemClip.AllocStringBuffer(nBuffSize + 11);
 	{
-		COLORREF textBackColor = type.m_ColorInfoArr[COLORIDX_TEXT].m_colBACK;
-		DWORD dwBACKColor = (GetRValue(textBackColor) << 16) + (GetGValue(textBackColor) << 8) + GetBValue(textBackColor);
+		COLORREF textBackColor = type.m_ColorInfoArr[COLORIDX_TEXT].m_backColor;
+		DWORD htmlBackColor = (GetRValue(textBackColor) << 16) + (GetGValue(textBackColor) << 8) + GetBValue(textBackColor);
 		WCHAR szBuf[50];
-		swprintf(szBuf, L"<pre style=\"background-color:#%06x\">", dwBACKColor);
+		swprintf(szBuf, L"<pre style=\"background-color:#%06x\">", htmlBackColor);
 		cmemClip.AppendString( szBuf );
 	}
 	CLayoutInt nLayoutLineNum = rcSel.top;
@@ -889,13 +889,13 @@ void CViewCommander::Command_COPY_COLOR_HTML(bool bLineNumber)
 			if( pStrategy ){
 				pStrategy->InitStrategyStatus();
 			}
-			int nColorIdx = ToColorInfoArrIndex(pcLayout->GetColorIndexPrev());
-			if (-1 != nColorIdx) {
-				const ColorInfo& info = type.m_ColorInfoArr[nColorIdx];
-				isPreviousBold      = info.m_bBoldFont;
-				isPreviousUnderline = info.m_bUnderLine;
-				previousTextColor   = info.m_colTEXT;
-				previousBackColor   = info.m_colBACK;
+			int colorInfoIndex = ToColorInfoArrIndex(pcLayout->GetColorIndexPrev());
+			if (-1 != colorInfoIndex) {
+				const ColorInfo& rColorInfo = type.m_ColorInfoArr[colorInfoIndex];
+				isPreviousBold      = rColorInfo.m_bBoldFont;
+				isPreviousUnderline = rColorInfo.m_bUnderLine;
+				previousTextColor   = rColorInfo.m_textColor;
+				previousBackColor   = rColorInfo.m_backColor;
 			}
 		}
 		const WCHAR* pLine = pcDocLine->GetPtr();
@@ -959,13 +959,13 @@ void CViewCommander::Command_COPY_COLOR_HTML(bool bLineNumber)
 			for( ; iLogic < nLineStart + nLineLen; ++iLogic ){
 				pStrategy = GetColorStrategyHTML(cStringLine, iLogic, pool, &pStrategyNormal, &pStrategyFound);
 				if( pStrategy != pStrategyLast ){
-					int nColorIdx = ToColorInfoArrIndex( pStrategy ? pStrategy->GetStrategyColor() : COLORIDX_TEXT );
-					if (-1 != nColorIdx) {
-						const ColorInfo& info = type.m_ColorInfoArr[nColorIdx];
-						currentTextColor   = info.m_colTEXT;
-						currentBackColor   = info.m_colBACK;
-						isCurrentBold      = info.m_bBoldFont;
-						isCurrentUnderline = info.m_bUnderLine;
+					int colorInfoIndex = ToColorInfoArrIndex( pStrategy ? pStrategy->GetStrategyColor() : COLORIDX_TEXT );
+					if (-1 != colorInfoIndex) {
+						const ColorInfo& rColorInfo = type.m_ColorInfoArr[colorInfoIndex];
+						currentTextColor   = rColorInfo.m_textColor;
+						currentBackColor   = rColorInfo.m_backColor;
+						isCurrentBold      = rColorInfo.m_bBoldFont;
+						isCurrentUnderline = rColorInfo.m_bUnderLine;
 					}
 					pStrategyLast = pStrategy;
 				}

@@ -39,13 +39,19 @@ private:
 	static const COLORREF INVALID_COLOR=0xFFFFFFFF; //無効な色定数
 
 public:
-	CTypeSupport(const CEditView* pEditView, EColorIndexType eColorIdx)
+	/*!
+	 * CTypeSupport::CTypeSupport - 指定した色の設定を、編集画面のタイプ別設定から取得する
+	 */
+	CTypeSupport(
+		const CEditView* pEditView,		//!< [in] 編集画面
+		EColorIndexType colorIndex		//!< [in] 設定を取得する色
+	)
 	: m_pFontset(&pEditView->GetFontset())
-	, m_nColorIdx(ToColorInfoArrIndex(eColorIdx))
+	, m_colorInfoIndex(ToColorInfoArrIndex(colorIndex))
 	{
-		assert(0 <= m_nColorIdx);
+		assert(0 <= m_colorInfoIndex);
 		m_pTypes = &pEditView->m_pcEditDoc->m_cDocType.GetDocumentAttribute();
-		m_pColorInfoArr = &m_pTypes->m_ColorInfoArr[m_nColorIdx];
+		m_pColorInfo = &m_pTypes->m_ColorInfoArr[m_colorInfoIndex];
 
 		m_gr = NULL;
 	}
@@ -63,37 +69,37 @@ public:
 	//!前景色(文字色)
 	COLORREF GetTextColor() const
 	{
-		return m_pColorInfoArr->m_colTEXT;
+		return m_pColorInfo->m_textColor;
 	}
 
 	//!背景色
 	COLORREF GetBackColor() const
 	{
-		return m_pColorInfoArr->m_colBACK;
+		return m_pColorInfo->m_backColor;
 	}
 
 	//!表示するかどうか
 	bool IsDisp() const
 	{
-		return m_pColorInfoArr->m_bDisp;
+		return m_pColorInfo->m_bDisp;
 	}
 
 	//!太字かどうか
 	bool IsBoldFont() const
 	{
-		return m_pColorInfoArr->m_bBoldFont;
+		return m_pColorInfo->m_bBoldFont;
 	}
 
 	//!下線を持つかどうか
 	bool HasUnderLine() const
 	{
-		return m_pColorInfoArr->m_bUnderLine;
+		return m_pColorInfo->m_bUnderLine;
 	}
 
 
 	const ColorInfo& GetColorInfo() const
 	{
-		return *m_pColorInfoArr;
+		return *m_pColorInfo;
 	}
 
 	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
@@ -101,7 +107,7 @@ public:
 	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 	void FillBack(CGraphics& gr,const RECT& rc)
 	{
-		gr.FillSolidMyRect(rc, m_pColorInfoArr->m_colBACK);
+		gr.FillSolidMyRect(rc, m_pColorInfo->m_backColor);
 	}
 
 	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
@@ -110,8 +116,8 @@ public:
 	HFONT GetTypeFont()
 	{
 		return m_pFontset->ChooseFontHandle(
-			m_pColorInfoArr->m_bBoldFont,
-			m_pColorInfoArr->m_bUnderLine
+			m_pColorInfo->m_bBoldFont,
+			m_pColorInfo->m_bUnderLine
 		);
 	}
 	void SetGraphicsState_WhileThisObj(CGraphics& gr)
@@ -142,8 +148,8 @@ public:
 private:
 	const CViewFont*		m_pFontset;
 	const STypeConfig*		m_pTypes;
-	int						m_nColorIdx;
-	const ColorInfo*		m_pColorInfoArr;
+	int						m_colorInfoIndex;
+	const ColorInfo*		m_pColorInfo;
 
 	CGraphics* m_gr;        //設定を変更したHDC
 };

@@ -125,8 +125,8 @@ int CPropTypes::DoPropertySheet( int nPageNum )
 	memcpy_raw( m_dwCustColors, m_pShareData->m_dwCustColors, sizeof(m_dwCustColors) );
 
 	// 2005.11.30 Moca カスタム色の先頭にテキスト色を設定しておく
-	m_dwCustColors[0] = m_Types.m_ColorInfoArr[COLORIDX_TEXT].m_colTEXT;
-	m_dwCustColors[1] = m_Types.m_ColorInfoArr[COLORIDX_TEXT].m_colBACK;
+	m_dwCustColors[0] = m_Types.m_ColorInfoArr[COLORIDX_TEXT].m_textColor;
+	m_dwCustColors[1] = m_Types.m_ColorInfoArr[COLORIDX_TEXT].m_backColor;
 
 	nIdx = 0;
 	memset_raw( &psp[nIdx], 0, sizeof_raw( psp[nIdx] ) );

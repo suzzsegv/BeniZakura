@@ -53,12 +53,12 @@ class CColorListUi
 {
 public:
 	//! 変更してよいかの判定関数 (true: 変更してよい)
-	typedef bool (*CanEditFunc)( void* pParam, int nColorIdx, EColorListEdit eEdit );
+	typedef bool (*CanEditFunc)( void* pParam, int colorInfoIndex, EColorListEdit eEdit );
 
 	CColorListUi();
 
 	void Attach( HWND hwndList, DWORD* pCustColors, CanEditFunc pfnCanEdit, void* pParam );
-	bool CanEdit( int nColorIdx, EColorListEdit eEdit ) const;
+	bool CanEdit( int colorInfoIndex, EColorListEdit eEdit ) const;
 	void DrawItem( DRAWITEMSTRUCT* pDis ) const;
 
 	static void DrawColorButton( DRAWITEMSTRUCT* pDis, COLORREF cColor );

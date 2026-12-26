@@ -50,10 +50,10 @@ using namespace std;
  *	@return 指定した色。指定した色が表示しない設定の場合は、通常のテキストの色 (COLORIDX_TEXT)
  */
 EColorIndexType CTextDrawer::GetDisplayColorIndex(
-	EColorIndexType nColorIdx	//!< [in] 調べる色
+	EColorIndexType colorIndex	//!< [in] 調べる色
 ) const
 {
-	if(CTypeSupport(m_pEditView,nColorIdx).IsDisp())return nColorIdx;	//特殊色
+	if(CTypeSupport(m_pEditView,colorIndex).IsDisp())return colorIndex;	//特殊色
 	return COLORIDX_TEXT;												//通常色
 }
 

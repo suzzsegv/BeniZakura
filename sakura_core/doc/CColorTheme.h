@@ -86,13 +86,13 @@ struct ColorInfoBase{
 	bool		m_bDisp;			//!< 表示
 	bool		m_bBoldFont;		//!< 太字
 	bool		m_bUnderLine;		//!< 下線
-	COLORREF	m_colTEXT;			//!< 文字色
-	COLORREF	m_colBACK;			//!< 背景色
+	COLORREF	m_textColor;		//!< 文字色
+	COLORREF	m_backColor;		//!< 背景色
 };
 
 //! 名前とインデックス付き色設定
 struct ColorInfo : public ColorInfoBase{
-	int			m_nColorIdx;		//!< インデックス
+	int			m_colorInfoIndex;	//!< インデックス
 	WCHAR		m_szName[64];		//!< 名前
 };
 
@@ -109,7 +109,7 @@ const WCHAR* GetColorThemeDispName( int nColorTheme );
 const wchar_t* GetColorThemeKeyName( int nColorTheme );
 int GetColorThemeFromKeyName( const wchar_t* pszKeyName );
 bool IsColorThemePreset( int nColorTheme );
-bool IsColorThemeDispItem( int nColorIdx );
+bool IsColorThemeDispItem( int colorInfoIndex );
 void SetPresetColorInfo( ColorInfo* pColorInfoArr, int nColorTheme );
 void ApplyColorTheme( ColorInfo* pColorInfoArr, int nColorTheme, const ColorInfo* pCustomColorInfoArr );
 void ApplyColorThemeDisp( ColorInfo* pColorInfoArr, int nColorTheme, const ColorInfo* pCustomColorInfoArr, const bool* pbTypeInitDisp );

@@ -1580,24 +1580,24 @@ void CShareData_IO::ShareData_IO_Type_One( CDataProfile& cProfile, int nType, co
 			auto_sprintf( szKeyName, LTEXT("RxKey[%03d]"), j );
 			if( cProfile.IsReadingMode() )
 			{
-				types.m_RegexKeywordArr[j].m_nColorIndex = COLORIDX_REGEX1;
+				types.m_RegexKeywordArr[j].m_colorInfoIndex = COLORIDX_REGEX1;
 				if( cProfile.IOProfileData( pszSecName, szKeyName, MakeStringBufferW(szKeyData)) )
 				{
 					p = wcschr(szKeyData, LTEXT(','));
 					if( p )
 					{
 						*p = LTEXT('\0');
-						types.m_RegexKeywordArr[j].m_nColorIndex = GetColorIndexByName(to_wchar(szKeyData));	//@@@ 2002.04.30
-						if( types.m_RegexKeywordArr[j].m_nColorIndex == -1 )	//名前でない
-							types.m_RegexKeywordArr[j].m_nColorIndex = _wtoi(szKeyData);
+						types.m_RegexKeywordArr[j].m_colorInfoIndex = GetColorIndexByName(to_wchar(szKeyData));	//@@@ 2002.04.30
+						if( types.m_RegexKeywordArr[j].m_colorInfoIndex == -1 )	//名前でない
+							types.m_RegexKeywordArr[j].m_colorInfoIndex = _wtoi(szKeyData);
 						p++;
 						if( 0 < nKeywordSize - nPos - 1 ){
 							wcscpyn(&pKeyword[nPos], p, nKeywordSize - nPos - 1 );
 						}
-						if( types.m_RegexKeywordArr[j].m_nColorIndex < 0
-						 || types.m_RegexKeywordArr[j].m_nColorIndex >= COLORIDX_LAST )
+						if( types.m_RegexKeywordArr[j].m_colorInfoIndex < 0
+						 || types.m_RegexKeywordArr[j].m_colorInfoIndex >= COLORIDX_LAST )
 						{
-							types.m_RegexKeywordArr[j].m_nColorIndex = COLORIDX_REGEX1;
+							types.m_RegexKeywordArr[j].m_colorInfoIndex = COLORIDX_REGEX1;
 						}
 						if( pKeyword[nPos] ){
 							nPos += auto_strlen(&pKeyword[nPos]) + 1;
@@ -1612,7 +1612,7 @@ void CShareData_IO::ShareData_IO_Type_One( CDataProfile& cProfile, int nType, co
 			else if(pKeyword[nPos])
 			{
 				auto_sprintf( szKeyData, LTEXT("%ls,%ls"),
-					GetColorNameByIndex( types.m_RegexKeywordArr[j].m_nColorIndex ),
+					GetColorNameByIndex( types.m_RegexKeywordArr[j].m_colorInfoIndex ),
 					&pKeyword[nPos]);
 				cProfile.IOProfileData( pszSecName, szKeyName, MakeStringBufferW(szKeyData) );
 				nPos += auto_strlen(&pKeyword[nPos]) + 1;
@@ -2011,8 +2011,8 @@ void CShareData_IO::IO_ColorSet( CDataProfile* pcProfile, const WCHAR* pszSecNam
 				scan_ints( szKeyData, pszForm, buf);
 				pColorInfoArr[j].m_bDisp      = (buf[0]!=0);
 				pColorInfoArr[j].m_bBoldFont  = (buf[1]!=0);
-				pColorInfoArr[j].m_colTEXT    = buf[2];
-				pColorInfoArr[j].m_colBACK    = buf[3];
+				pColorInfoArr[j].m_textColor  = buf[2];
+				pColorInfoArr[j].m_backColor  = buf[3];
 				pColorInfoArr[j].m_bUnderLine = (buf[4]!=0);
 			}
 			else{
@@ -2020,7 +2020,7 @@ void CShareData_IO::IO_ColorSet( CDataProfile* pcProfile, const WCHAR* pszSecNam
 				// sakura Ver1.5.13.1 以前のiniファイルを読んだときにキャレットがテキスト背景色と同じになると
 				// ちょっと困るのでキャレット色が読めないときはキャレット色をテキスト色と同じにする
 				if( COLORIDX_CARET == j )
-					pColorInfoArr[j].m_colTEXT = pColorInfoArr[COLORIDX_TEXT].m_colTEXT;
+					pColorInfoArr[j].m_textColor = pColorInfoArr[COLORIDX_TEXT].m_textColor;
 			}
 			// 2006.12.18 ryoji
 			// 矛盾設定があれば修復する
@@ -2036,8 +2036,8 @@ void CShareData_IO::IO_ColorSet( CDataProfile* pcProfile, const WCHAR* pszSecNam
 			auto_sprintf( szKeyData, pszForm,
 				pColorInfoArr[j].m_bDisp?1:0,
 				pColorInfoArr[j].m_bBoldFont?1:0,
-				pColorInfoArr[j].m_colTEXT,
-				pColorInfoArr[j].m_colBACK,
+				pColorInfoArr[j].m_textColor,
+				pColorInfoArr[j].m_backColor,
 				pColorInfoArr[j].m_bUnderLine?1:0
 			);
 			pcProfile->IOProfileData( pszSecName, szKeyName, MakeStringBufferW(szKeyData) );

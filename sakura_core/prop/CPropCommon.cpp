@@ -145,7 +145,7 @@ CPropCommon::CPropCommon()
 	m_hwndThis  = NULL;		/* このダイアログのハンドル */
 	m_nPageNum = ID_PAGENUM_GENERAL;
 	m_nKeywordSet1 = -1;
-	m_nCurrentColorIdx = 0;	// 2026.11.18 カラーページ
+	m_selectedColorInfoIndex = 0;	// 2026.11.18 カラーページ
 	for( int i = 0; i < _countof(m_dwColorCustColors); i++ ){
 		m_dwColorCustColors[i] = RGB( 0xff, 0xff, 0xff );
 	}

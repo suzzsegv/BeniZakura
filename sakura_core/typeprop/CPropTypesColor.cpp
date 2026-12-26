@@ -54,9 +54,9 @@ struct {
  *	@return	true: 変更してよい / false: 変更できない
  */
 bool CPropTypesColor::CanEditColor(
-	void*			pParam,		//!< [in] 未使用
-	int				nColorIdx,	//!< [in] 色の項目 (EColorIndexType)
-	EColorListEdit	eEdit		//!< [in] 変更する値
+	void*			pParam,			//!< [in] 未使用
+	int				colorInfoIndex,	//!< [in] 色の設定の配列の添字
+	EColorListEdit	eEdit			//!< [in] 変更する値
 )
 {
 	switch( eEdit ){
@@ -113,7 +113,7 @@ INT_PTR CPropTypesColor::DispatchEvent(
 			switch( wNotifyCode ){
 			case LBN_SELCHANGE:
 				nIndex = List_GetCurSel( hwndListColor );
-				m_nCurrentColorType = nIndex;		/* 現在選択されている色タイプ */
+				m_selectedColorInfoIndex = nIndex;	/* 一覧で選択中の色の項目 */
 
 				{
 					// 各種コントロールの有効／無効を切り替える	// 2006.12.18 ryoji フラグ利用で簡素化
@@ -124,7 +124,7 @@ INT_PTR CPropTypesColor::DispatchEvent(
 				}
 
 				/* 色分け/表示 をする */
-				if( m_Types.m_ColorInfoArr[m_nCurrentColorType].m_bDisp ){
+				if( m_Types.m_ColorInfoArr[m_selectedColorInfoIndex].m_bDisp ){
 					::CheckDlgButton( hwndDlg, IDC_CHECK_DISP, TRUE );
 				}else{
 					::CheckDlgButton( hwndDlg, IDC_CHECK_DISP, FALSE );
@@ -138,12 +138,12 @@ INT_PTR CPropTypesColor::DispatchEvent(
 			switch( wID ){
 			case IDC_CHECK_DISP:	/* 色分け/表示 をする */
 				if( ::IsDlgButtonChecked( hwndDlg, IDC_CHECK_DISP ) ){
-					m_Types.m_ColorInfoArr[m_nCurrentColorType].m_bDisp = true;
+					m_Types.m_ColorInfoArr[m_selectedColorInfoIndex].m_bDisp = true;
 				}else{
-					m_Types.m_ColorInfoArr[m_nCurrentColorType].m_bDisp = false;
+					m_Types.m_ColorInfoArr[m_selectedColorInfoIndex].m_bDisp = false;
 				}
-				/* 現在選択されている色タイプ */
-				List_SetCurSel( hwndListColor, m_nCurrentColorType );
+				/* 一覧で選択中の色の項目 */
+				List_SetCurSel( hwndListColor, m_selectedColorInfoIndex );
 				m_Types.m_nRegexKeyMagicNumber++;	//Need Compile	//@@@ 2001.11.17 add MIK 正規表現キーワードのため
 				::InvalidateRect( hwndListColor, NULL, TRUE );
 				return TRUE;
@@ -304,7 +304,7 @@ void CPropTypesColor::SetData( HWND hwndDlg )
 	int		i;
 	int		nItem;
 
-	m_nCurrentColorType = 0;	/* 現在選択されている色タイプ */
+	m_selectedColorInfoIndex = 0;	/* 一覧で選択中の色の項目 */
 
 	/* ユーザーがエディット コントロールに入力できるテキストの長さを制限する */	//@@@ 2002.09.22 YAZAKI
 	EditCtl_LimitText( ::GetDlgItem( hwndDlg, IDC_EDIT_LINECOMMENT )		, COMMENT_DELIMITER_BUFFERSIZE - 1 );
@@ -383,8 +383,8 @@ void CPropTypesColor::SetData( HWND hwndDlg )
 		nItem = ::List_AddString( hwndWork, m_Types.m_ColorInfoArr[i].m_szName );
 		List_SetItemData( hwndWork, nItem, &m_Types.m_ColorInfoArr[i] );
 	}
-	/* 現在選択されている色タイプ */
-	List_SetCurSel( hwndWork, m_nCurrentColorType );
+	/* 一覧で選択中の色の項目 */
+	List_SetCurSel( hwndWork, m_selectedColorInfoIndex );
 	::SendMessageCmd( hwndDlg, WM_COMMAND, MAKELONG( IDC_LIST_COLORS, LBN_SELCHANGE ), (LPARAM)hwndWork );
 
 	// from here 2005.11.30 Moca 指定位置縦線の設定

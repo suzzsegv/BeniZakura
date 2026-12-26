@@ -543,7 +543,7 @@ bool CImpExpRegex::Import( const wstring& sFileName, wstring& sErrMsg )
 				if( k != -1 )	/* 3文字カラー名からインデックス番号に変換 */
 				{
 					if( 0 < MAX_REGEX_KEYWORDLISTLEN - keywordPos - 1 ){
-						regexKeyArr[count].m_nColorIndex = k;
+						regexKeyArr[count].m_colorInfoIndex = k;
 						wcsncpy_s(&pKeyword[keywordPos], t_min<int>(MAX_REGEX_KEYWORDLEN, MAX_REGEX_KEYWORDLISTLEN - keywordPos - 1), p, _TRUNCATE);
 						count++;
 						keywordPos += auto_strlen(&pKeyword[keywordPos]) + 1;
@@ -587,7 +587,7 @@ bool CImpExpRegex::Export( const wstring& sFileName, wstring& sErrMsg )
 	{
 		if( regex[0] == L'\0' ) break;
 		
-		const WCHAR* name  = GetColorNameByIndex(m_Types.m_RegexKeywordArr[i].m_nColorIndex);
+		const WCHAR* name  = GetColorNameByIndex(m_Types.m_RegexKeywordArr[i].m_colorInfoIndex);
 		out.WriteF( L"RxKey[%03d]=%ts,%ls\n", i, name, regex);
 
 		for(; *regex != '\0'; regex++ ){}

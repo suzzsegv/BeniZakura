@@ -1791,7 +1791,7 @@ LRESULT CTabWnd::OnDrawItem( HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam 
 		}
 
 		// アクティブタブは、ルーラーと同じ背景色・文字色で描画する
-		const ColorInfo& cTabColor = CEditDoc::GetInstance(0)->m_cDocType.GetDocumentAttribute().m_ColorInfoArr[COLORIDX_RULER];
+		const ColorInfo& rActiveTabColorInfo = CEditDoc::GetInstance(0)->m_cDocType.GetDocumentAttribute().m_ColorInfoArr[COLORIDX_RULER];
 		if( bSelected ){
 			RECT rcSelBk = lpdis->rcItem;
 			if( IsVisualStyle() || CDarkMode::IsEnabled() ){
@@ -1803,7 +1803,7 @@ LRESULT CTabWnd::OnDrawItem( HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam 
 					rcSelBk.right -= GetRightEdgeTabInset();
 				}
 			}
-			HBRUSH hBrush = ::CreateSolidBrush( cTabColor.m_colBACK );
+			HBRUSH hBrush = ::CreateSolidBrush( rActiveTabColorInfo.m_backColor );
 			::FillRect( gr, &rcSelBk, hBrush );
 			::DeleteObject( hBrush );
 		}
@@ -1828,7 +1828,7 @@ LRESULT CTabWnd::OnDrawItem( HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam 
 		// テキスト描画
 		COLORREF clrText;
 		// 2026.11.21 非アクティブのタブの文字は、無効なコントロールの文字と同じ灰色にする
-		clrText = bSelected ? cTabColor.m_colTEXT : CDarkMode::GetUiColor(COLOR_GRAYTEXT);
+		clrText = bSelected ? rActiveTabColorInfo.m_textColor : CDarkMode::GetUiColor(COLOR_GRAYTEXT);
 		gr.PushTextForeColor( clrText );
 		gr.SetTextBackTransparent(true);
 		RECT rcText = rcItem;
@@ -1843,7 +1843,7 @@ LRESULT CTabWnd::OnDrawItem( HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam 
 
 		// タブを閉じるボタンを描画
 		if( m_pShareData->m_Common.m_sTabBar.m_bDispTabClose ){
-			DrawTabCloseBtn( gr, &rcItem, bSelected, bSelected ? cTabColor.m_colTEXT : CDarkMode::GetUiColor(COLOR_GRAYTEXT) );	// 2026.11.21 非アクティブのタブは文字と同じ灰色
+			DrawTabCloseBtn( gr, &rcItem, bSelected, bSelected ? rActiveTabColorInfo.m_textColor : CDarkMode::GetUiColor(COLOR_GRAYTEXT) );	// 2026.11.21 非アクティブのタブは文字と同じ灰色
 		}
 
 		// Vista以降ではオーナードロータブに自動で3D枠が描画されてしまうため、

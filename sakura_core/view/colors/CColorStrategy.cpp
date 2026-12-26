@@ -257,14 +257,21 @@ CColorStrategyPool::~CColorStrategyPool()
 	m_vStrategies.clear();
 }
 
-CColorStrategy*	CColorStrategyPool::GetStrategyByColor(EColorIndexType eColor) const
+/*!
+ * CColorStrategyPool::GetStrategyByColor - 指定した色を付ける、色分けの処理を返す
+ *
+ *	@return 色分けの処理。該当するものがない場合は NULL
+ */
+CColorStrategy*	CColorStrategyPool::GetStrategyByColor(
+	EColorIndexType colorIndex	//!< [in] 検索する色
+) const
 {
-	if( COLORIDX_SEARCH <= eColor && eColor <= COLORIDX_SEARCHTAIL ){
+	if( COLORIDX_SEARCH <= colorIndex && colorIndex <= COLORIDX_SEARCHTAIL ){
 		return m_pcFoundStrategy;
 	}
 	int size = (int)m_vStrategies.size();
 	for(int i = 0; i < size; i++ ){
-		if(m_vStrategies[i]->GetStrategyColor()==eColor){
+		if(m_vStrategies[i]->GetStrategyColor()==colorIndex){
 			return m_vStrategies[i];
 		}
 	}

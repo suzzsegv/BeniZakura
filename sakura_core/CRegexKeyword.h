@@ -32,7 +32,7 @@ struct STypeConfig;
 
 //@@@ 2001.11.17 add start MIK
 struct RegexKeywordInfo {
-	int	m_nColorIndex;		//色指定番号
+	int	m_colorInfoIndex;	//色の設定の配列の添字
 };
 //@@@ 2001.11.17 add end MIK
 

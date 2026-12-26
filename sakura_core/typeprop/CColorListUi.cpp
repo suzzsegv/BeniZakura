@@ -84,14 +84,14 @@ void CColorListUi::Attach(
  *	@return	true: 変更してよい / false: 変更できない
  */
 bool CColorListUi::CanEdit(
-	int				nColorIdx,	//!< [in] 色の項目 (EColorIndexType)
-	EColorListEdit	eEdit		//!< [in] 変更する値
+	int				colorInfoIndex,	//!< [in] 色の設定の配列の添字
+	EColorListEdit	eEdit			//!< [in] 変更する値
 ) const
 {
 	if( m_pfnCanEdit == NULL ){
 		return true;
 	}
-	return m_pfnCanEdit( m_pParam, nColorIdx, eEdit );
+	return m_pfnCanEdit( m_pParam, colorInfoIndex, eEdit );
 }
 
 /*!
@@ -156,8 +156,8 @@ void CColorListUi::OnMouse(
 	if( pColorInfo == NULL ){
 		return;
 	}
-	const int nColorIdx = pColorInfo->m_nColorIdx;
-	const unsigned int fAttribute = g_ColorAttributeArr[nColorIdx].fAttribute;
+	const int colorInfoIndex = pColorInfo->m_colorInfoIndex;
+	const unsigned int fAttribute = g_ColorAttributeArr[colorInfoIndex].fAttribute;
 	HWND hwndDlg = ::GetParent( hwnd );
 
 	switch( uMsg ){
@@ -166,7 +166,7 @@ void CColorListUi::OnMouse(
 			List_SetCurSel( hwnd, nIndex );
 			::SendMessageCmd( hwndDlg, WM_COMMAND, MAKELONG( IDC_LIST_COLORS, LBN_SELCHANGE ), (LPARAM)hwnd );
 			/* 下線 */
-			if( 0 == (fAttribute & COLOR_ATTRIB_NO_UNDERLINE) && CanEdit( nColorIdx, COLORLIST_EDIT_UNDERLINE ) ){
+			if( 0 == (fAttribute & COLOR_ATTRIB_NO_UNDERLINE) && CanEdit( colorInfoIndex, COLORLIST_EDIT_UNDERLINE ) ){
 				pColorInfo->m_bUnderLine = !pColorInfo->m_bUnderLine;
 				::CheckDlgButton( hwndDlg, IDC_CHECK_UNDERLINE, pColorInfo->m_bUnderLine ? BST_CHECKED : BST_UNCHECKED );
 				::InvalidateRect( hwnd, &rcItem, TRUE );
@@ -177,7 +177,7 @@ void CColorListUi::OnMouse(
 	case WM_LBUTTONDBLCLK:
 		if( 18 <= xPos && xPos <= rcItem.right - 29 ){	// 2009.02.22 ryoji 有効範囲の制限追加
 			/* 太字で表示 */
-			if( 0 == (fAttribute & COLOR_ATTRIB_NO_BOLD) && CanEdit( nColorIdx, COLORLIST_EDIT_BOLD ) ){
+			if( 0 == (fAttribute & COLOR_ATTRIB_NO_BOLD) && CanEdit( colorInfoIndex, COLORLIST_EDIT_BOLD ) ){
 				pColorInfo->m_bBoldFont = !pColorInfo->m_bBoldFont;
 				::CheckDlgButton( hwndDlg, IDC_CHECK_BOLD, pColorInfo->m_bBoldFont ? BST_CHECKED : BST_UNCHECKED );
 				::InvalidateRect( hwnd, &rcItem, TRUE );
@@ -188,7 +188,7 @@ void CColorListUi::OnMouse(
 	case WM_LBUTTONUP:
 		/* 色分け/表示 する */
 		if( 2 <= xPos && xPos <= 16 ){
-			if( 0 == (fAttribute & COLOR_ATTRIB_FORCE_DISP) && CanEdit( nColorIdx, COLORLIST_EDIT_DISP ) ){
+			if( 0 == (fAttribute & COLOR_ATTRIB_FORCE_DISP) && CanEdit( colorInfoIndex, COLORLIST_EDIT_DISP ) ){
 				pColorInfo->m_bDisp = !pColorInfo->m_bDisp;
 				if( List_GetCurSel( hwnd ) == nIndex ){
 					::CheckDlgButton( hwndDlg, IDC_CHECK_DISP, pColorInfo->m_bDisp ? BST_CHECKED : BST_UNCHECKED );
@@ -198,9 +198,9 @@ void CColorListUi::OnMouse(
 		}else
 		/* 前景色見本 矩形 */
 		if( rcItem.right - 27 <= xPos && xPos <= rcItem.right - 27 + 12 ){
-			if( 0 == (fAttribute & COLOR_ATTRIB_NO_TEXT) && CanEdit( nColorIdx, COLORLIST_EDIT_TEXT ) ){
+			if( 0 == (fAttribute & COLOR_ATTRIB_NO_TEXT) && CanEdit( colorInfoIndex, COLORLIST_EDIT_TEXT ) ){
 				/* 色選択ダイアログ */
-				if( SelectColor( hwnd, &pColorInfo->m_colTEXT, m_pCustColors ) ){
+				if( SelectColor( hwnd, &pColorInfo->m_textColor, m_pCustColors ) ){
 					::InvalidateRect( hwnd, &rcItem, TRUE );
 					::InvalidateRect( ::GetDlgItem( hwndDlg, IDC_BUTTON_TEXTCOLOR ), NULL, TRUE );
 				}
@@ -208,9 +208,9 @@ void CColorListUi::OnMouse(
 		}else
 		/* 背景色見本 矩形 */
 		if( rcItem.right - 13 <= xPos && xPos <= rcItem.right - 13 + 12 ){
-			if( 0 == (fAttribute & COLOR_ATTRIB_NO_BACK) && CanEdit( nColorIdx, COLORLIST_EDIT_BACK ) ){
+			if( 0 == (fAttribute & COLOR_ATTRIB_NO_BACK) && CanEdit( colorInfoIndex, COLORLIST_EDIT_BACK ) ){
 				/* 色選択ダイアログ */
-				if( SelectColor( hwnd, &pColorInfo->m_colBACK, m_pCustColors ) ){
+				if( SelectColor( hwnd, &pColorInfo->m_backColor, m_pCustColors ) ){
 					::InvalidateRect( hwnd, &rcItem, TRUE );
 					::InvalidateRect( ::GetDlgItem( hwndDlg, IDC_BUTTON_BACKCOLOR ), NULL, TRUE );
 				}
@@ -287,7 +287,7 @@ void CColorListUi::DrawItem(
 	rc1.top += 3;
 	rc1.right = rc1.left + 12;
 	rc1.bottom = rc1.top + 12;
-	if( pColorInfo->m_bDisp && CanEdit( pColorInfo->m_nColorIdx, COLORLIST_SHOW_DISP ) ){	/* 色分け/表示する */
+	if( pColorInfo->m_bDisp && CanEdit( pColorInfo->m_colorInfoIndex, COLORLIST_SHOW_DISP ) ){	/* 色分け/表示する */
 		// 2006.04.26 ryoji テキスト色を使う（「ハイコントラスト黒」のような設定でも見えるように）
 		gr.SetPen( CDarkMode::GetUiColor( COLOR_WINDOWTEXT ) );
 
@@ -300,7 +300,7 @@ void CColorListUi::DrawItem(
 		}
 	}
 
-	if ( 0 == (g_ColorAttributeArr[pColorInfo->m_nColorIdx].fAttribute & COLOR_ATTRIB_NO_BACK) )	// 2006.12.18 ryoji フラグ利用で簡素化
+	if ( 0 == (g_ColorAttributeArr[pColorInfo->m_colorInfoIndex].fAttribute & COLOR_ATTRIB_NO_BACK) )	// 2006.12.18 ryoji フラグ利用で簡素化
 	{
 		/* 背景色 見本矩形 */
 		rc1 = pDis->rcItem;
@@ -309,12 +309,12 @@ void CColorListUi::DrawItem(
 		rc1.right = rc1.left + 12;
 		rc1.bottom -= 2;
 
-		gr.SetBrushColor( pColorInfo->m_colBACK );
+		gr.SetBrushColor( pColorInfo->m_backColor );
 		gr.SetPen( cRim );
 		::RoundRect( pDis->hDC, rc1.left, rc1.top, rc1.right, rc1.bottom , 3, 3 );
 	}
 
-	if( 0 == (g_ColorAttributeArr[pColorInfo->m_nColorIdx].fAttribute & COLOR_ATTRIB_NO_TEXT) )
+	if( 0 == (g_ColorAttributeArr[pColorInfo->m_colorInfoIndex].fAttribute & COLOR_ATTRIB_NO_TEXT) )
 	{
 		/* 前景色 見本矩形 */
 		rc1 = pDis->rcItem;
@@ -322,7 +322,7 @@ void CColorListUi::DrawItem(
 		rc1.top += 2;
 		rc1.right = rc1.left + 12;
 		rc1.bottom -= 2;
-		gr.SetBrushColor( pColorInfo->m_colTEXT );
+		gr.SetBrushColor( pColorInfo->m_textColor );
 		gr.SetPen( cRim );
 		::RoundRect( pDis->hDC, rc1.left, rc1.top, rc1.right, rc1.bottom , 3, 3 );
 	}

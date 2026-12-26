@@ -593,10 +593,10 @@ void CCaret::ShowEditCaret()
 	}
 
 	//	キャレット色の取得
-	const ColorInfo* ColorInfoArr = pTypes->m_ColorInfoArr;
-	int caretColorInfoIndex = ( ColorInfoArr[COLORIDX_CARET_IME].m_bDisp && m_pEditView->IsImeON() )? COLORIDX_CARET_IME: COLORIDX_CARET;
-	COLORREF caretColor = ColorInfoArr[caretColorInfoIndex].m_colTEXT;
-	COLORREF caretBackColor = ColorInfoArr[COLORIDX_TEXT].m_colBACK;
+	const ColorInfo* pColorInfoArr = pTypes->m_ColorInfoArr;
+	int caretColorInfoIndex = ( pColorInfoArr[COLORIDX_CARET_IME].m_bDisp && m_pEditView->IsImeON() )? COLORIDX_CARET_IME: COLORIDX_CARET;
+	COLORREF caretColor = pColorInfoArr[caretColorInfoIndex].m_textColor;
+	COLORREF caretBackColor = pColorInfoArr[COLORIDX_TEXT].m_backColor;
 
 	if( !ExistCaretFocus() ){
 		/* キャレットがなかった場合 */

@@ -133,7 +133,7 @@ public:
 	// カラーページ用データ	// 2026.11.18
 	CColorListUi	m_cColorListUi;							//!< 色設定の一覧の描画・操作
 	ColorInfo		m_PresetColorInfoArr[COLORIDX_LAST];	//!< 表示中のプリセットの配色 (プリセット選択中に一覧に表示する)
-	int				m_nCurrentColorIdx;						//!< 一覧で選択中の色の項目
+	int				m_selectedColorInfoIndex;				//!< 一覧で選択中の色の項目
 	DWORD			m_dwColorCustColors[16];				//!< 色選択ダイアログのカスタムパレット
 
 protected:
@@ -349,7 +349,7 @@ private:
 	void CopyFromPreset( HWND hwndDlg );
 	void Import( HWND hwndDlg );
 	void Export( HWND hwndDlg );
-	static bool CanEditColor( void* pParam, int nColorIdx, EColorListEdit eEdit );
+	static bool CanEditColor( void* pParam, int colorInfoIndex, EColorListEdit eEdit );
 };
 
 //==============================================================

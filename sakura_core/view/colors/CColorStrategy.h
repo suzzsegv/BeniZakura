@@ -34,32 +34,50 @@ class	CEditView;
 bool _IsPosKeywordHead(const CStringRef& cStr, int nPos);
 
 
-//! 正規表現キーワードのEColorIndexType値を作る関数
-inline EColorIndexType ToColorIndexType_RegularExpression(const int nRegexColorIndex)
+/*!
+ * ToColorIndexType_RegularExpression - 色の設定の配列の添字を、正規表現キーワードの色に変換する
+ *
+ *	@return 正規表現キーワードの色 (COLORIDX_REGEX_FIRST 以降の値)
+ */
+inline EColorIndexType ToColorIndexType_RegularExpression(
+	const int colorInfoIndex	//!< [in] 色の設定の配列の添字
+)
 {
-	return (EColorIndexType)(COLORIDX_REGEX_FIRST + nRegexColorIndex);
+	return (EColorIndexType)(COLORIDX_REGEX_FIRST + colorInfoIndex);
 }
 
-//! 正規表現キーワードのEColorIndexType値を色番号に戻す関数
-inline int ToColorInfoArrIndex_RegularExpression(const EColorIndexType eRegexColorIndex)
+/*!
+ * ToColorInfoArrIndex_RegularExpression - 正規表現キーワードの色を、色の設定の配列の添字に戻す
+ *
+ *	@return 色の設定の配列の添字
+ */
+inline int ToColorInfoArrIndex_RegularExpression(
+	const EColorIndexType colorIndex	//!< [in] 正規表現キーワードの色
+)
 {
-	return eRegexColorIndex - COLORIDX_REGEX_FIRST;
+	return colorIndex - COLORIDX_REGEX_FIRST;
 }
 
-/*! 色定数を色番号に変換する関数
-
-	@date 2013.05.08 novice 範囲外のときはテキストを選択する
-*/
-inline int ToColorInfoArrIndex(const EColorIndexType eColorIndex)
+/*!
+ * ToColorInfoArrIndex - 色の種類の番号を、色の設定の配列の添字に変換する
+ *
+ * ブロックコメントや正規表現キーワードの色など、配列に同じ番号の要素がない色は、対応する要素の添字にする。
+ * 対応する要素がない場合は、通常のテキストの添字 (COLORIDX_TEXT) を返す
+ *
+ *	@return 色の設定の配列の添字
+ */
+inline int ToColorInfoArrIndex(
+	const EColorIndexType colorIndex	//!< [in] 色の種類の番号
+)
 {
-	if( eColorIndex>=0 && eColorIndex<COLORIDX_LAST )
-		return eColorIndex;
-	else if( eColorIndex == COLORIDX_COMMENT_CPP_IF1 )
+	if( colorIndex>=0 && colorIndex<COLORIDX_LAST )
+		return colorIndex;
+	else if( colorIndex == COLORIDX_COMMENT_CPP_IF1 )
 		return COLORIDX_COMMENT2;
-	else if( eColorIndex & COLORIDX_BLOCK_BIT )
+	else if( colorIndex & COLORIDX_BLOCK_BIT )
 		return COLORIDX_COMMENT;
-	else if( eColorIndex & COLORIDX_REGEX_BIT )
-		return ToColorInfoArrIndex_RegularExpression( eColorIndex );
+	else if( colorIndex & COLORIDX_REGEX_BIT )
+		return ToColorInfoArrIndex_RegularExpression( colorIndex );
 
 	assert(0); // ここには来ない
 	return COLORIDX_TEXT;
@@ -194,7 +212,7 @@ public:
 	//取得
 	CColorStrategy*	GetStrategy(int nIndex) const{ return m_vStrategies[nIndex]; }
 	int				GetStrategyCount() const{ return (int)m_vStrategies.size(); }
-	CColorStrategy*	GetStrategyByColor(EColorIndexType eColor) const;
+	CColorStrategy*	GetStrategyByColor(EColorIndexType colorIndex) const;
 
 	//特定取得
 	CColor_Found*   GetFoundStrategy() const{ return m_pcFoundStrategy; }

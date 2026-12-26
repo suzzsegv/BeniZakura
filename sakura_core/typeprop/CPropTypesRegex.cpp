@@ -461,7 +461,7 @@ INT_PTR CPropTypesRegex::DispatchEvent(
 						if ( 0 == (g_ColorAttributeArr[i].fAttribute & COLOR_ATTRIB_NO_TEXT) &&
 							0 == (g_ColorAttributeArr[i].fAttribute & COLOR_ATTRIB_NO_BACK) )	// 2006.12.18 ryoji フラグ利用で簡素化
 						{
-							if( m_Types.m_ColorInfoArr[i].m_nColorIdx == COLORIDX_REGEX1 )
+							if( m_Types.m_ColorInfoArr[i].m_colorInfoIndex == COLORIDX_REGEX1 )
 							{
 								Combo_SetCurSel( hwndCombo, j );	/* コンボボックスのデフォルト選択 */
 								break;
@@ -522,7 +522,7 @@ void CPropTypesRegex::SetData( HWND hwndDlg )
 			0 == (g_ColorAttributeArr[i].fAttribute & COLOR_ATTRIB_NO_BACK) )	// 2006.12.18 ryoji フラグ利用で簡素化
 		{
 			j = Combo_AddString( hwndWork, m_Types.m_ColorInfoArr[i].m_szName );
-			if( m_Types.m_ColorInfoArr[i].m_nColorIdx == COLORIDX_REGEX1 )
+			if( m_Types.m_ColorInfoArr[i].m_colorInfoIndex == COLORIDX_REGEX1 )
 				Combo_SetCurSel( hwndWork, j );	/* コンボボックスのデフォルト選択 */
 		}
 	}
@@ -561,12 +561,12 @@ void CPropTypesRegex::SetDataKeywordList( HWND hwndDlg )
 		lvi.pszText  = const_cast<WCHAR*>(to_wchar(pKeyword));
 		lvi.iItem    = i;
 		lvi.iSubItem = 0;
-		lvi.lParam   = 0; //m_Types.m_RegexKeywordArr[i].m_nColorIndex;
+		lvi.lParam   = 0; //m_Types.m_RegexKeywordArr[i].m_colorInfoIndex;
 		ListView_InsertItem( hwndWork, &lvi );
 		lvi.mask     = LVIF_TEXT;
 		lvi.iItem    = i;
 		lvi.iSubItem = 1;
-		lvi.pszText  = m_Types.m_ColorInfoArr[m_Types.m_RegexKeywordArr[i].m_nColorIndex].m_szName;
+		lvi.pszText  = m_Types.m_ColorInfoArr[m_Types.m_RegexKeywordArr[i].m_colorInfoIndex].m_szName;
 		ListView_SetItem( hwndWork, &lvi );
 		for(; *pKeyword != '\0'; pKeyword++){}
 		pKeyword++;
@@ -613,12 +613,12 @@ int CPropTypesRegex::GetData( HWND hwndDlg )
 				wcsncpy_s(pKeyword, pKeywordLast - pKeyword, &szKeyWord[0], _TRUNCATE);
 			}
 			//色指定文字列を番号に変換する
-			m_Types.m_RegexKeywordArr[i].m_nColorIndex = COLORIDX_REGEX1;
+			m_Types.m_RegexKeywordArr[i].m_colorInfoIndex = COLORIDX_REGEX1;
 			for(j = 0; j < COLORIDX_LAST; j++)
 			{
 				if(wcscmp(m_Types.m_ColorInfoArr[j].m_szName, szColorIndex) == 0)
 				{
-					m_Types.m_RegexKeywordArr[i].m_nColorIndex = j;
+					m_Types.m_RegexKeywordArr[i].m_colorInfoIndex = j;
 					break;
 				}
 			}
@@ -629,7 +629,7 @@ int CPropTypesRegex::GetData( HWND hwndDlg )
 		}
 		else	//未登録部分はクリアする
 		{
-			m_Types.m_RegexKeywordArr[i].m_nColorIndex = COLORIDX_REGEX1;
+			m_Types.m_RegexKeywordArr[i].m_colorInfoIndex = COLORIDX_REGEX1;
 		}
 	}
 	*pKeyword = L'\0'; // 番兵

@@ -134,7 +134,7 @@ BOOL CRegexKeyword::RegexKeyInit( void )
 		m_sInfo[i].pBregexp = NULL;
 #ifdef USE_PARENT
 #else
-		m_sInfo[i].sRegexKey.m_nColorIndex = COLORIDX_REGEX1;
+		m_sInfo[i].sRegexKey.m_colorInfoIndex = COLORIDX_REGEX1;
 #endif
 	}
 #ifdef USE_PARENT
@@ -232,7 +232,7 @@ BOOL CRegexKeyword::RegexKeyCompile( void )
 		if( pKeyword[0] == L'\0' ) break;
 #ifdef USE_PARENT
 #else
-		m_sInfo[i].sRegexKey.m_nColorIndex = m_pTypes->m_RegexKeywordArr[i].m_nColorIndex;
+		m_sInfo[i].sRegexKey.m_colorInfoIndex = m_pTypes->m_RegexKeywordArr[i].m_colorInfoIndex;
 #endif
 		m_nRegexKeyCount++;
 		for(; *pKeyword != '\0'; pKeyword++ ){}
@@ -284,11 +284,11 @@ BOOL CRegexKeyword::RegexKeyCompile( void )
 					m_sInfo[i].nHead = 0;
 				}
 
-				if( COLORIDX_REGEX1  <= rp->m_nColorIndex
-				 && COLORIDX_REGEX10 >= rp->m_nColorIndex )
+				if( COLORIDX_REGEX1  <= rp->m_colorInfoIndex
+				 && COLORIDX_REGEX10 >= rp->m_colorInfoIndex )
 				{
 					//色指定でチェックが入ってなければ検索しなくてもよい
-					if( m_pTypes->m_ColorInfoArr[rp->m_nColorIndex].m_bDisp )
+					if( m_pTypes->m_ColorInfoArr[rp->m_colorInfoIndex].m_bDisp )
 					{
 						m_sInfo[i].nFlag = RK_EMPTY;
 					}
@@ -408,9 +408,9 @@ BOOL CRegexKeyword::RegexIsKeyword(
 			{
 				*nMatchLen   = m_sInfo[i].nLength;
 #ifdef USE_PARENT
-				*pMatchedColorInfoIndex = m_pTypes->m_RegexKeywordArr[i].m_nColorIndex;
+				*pMatchedColorInfoIndex = m_pTypes->m_RegexKeywordArr[i].m_colorInfoIndex;
 #else
-				*pMatchedColorInfoIndex = m_sInfo[i].sRegexKey.m_nColorIndex;
+				*pMatchedColorInfoIndex = m_sInfo[i].sRegexKey.m_colorInfoIndex;
 #endif
 				return TRUE;  /* マッチした */
 			}
@@ -440,9 +440,9 @@ BOOL CRegexKeyword::RegexIsKeyword(
 						{
 							*nMatchLen   = m_sInfo[i].nLength;
 #ifdef USE_PARENT
-							*pMatchedColorInfoIndex = m_pTypes->m_RegexKeywordArr[i].m_nColorIndex;
+							*pMatchedColorInfoIndex = m_pTypes->m_RegexKeywordArr[i].m_colorInfoIndex;
 #else
-							*pMatchedColorInfoIndex = m_sInfo[i].sRegexKey.m_nColorIndex;
+							*pMatchedColorInfoIndex = m_sInfo[i].sRegexKey.m_colorInfoIndex;
 #endif
 							return TRUE;  /* マッチした */
 						}

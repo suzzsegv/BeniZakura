@@ -102,7 +102,7 @@ INT_PTR CPropColor::DispatchEvent(
 			if( hwndCtl == hwndList && wNotifyCode == LBN_SELCHANGE ){
 				const int nIndex = List_GetCurSel( hwndList );
 				if( 0 <= nIndex && nIndex < COLORIDX_LAST ){
-					m_nCurrentColorIdx = nIndex;
+					m_selectedColorInfoIndex = nIndex;
 				}
 				UpdateControls( hwndDlg );
 				return TRUE;
@@ -140,28 +140,28 @@ INT_PTR CPropColor::DispatchEvent(
 			}
 
 			ColorInfo* pColorInfoArr = GetDispColorInfoArr();
-			ColorInfo& cColorInfo = pColorInfoArr[m_nCurrentColorIdx];
+			ColorInfo& rColorInfo = pColorInfoArr[m_selectedColorInfoIndex];
 			switch( wID ){
 			case IDC_CHECK_DISP:	/* 色分け/表示 をする */
-				cColorInfo.m_bDisp = ( ::IsDlgButtonChecked( hwndDlg, IDC_CHECK_DISP ) != BST_UNCHECKED );
+				rColorInfo.m_bDisp = ( ::IsDlgButtonChecked( hwndDlg, IDC_CHECK_DISP ) != BST_UNCHECKED );
 				::InvalidateRect( hwndList, NULL, TRUE );
 				return TRUE;
 			case IDC_CHECK_BOLD:	/* 太字か */
-				cColorInfo.m_bBoldFont = ( ::IsDlgButtonChecked( hwndDlg, IDC_CHECK_BOLD ) != BST_UNCHECKED );
+				rColorInfo.m_bBoldFont = ( ::IsDlgButtonChecked( hwndDlg, IDC_CHECK_BOLD ) != BST_UNCHECKED );
 				::InvalidateRect( hwndList, NULL, TRUE );
 				return TRUE;
 			case IDC_CHECK_UNDERLINE:	/* 下線を表示 */
-				cColorInfo.m_bUnderLine = ( ::IsDlgButtonChecked( hwndDlg, IDC_CHECK_UNDERLINE ) != BST_UNCHECKED );
+				rColorInfo.m_bUnderLine = ( ::IsDlgButtonChecked( hwndDlg, IDC_CHECK_UNDERLINE ) != BST_UNCHECKED );
 				::InvalidateRect( hwndList, NULL, TRUE );
 				return TRUE;
 			case IDC_BUTTON_TEXTCOLOR:	/* テキスト色 */
-				if( CColorListUi::SelectColor( hwndDlg, &cColorInfo.m_colTEXT, m_dwColorCustColors ) ){
+				if( CColorListUi::SelectColor( hwndDlg, &rColorInfo.m_textColor, m_dwColorCustColors ) ){
 					::InvalidateRect( ::GetDlgItem( hwndDlg, IDC_BUTTON_TEXTCOLOR ), NULL, TRUE );
 					::InvalidateRect( hwndList, NULL, TRUE );
 				}
 				return TRUE;
 			case IDC_BUTTON_BACKCOLOR:	/* 背景色 */
-				if( CColorListUi::SelectColor( hwndDlg, &cColorInfo.m_colBACK, m_dwColorCustColors ) ){
+				if( CColorListUi::SelectColor( hwndDlg, &rColorInfo.m_backColor, m_dwColorCustColors ) ){
 					::InvalidateRect( ::GetDlgItem( hwndDlg, IDC_BUTTON_BACKCOLOR ), NULL, TRUE );
 					::InvalidateRect( hwndList, NULL, TRUE );
 				}
@@ -170,7 +170,7 @@ INT_PTR CPropColor::DispatchEvent(
 			case IDC_BUTTON_SAMEBKCOLOR:	/* 背景色統一 */
 				{
 					CDlgSameColor cDlgSameColor;
-					const COLORREF cr = ( wID == IDC_BUTTON_SAMETEXTCOLOR ) ? cColorInfo.m_colTEXT : cColorInfo.m_colBACK;
+					const COLORREF cr = ( wID == IDC_BUTTON_SAMETEXTCOLOR ) ? rColorInfo.m_textColor : rColorInfo.m_backColor;
 					cDlgSameColor.DoModal( ::GetModuleHandle(NULL), hwndDlg, wID, pColorInfoArr, cr );
 				}
 				::InvalidateRect( hwndList, NULL, TRUE );
@@ -205,13 +205,13 @@ INT_PTR CPropColor::DispatchEvent(
 	case WM_DRAWITEM:
 		{
 			DRAWITEMSTRUCT* pDis = (DRAWITEMSTRUCT*)lParam;
-			const ColorInfo& cColorInfo = GetDispColorInfoArr()[m_nCurrentColorIdx];
+			const ColorInfo& rColorInfo = GetDispColorInfoArr()[m_selectedColorInfoIndex];
 			switch( (UINT)wParam ){
 			case IDC_BUTTON_TEXTCOLOR:	/* テキスト色 */
-				CColorListUi::DrawColorButton( pDis, cColorInfo.m_colTEXT );
+				CColorListUi::DrawColorButton( pDis, rColorInfo.m_textColor );
 				return TRUE;
 			case IDC_BUTTON_BACKCOLOR:	/* 背景色 */
-				CColorListUi::DrawColorButton( pDis, cColorInfo.m_colBACK );
+				CColorListUi::DrawColorButton( pDis, rColorInfo.m_backColor );
 				return TRUE;
 			case IDC_LIST_COLORS:		/* 色種別リスト */
 				m_cColorListUi.DrawItem( pDis );
@@ -301,7 +301,7 @@ void CPropColor::SetColorList(
 	if( IsCustomTheme() ){
 		ColorInfo* pCustom = m_Common.m_sColorTheme.m_CustomColorInfoArr;
 		for( int i = 0; i < COLORIDX_LAST; i++ ){
-			pCustom[i].m_nColorIdx = i;
+			pCustom[i].m_colorInfoIndex = i;
 			wcscpy_s( pCustom[i].m_szName, _countof(pCustom[i].m_szName), m_PresetColorInfoArr[i].m_szName );
 		}
 	}
@@ -313,7 +313,7 @@ void CPropColor::SetColorList(
 		const int nItem = List_AddString( hwndList, pColorInfoArr[i].m_szName );
 		List_SetItemData( hwndList, nItem, &pColorInfoArr[i] );
 	}
-	List_SetCurSel( hwndList, m_nCurrentColorIdx );
+	List_SetCurSel( hwndList, m_selectedColorInfoIndex );
 	UpdateControls( hwndDlg );
 }
 
@@ -328,9 +328,9 @@ void CPropColor::UpdateControls(
 )
 {
 	const bool bCustom = IsCustomTheme();
-	const int nIdx = m_nCurrentColorIdx;
-	const unsigned int fAttribute = g_ColorAttributeArr[nIdx].fAttribute;
-	const ColorInfo& cColorInfo = GetDispColorInfoArr()[nIdx];
+	const int colorInfoIndex = m_selectedColorInfoIndex;
+	const unsigned int fAttribute = g_ColorAttributeArr[colorInfoIndex].fAttribute;
+	const ColorInfo& rColorInfo = GetDispColorInfoArr()[colorInfoIndex];
 
 	const bool bDisp	= bCustom && 0 == (fAttribute & COLOR_ATTRIB_FORCE_DISP);	// 2026.11.21 全項目
 	const bool bBold	= bCustom && 0 == (fAttribute & COLOR_ATTRIB_NO_BOLD);
@@ -350,9 +350,9 @@ void CPropColor::UpdateControls(
 	::EnableWindow( ::GetDlgItem( hwndDlg, IDC_BUTTON_COPY_PRESET ),	bCustom ? TRUE : FALSE );
 	::EnableWindow( ::GetDlgItem( hwndDlg, IDC_BUTTON_IMPORT ),			bCustom ? TRUE : FALSE );
 
-	::CheckDlgButton( hwndDlg, IDC_CHECK_DISP,		cColorInfo.m_bDisp ? BST_CHECKED : BST_UNCHECKED );
-	::CheckDlgButton( hwndDlg, IDC_CHECK_BOLD,		cColorInfo.m_bBoldFont ? BST_CHECKED : BST_UNCHECKED );
-	::CheckDlgButton( hwndDlg, IDC_CHECK_UNDERLINE,	cColorInfo.m_bUnderLine ? BST_CHECKED : BST_UNCHECKED );
+	::CheckDlgButton( hwndDlg, IDC_CHECK_DISP,		rColorInfo.m_bDisp ? BST_CHECKED : BST_UNCHECKED );
+	::CheckDlgButton( hwndDlg, IDC_CHECK_BOLD,		rColorInfo.m_bBoldFont ? BST_CHECKED : BST_UNCHECKED );
+	::CheckDlgButton( hwndDlg, IDC_CHECK_UNDERLINE,	rColorInfo.m_bUnderLine ? BST_CHECKED : BST_UNCHECKED );
 
 	::InvalidateRect( ::GetDlgItem( hwndDlg, IDC_BUTTON_TEXTCOLOR ), NULL, TRUE );
 	::InvalidateRect( ::GetDlgItem( hwndDlg, IDC_BUTTON_BACKCOLOR ), NULL, TRUE );
@@ -494,9 +494,9 @@ void CPropColor::Export(
  *	@return	true: 変更してよい / false: 変更できない
  */
 bool CPropColor::CanEditColor(
-	void*			pParam,		//!< [in] CPropColor
-	int				nColorIdx,	//!< [in] 色の項目 (EColorIndexType)
-	EColorListEdit	eEdit		//!< [in] 変更する値
+	void*			pParam,			//!< [in] CPropColor
+	int				colorInfoIndex,	//!< [in] 色の設定の配列の添字
+	EColorListEdit	eEdit			//!< [in] 変更する値
 )
 {
 	const CPropColor* pThis = (const CPropColor*)pParam;

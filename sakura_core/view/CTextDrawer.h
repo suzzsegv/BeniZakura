@@ -65,7 +65,7 @@ public:
 
 public: //####仮
 	// -- -- 実装補助 -- -- //
-	EColorIndexType GetDisplayColorIndex(EColorIndexType nColorIdx) const;
+	EColorIndexType GetDisplayColorIndex(EColorIndexType colorIndex) const;
 
 
 private:

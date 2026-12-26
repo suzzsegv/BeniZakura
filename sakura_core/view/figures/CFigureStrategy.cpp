@@ -102,29 +102,29 @@ bool CFigureSpace::DrawImp_StyleSelect(SColorStrategyInfo* pInfo)
 	// ・空白記号で下線指定されておらず周辺で下線指定されていれば周辺の前景色で下線を引く
 	// [選択]レンダリング中
 	// ・混合色の場合は従来通り。
-	COLORREF crText;
-	COLORREF crBack;
+	COLORREF textColor;
+	COLORREF backColor;
 	bool isBlended = pInfo->GetCurrentTopPriorityColor() != pInfo->GetCurrentUnselectedColor() && topPriorityType.GetTextColor() == topPriorityType.GetBackColor(); // 選択混合色
 	if( isBlended ){
-		CTypeSupport& cText = cSpaceType.GetTextColor() == cTextType.GetTextColor() ? unselectedType : cSpaceType;
-		CTypeSupport& cBack = cSpaceType.GetBackColor() == cTextType.GetBackColor() ? rUnselectedBackType : cSpaceType;
-		crText = pcView->GetBlendedTextColor(topPriorityType.GetColorInfo(), cText.GetColorInfo());
-		crBack = pcView->GetBlendedBackColor(topPriorityType.GetColorInfo(), cBack.GetColorInfo());
+		CTypeSupport& rTextColorType = cSpaceType.GetTextColor() == cTextType.GetTextColor() ? unselectedType : cSpaceType;
+		CTypeSupport& rBackColorType = cSpaceType.GetBackColor() == cTextType.GetBackColor() ? rUnselectedBackType : cSpaceType;
+		textColor = pcView->GetBlendedTextColor(topPriorityType.GetColorInfo(), rTextColorType.GetColorInfo());
+		backColor = pcView->GetBlendedBackColor(topPriorityType.GetColorInfo(), rBackColorType.GetColorInfo());
 	}else{
-		CTypeSupport& cText = cSpaceType.GetTextColor() == cTextType.GetTextColor() ? topPriorityType : cSpaceType;
-		CTypeSupport& cBack = cSpaceType.GetBackColor() == cTextType.GetBackColor() ? rTopPriorityBackType : cSpaceType;
-		crText = cText.GetTextColor();
-		crBack = cBack.GetBackColor();
+		CTypeSupport& rTextColorType = cSpaceType.GetTextColor() == cTextType.GetTextColor() ? topPriorityType : cSpaceType;
+		CTypeSupport& rBackColorType = cSpaceType.GetBackColor() == cTextType.GetBackColor() ? rTopPriorityBackType : cSpaceType;
+		textColor = rTextColorType.GetTextColor();
+		backColor = rBackColorType.GetBackColor();
 	}
 	//cSpaceType.SetGraphicsState_WhileThisObj(pInfo->gr);
 
-	pInfo->gr.PushTextForeColor(crText);
-	pInfo->gr.PushTextBackColor(crBack);
+	pInfo->gr.PushTextForeColor(textColor);
+	pInfo->gr.PushTextBackColor(backColor);
 	// Figureが下線指定ならこちらで下線を指定。元の色のほうが下線指定なら、DrawImp_DrawUnderlineで下線だけ指定
 	pInfo->gr.PushMyFont(
 		pInfo->pcView->GetFontset().ChooseFontHandle(cSpaceType.IsBoldFont() || topPriorityType.IsBoldFont(), cSpaceType.HasUnderLine())
 	);
-	bool bTrans = pcView->IsBkBitmap() && cTextType.GetBackColor() == crBack;
+	bool bTrans = pcView->IsBkBitmap() && cTextType.GetBackColor() == backColor;
 	return bTrans;
 }
 

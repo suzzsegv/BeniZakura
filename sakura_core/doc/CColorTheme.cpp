@@ -1807,10 +1807,10 @@ bool IsColorThemePreset(
  *	@return	true: テーマの値だけで決める / false: テーマの値とタイプの初期値で決める
  */
 bool IsColorThemeDispItem(
-	int		nColorIdx	//!< [in] 色の項目 (EColorIndexType)
+	int		colorInfoIndex	//!< [in] 色の設定の配列の添字
 )
 {
-	switch( nColorIdx ){
+	switch( colorInfoIndex ){
 	case COLORIDX_CARETLINEBG:
 	case COLORIDX_UNDERLINE:
 	case COLORIDX_CURSORVLINE:
@@ -1839,7 +1839,7 @@ void SetPresetColorInfo(
 		ColorInfoBase* p = &pColorInfoArr[i];
 		*p = ColorInfo_DEFAULT[nColorTheme][i].m_sColorInfoBase;
 		wcscpy_s( pColorInfoArr[i].m_szName, _countof(pColorInfoArr[i].m_szName), ColorInfo_DEFAULT[nColorTheme][i].m_pszName );
-		pColorInfoArr[i].m_nColorIdx = i;
+		pColorInfoArr[i].m_colorInfoIndex = i;
 	}
 }
 
@@ -1865,8 +1865,8 @@ void ApplyColorTheme(
 		ColorInfo& dst = pColorInfoArr[i];
 		dst.m_bBoldFont		= src.m_bBoldFont;
 		dst.m_bUnderLine	= src.m_bUnderLine;
-		dst.m_colTEXT		= src.m_colTEXT;
-		dst.m_colBACK		= src.m_colBACK;
+		dst.m_textColor		= src.m_textColor;
+		dst.m_backColor		= src.m_backColor;
 	}
 }
 

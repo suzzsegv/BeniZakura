@@ -236,25 +236,25 @@ void CType_JavaScript::InitTypeConfigImp(STypeConfig* pType)
 	pType->m_bUseRegexKeyword = true;
 
 	int keywordPos = 0;
-	pType->m_RegexKeywordArr[0].m_nColorIndex = COLORIDX_KEYWORD1;
+	pType->m_RegexKeywordArr[0].m_colorInfoIndex = COLORIDX_KEYWORD1;
 	wcscpyn(&pKeyword[keywordPos],
 		L"/(if|for|while|switch|do|catch|return)[ \\t]*(?=\\()/k",
 		_countof(pType->m_RegexKeywordList) - 1);
 	keywordPos += auto_strlen(&pKeyword[keywordPos]) + 1;
 
-	pType->m_RegexKeywordArr[1].m_nColorIndex = COLORIDX_REGEX1;
+	pType->m_RegexKeywordArr[1].m_colorInfoIndex = COLORIDX_REGEX1;
 	wcscpyn(&pKeyword[keywordPos],
 		L"/[a-zA-Z_]+[0-9a-zA-Z_]*[ \\t]*(?=\\()/k",
 		_countof(pType->m_RegexKeywordList) - keywordPos - 1);
 	keywordPos += auto_strlen(&pKeyword[keywordPos]) + 1;
 
-	pType->m_RegexKeywordArr[2].m_nColorIndex = COLORIDX_KEYWORD2;
+	pType->m_RegexKeywordArr[2].m_colorInfoIndex = COLORIDX_KEYWORD2;
 	wcscpyn(&pKeyword[keywordPos],
 		L"/\\/[^*][^ ]+\\/[dgimsuvy]*/k",
 		_countof(pType->m_RegexKeywordList) - keywordPos - 1);
 	keywordPos += auto_strlen(&pKeyword[keywordPos]) + 1;
 
-	pType->m_RegexKeywordArr[3].m_nColorIndex = COLORIDX_SSTRING;
+	pType->m_RegexKeywordArr[3].m_colorInfoIndex = COLORIDX_SSTRING;
 	wcscpyn(&pKeyword[keywordPos],
 		L"/(?<!\\\\)`((?:[^`\\\\]|\\\\`)*?)`/k",
 		_countof(pType->m_RegexKeywordList) - keywordPos - 1);

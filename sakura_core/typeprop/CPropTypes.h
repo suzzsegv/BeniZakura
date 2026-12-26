@@ -77,7 +77,7 @@ protected:
 	// カラー用データ
 	DWORD			m_dwCustColors[16];						//!< フォントDialogカスタムパレット
 	int				m_nSet[ MAX_KEYWORDSET_PER_TYPE ];		//!< keyword set index  2005.01.13 MIK
-	int				m_nCurrentColorType;					//!< 現在選択されている色タイプ
+	int				m_selectedColorInfoIndex;				//!< 一覧で選択中の色の項目
 	CColorListUi	m_cColorListUi;						//!< 色設定の一覧の描画・操作	// 2026.11.18
 	CKeyWordSetMgr*	m_pCKeyWordSetMgr;						//!< メモリ削減のためポインタに  Mar. 31, 2003 genta
 
@@ -147,7 +147,7 @@ protected:
 protected:
 	void EnableTypesPropInput( HWND hwndDlg );				//!< タイプ別設定のカラー設定のON/OFF
 	void RearrangeKeywordSet( HWND );						//!< キーワードセット再配置  Jan. 23, 2005 genta
-	static bool CanEditColor( void* pParam, int nColorIdx, EColorListEdit eEdit );	//!< 色設定の一覧で変更してよいかの判定	// 2026.11.18
+	static bool CanEditColor( void* pParam, int colorInfoIndex, EColorListEdit eEdit );	//!< 色設定の一覧で変更してよいかの判定	// 2026.11.18
 };
 
 // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //

@@ -133,8 +133,8 @@ BOOL CDlgSameColor::OnInitDialog( HWND hwndDlg, WPARAM wParam, LPARAM lParam )
 		for( i = 0; i < COLORIDX_LAST; ++i ){
 			if( 0 != (g_ColorAttributeArr[i].fAttribute & COLOR_ATTRIB_NO_TEXT) )
 				continue;
-			if( m_cr != m_pColorInfoArr[i].m_colTEXT ){
-				_ultow( m_pColorInfoArr[i].m_colTEXT, szText, 10 );
+			if( m_cr != m_pColorInfoArr[i].m_textColor ){
+				_ultow( m_pColorInfoArr[i].m_textColor, szText, 10 );
 				if( LB_ERR == List_FindStringExact( hwndList, -1, szText ) ){
 					nItem = ::List_AddString( hwndList, szText );
 					List_SetItemData( hwndList, nItem, FALSE ); 
@@ -149,8 +149,8 @@ BOOL CDlgSameColor::OnInitDialog( HWND hwndDlg, WPARAM wParam, LPARAM lParam )
 		for( i = 0; i < COLORIDX_LAST; ++i ){
 			if( 0 != (g_ColorAttributeArr[i].fAttribute & COLOR_ATTRIB_NO_BACK) )	// 2006.12.18 ryoji フラグ利用で簡素化
 				continue;
-			if( m_cr != m_pColorInfoArr[i].m_colBACK ){
-				_ultow( m_pColorInfoArr[i].m_colBACK, szText, 10 );
+			if( m_cr != m_pColorInfoArr[i].m_backColor ){
+				_ultow( m_pColorInfoArr[i].m_backColor, szText, 10 );
 				if( LB_ERR == List_FindStringExact( hwndList, -1, szText ) ){
 					nItem = ::List_AddString( hwndList, szText );
 					List_SetItemData( hwndList, nItem, FALSE ); 
@@ -210,16 +210,16 @@ BOOL CDlgSameColor::OnBnClicked( int wID )
 				{
 				case IDC_BUTTON_SAMETEXTCOLOR:
 					for( j = 0; j < COLORIDX_LAST; ++j ){
-						if( cr == m_pColorInfoArr[j].m_colTEXT ){
-							m_pColorInfoArr[j].m_colTEXT = m_cr;
+						if( cr == m_pColorInfoArr[j].m_textColor ){
+							m_pColorInfoArr[j].m_textColor = m_cr;
 						}
 					}
 					break;
 
 				case IDC_BUTTON_SAMEBKCOLOR:
 					for( j = 0; j < COLORIDX_LAST; ++j ){
-						if( cr == m_pColorInfoArr[j].m_colBACK ){
-							m_pColorInfoArr[j].m_colBACK = m_cr;
+						if( cr == m_pColorInfoArr[j].m_backColor ){
+							m_pColorInfoArr[j].m_backColor = m_cr;
 						}
 					}
 					break;
@@ -329,7 +329,7 @@ BOOL CDlgSameColor::OnSelChangeListColors( HWND hwndCtl )
 			for( j = 0; j < COLORIDX_LAST; ++j ){
 			if( 0 != (g_ColorAttributeArr[i].fAttribute & COLOR_ATTRIB_NO_TEXT) )
 				continue;
-				if( cr == m_pColorInfoArr[j].m_colTEXT ){
+				if( cr == m_pColorInfoArr[j].m_textColor ){
 					::List_AddString( hwndListInfo, m_pColorInfoArr[j].m_szName);
 				}
 			}
@@ -339,7 +339,7 @@ BOOL CDlgSameColor::OnSelChangeListColors( HWND hwndCtl )
 			for( j = 0; j < COLORIDX_LAST; ++j ){
 			if( 0 != (g_ColorAttributeArr[j].fAttribute & COLOR_ATTRIB_NO_BACK) )	// 2006.12.18 ryoji フラグ利用で簡素化
 					continue;
-				if( cr == m_pColorInfoArr[j].m_colBACK ){
+				if( cr == m_pColorInfoArr[j].m_backColor ){
 					::List_AddString( hwndListInfo, m_pColorInfoArr[j].m_szName);
 				}
 			}

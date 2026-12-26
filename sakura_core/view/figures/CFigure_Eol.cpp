@@ -53,35 +53,35 @@ bool CFigure_Eol::DrawImp(SColorStrategyInfo* pInfo)
 		CTypeSupport cSearchType(pcView, COLORIDX_SEARCH);	// 検索色(EOL固有)
 		CTypeSupport lineBackType(pcView, pInfo->GetCurrentLineBackColor());
 		CTypeSupport& rUnselectedBackType = (unselectedType.GetBackColor() == cTextType.GetBackColor() ? lineBackType: unselectedType);
-		COLORREF crText;
-		COLORREF crBack;
+		COLORREF textColor;
+		COLORREF backColor;
 		bool bSelecting = pInfo->GetCurrentTopPriorityColor() != pInfo->GetCurrentUnselectedColor();
 		bool isBlended = bSelecting && topPriorityType.GetTextColor() == topPriorityType.GetBackColor(); // 選択混合色
 		CTypeSupport& rFontStyleType = isBlended ? unselectedType : topPriorityType;
-		CTypeSupport *pcText, *pcBack;
+		CTypeSupport *pTextColorType, *pBackColorType;
 		if( bSelecting && !isBlended ){
 			// 選択文字色固定指定
-			pcText = &topPriorityType;
-			pcBack = &topPriorityType;
+			pTextColorType = &topPriorityType;
+			pBackColorType = &topPriorityType;
 		}else if( pInfo->GetCurrentUnselectedColor() == COLORIDX_SEARCH ){
 			// 検索色優先
-			pcText = &cSearchType;
-			pcBack = &cSearchType;
+			pTextColorType = &cSearchType;
+			pBackColorType = &cSearchType;
 		}else{
-			pcText = cSpaceType.GetTextColor() == cTextType.GetTextColor() ? &unselectedType : &cSpaceType;
-			pcBack = cSpaceType.GetBackColor() == cTextType.GetBackColor() ? &rUnselectedBackType : &cSpaceType;
+			pTextColorType = cSpaceType.GetTextColor() == cTextType.GetTextColor() ? &unselectedType : &cSpaceType;
+			pBackColorType = cSpaceType.GetBackColor() == cTextType.GetBackColor() ? &rUnselectedBackType : &cSpaceType;
 		}
 		if( isBlended ){
 			// 混合色(検索色を優先しつつ)
-			crText = pcView->GetBlendedTextColor(topPriorityType.GetColorInfo(), pcText->GetColorInfo());
-			crBack = pcView->GetBlendedBackColor(topPriorityType.GetColorInfo(), pcBack->GetColorInfo());
+			textColor = pcView->GetBlendedTextColor(topPriorityType.GetColorInfo(), pTextColorType->GetColorInfo());
+			backColor = pcView->GetBlendedBackColor(topPriorityType.GetColorInfo(), pBackColorType->GetColorInfo());
 		}else{
-			crText = pcText->GetTextColor();
-			crBack = pcBack->GetBackColor();
+			textColor = pTextColorType->GetTextColor();
+			backColor = pBackColorType->GetBackColor();
 		}
-		pInfo->gr.PushTextForeColor(crText);
-		pInfo->gr.PushTextBackColor(crBack);
-		bool bTrans = pcView->IsBkBitmap() && cTextType.GetBackColor() == crBack;
+		pInfo->gr.PushTextForeColor(textColor);
+		pInfo->gr.PushTextBackColor(backColor);
+		bool bTrans = pcView->IsBkBitmap() && cTextType.GetBackColor() == backColor;
 		pInfo->gr.PushMyFont(
 			pInfo->pcView->GetFontset().ChooseFontHandle(cSpaceType.IsBoldFont() || rFontStyleType.IsBoldFont(), cSpaceType.HasUnderLine())
 		);
