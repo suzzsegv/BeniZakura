@@ -111,8 +111,8 @@ public:
 
 	//! キャレットの作成。2006.12.07 ryoji
 	void CreateEditCaret(
-		COLORREF crCaret,
-		COLORREF crBack,
+		COLORREF caretColor,
+		COLORREF caretBackColor,
 		int nWidth,
 		int nHeight
 	);
@@ -209,7 +209,7 @@ public:
 	//キャレット見た目
 private:
 	CMySize			m_sizeCaret;		// キャレットのサイズ。ピクセル単位。
-	COLORREF		m_crCaret;			// キャレットの色				// 2006.12.07 ryoji
+	COLORREF		m_caretColor;		// キャレットの色				// 2006.12.07 ryoji
 	HBITMAP			m_hbmpCaret;		// キャレットのビットマップ		// 2006.11.28 ryoji
 	bool			m_bCaretShowFlag;
 

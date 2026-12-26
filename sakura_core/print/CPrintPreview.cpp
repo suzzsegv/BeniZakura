@@ -1097,7 +1097,7 @@ void CPrintPreview::OnPrint( void )
 		if (m_pPrintSetting->m_bColorPrint
 			&& !(i == 0)
 			&& pcPageTopLayout->GetLogicOffset() == 0) {
-			pStrategy = m_pool->GetStrategyByColor(pcPageTopLayout->GetColorTypePrev());
+			pStrategy = m_pool->GetStrategyByColor(pcPageTopLayout->GetColorIndexPrev());
 			m_pool->NotifyOnStartScanLogic();
 			if (pStrategy)	pStrategy->InitStrategyStatus();
 		}
@@ -1315,7 +1315,7 @@ CColorStrategy* CPrintPreview::DrawPageTextFirst(int nPageNum)
 		}
 
 		// 論理行先頭のCColorStrategy取得
-		pStrategy = m_pool->GetStrategyByColor( pcPageTopLayout->GetColorTypePrev() );
+		pStrategy = m_pool->GetStrategyByColor( pcPageTopLayout->GetColorIndexPrev() );
 		m_pool->NotifyOnStartScanLogic();
 		if (pStrategy)	pStrategy->InitStrategyStatus();
 		if (nPageTopOff) {
@@ -1439,7 +1439,7 @@ CColorStrategy* CPrintPreview::DrawPageText(
 			if (m_pPrintSetting->m_bColorPrint
 				&& !(nDan == 0 && i == 0)
 				&& pcLayout->GetLogicOffset() == 0) {
-				pStrategy = m_pool->GetStrategyByColor(pcLayout->GetColorTypePrev());
+				pStrategy = m_pool->GetStrategyByColor(pcLayout->GetColorIndexPrev());
 				m_pool->NotifyOnStartScanLogic();
 				if (pStrategy)	pStrategy->InitStrategyStatus();
 			}

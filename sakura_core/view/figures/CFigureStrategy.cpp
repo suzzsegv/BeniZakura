@@ -80,13 +80,13 @@ bool CFigureSpace::DrawImp_StyleSelect(SColorStrategyInfo* pInfo)
 	// 仮想関数なので派生クラス側のオーバーライドで個別に仕様変更可能
 	CEditView* pcView = pInfo->pcView;
 
-	CTypeSupport cCurrentType(pcView, pInfo->GetCurrentTopPriorityColor());	// 周辺の色（現在の指定色/選択色）
-	CTypeSupport cCurrentType2(pcView, pInfo->GetCurrentUnselectedColor());	// 周辺の色（現在の指定色）
+	CTypeSupport topPriorityType(pcView, pInfo->GetCurrentTopPriorityColor());	// 周辺の色（現在の指定色/選択色）
+	CTypeSupport unselectedType(pcView, pInfo->GetCurrentUnselectedColor());	// 周辺の色（現在の指定色）
 	CTypeSupport cTextType(pcView, COLORIDX_TEXT);				// テキストの指定色
-	CTypeSupport cSpaceType(pcView, pcView->GetTextDrawer()._GetColorIdx(GetColorIdx()));	// 空白の指定色
-	CTypeSupport cCurrentTypeBg(pcView, pInfo->GetCurrentColorBg());
-	CTypeSupport& cCurrentType1 = (cCurrentType.GetBackColor() == cTextType.GetBackColor() ? cCurrentTypeBg: cCurrentType);
-	CTypeSupport& cCurrentType3 = (cCurrentType2.GetBackColor() == cTextType.GetBackColor() ? cCurrentTypeBg: cCurrentType2);
+	CTypeSupport cSpaceType(pcView, pcView->GetTextDrawer().GetDisplayColorIndex(GetFigureColorIndex()));	// 空白の指定色
+	CTypeSupport lineBackType(pcView, pInfo->GetCurrentLineBackColor());
+	CTypeSupport& rTopPriorityBackType = (topPriorityType.GetBackColor() == cTextType.GetBackColor() ? lineBackType: topPriorityType);
+	CTypeSupport& rUnselectedBackType = (unselectedType.GetBackColor() == cTextType.GetBackColor() ? lineBackType: unselectedType);
 
 	// 空白記号類は特に明示指定した部分以外はなるべく周辺の指定に合わせるようにしてみた	// 2009.05.30 ryoji
 	// 例えば、下線を指定していない場合、正規表現キーワード内なら正規表現キーワード側の下線指定に従うほうが自然な気がする。
@@ -104,15 +104,15 @@ bool CFigureSpace::DrawImp_StyleSelect(SColorStrategyInfo* pInfo)
 	// ・混合色の場合は従来通り。
 	COLORREF crText;
 	COLORREF crBack;
-	bool blendColor = pInfo->GetCurrentTopPriorityColor() != pInfo->GetCurrentUnselectedColor() && cCurrentType.GetTextColor() == cCurrentType.GetBackColor(); // 選択混合色
-	if( blendColor ){
-		CTypeSupport& cText = cSpaceType.GetTextColor() == cTextType.GetTextColor() ? cCurrentType2 : cSpaceType;
-		CTypeSupport& cBack = cSpaceType.GetBackColor() == cTextType.GetBackColor() ? cCurrentType3 : cSpaceType;
-		crText = pcView->GetTextColorByColorInfo2(cCurrentType.GetColorInfo(), cText.GetColorInfo());
-		crBack = pcView->GetBackColorByColorInfo2(cCurrentType.GetColorInfo(), cBack.GetColorInfo());
+	bool isBlended = pInfo->GetCurrentTopPriorityColor() != pInfo->GetCurrentUnselectedColor() && topPriorityType.GetTextColor() == topPriorityType.GetBackColor(); // 選択混合色
+	if( isBlended ){
+		CTypeSupport& cText = cSpaceType.GetTextColor() == cTextType.GetTextColor() ? unselectedType : cSpaceType;
+		CTypeSupport& cBack = cSpaceType.GetBackColor() == cTextType.GetBackColor() ? rUnselectedBackType : cSpaceType;
+		crText = pcView->GetBlendedTextColor(topPriorityType.GetColorInfo(), cText.GetColorInfo());
+		crBack = pcView->GetBlendedBackColor(topPriorityType.GetColorInfo(), cBack.GetColorInfo());
 	}else{
-		CTypeSupport& cText = cSpaceType.GetTextColor() == cTextType.GetTextColor() ? cCurrentType : cSpaceType;
-		CTypeSupport& cBack = cSpaceType.GetBackColor() == cTextType.GetBackColor() ? cCurrentType1 : cSpaceType;
+		CTypeSupport& cText = cSpaceType.GetTextColor() == cTextType.GetTextColor() ? topPriorityType : cSpaceType;
+		CTypeSupport& cBack = cSpaceType.GetBackColor() == cTextType.GetBackColor() ? rTopPriorityBackType : cSpaceType;
 		crText = cText.GetTextColor();
 		crBack = cBack.GetBackColor();
 	}
@@ -122,7 +122,7 @@ bool CFigureSpace::DrawImp_StyleSelect(SColorStrategyInfo* pInfo)
 	pInfo->gr.PushTextBackColor(crBack);
 	// Figureが下線指定ならこちらで下線を指定。元の色のほうが下線指定なら、DrawImp_DrawUnderlineで下線だけ指定
 	pInfo->gr.PushMyFont(
-		pInfo->pcView->GetFontset().ChooseFontHandle(cSpaceType.IsBoldFont() || cCurrentType.IsBoldFont(), cSpaceType.HasUnderLine())
+		pInfo->pcView->GetFontset().ChooseFontHandle(cSpaceType.IsBoldFont() || topPriorityType.IsBoldFont(), cSpaceType.HasUnderLine())
 	);
 	bool bTrans = pcView->IsBkBitmap() && cTextType.GetBackColor() == crBack;
 	return bTrans;
@@ -139,13 +139,13 @@ void CFigureSpace::DrawImp_DrawUnderline(SColorStrategyInfo* pInfo, DispPos& sPo
 {
 	CEditView* pcView = pInfo->pcView;
 
-	CTypeSupport cCurrentType(pcView, pInfo->GetCurrentTopPriorityColor());	// 周辺の色
-	bool blendColor = pInfo->GetCurrentTopPriorityColor() != pInfo->GetCurrentUnselectedColor() && cCurrentType.GetTextColor() == cCurrentType.GetBackColor(); // 選択混合色
+	CTypeSupport topPriorityType(pcView, pInfo->GetCurrentTopPriorityColor());	// 周辺の色
+	bool isBlended = pInfo->GetCurrentTopPriorityColor() != pInfo->GetCurrentUnselectedColor() && topPriorityType.GetTextColor() == topPriorityType.GetBackColor(); // 選択混合色
 
-	CTypeSupport colorStyle(pcView, blendColor ? pInfo->GetCurrentUnselectedColor() : pInfo->GetCurrentTopPriorityColor());	// 周辺の色
-	CTypeSupport cSpaceType(pcView, pcView->GetTextDrawer()._GetColorIdx(GetColorIdx()));	// 空白の指定色
+	CTypeSupport fontStyleType(pcView, isBlended ? pInfo->GetCurrentUnselectedColor() : pInfo->GetCurrentTopPriorityColor());	// 周辺の色
+	CTypeSupport cSpaceType(pcView, pcView->GetTextDrawer().GetDisplayColorIndex(GetFigureColorIndex()));	// 空白の指定色
 
-	if( !cSpaceType.HasUnderLine() && colorStyle.HasUnderLine() )
+	if( !cSpaceType.HasUnderLine() && fontStyleType.HasUnderLine() )
 	{
 		// 下線を周辺の前景色で描画する
 		pInfo->gr.PushMyFont(

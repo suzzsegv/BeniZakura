@@ -62,7 +62,15 @@ public:
 	virtual bool DrawImp(SColorStrategyInfo* pInfo);
 protected:
 	virtual void DispSpace(CGraphics& gr, DispPos* pDispPos, CEditView* pcView, bool bTrans) const = 0;
-	virtual EColorIndexType GetColorIdx(void) const = 0;
+
+	/*!
+	 * CFigureSpace::GetFigureColorIndex - 図形 (空白や改行などの記号) の描画に使う色を返す
+	 *
+	 * 表示しない設定の色も, そのまま返す
+	 *
+	 *	@return 図形の色
+	 */
+	virtual EColorIndexType GetFigureColorIndex(void) const = 0;
 
 	// 実装補助
 	bool DrawImp_StyleSelect(SColorStrategyInfo* pInfo);

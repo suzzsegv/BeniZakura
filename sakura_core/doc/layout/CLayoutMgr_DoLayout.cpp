@@ -239,7 +239,7 @@ SEARCH_START:
 			_DoGyomatsuKinsoku(pWork, pfOnLine);
 		}
 
-		bool bGotoSEARCH_START = CColorStrategyPool::getInstance()->CheckColorMODE( &pWork->pcColorStrategy, pWork->nPos, pWork->cLineStr, pWork->colorStrategyState );
+		bool bGotoSEARCH_START = CColorStrategyPool::getInstance()->UpdateColorStrategy( &pWork->pcColorStrategy, pWork->nPos, pWork->cLineStr, pWork->colorStrategyState );
 		if ( bGotoSEARCH_START ){
 			goto SEARCH_START;
 		}
@@ -398,7 +398,7 @@ void CLayoutMgr::_OnLine2(SLayoutWork* pWork)
 {
 	if( pWork->bNeedChangeCOMMENTMODE ){
 		pWork->pLayout = pWork->pLayout->GetNextLayout();
-		pWork->pLayout->SetColorTypePrev(pWork->pcColorStrategy_Prev->GetStrategyColorSafe());
+		pWork->pLayout->SetColorIndexPrev(pWork->pcColorStrategy_Prev->GetStrategyColorSafe());
 		pWork->pLayout->SetColorStrategyStatePrev(pWork->colorStrategyStatePrev);
 		(*pWork->pnExtInsLineNum)++;		// 再描画してほしい行数+1
 	}
@@ -418,24 +418,24 @@ void CLayoutMgr::_OnLine2(SLayoutWork* pWork)
 }
 
 /*!
-	指定レイアウト行に対応する論理行の次の論理行から指定論理行数だけ再レイアウトする
-
-	TABが使われると折り返し位置がずれるのを防ぐため，pWork->nPosX がインデントを
-	含む幅を保持するように変更．m_sTypeConfig.m_nMaxLineKetas は固定値となったが，
-	既存コードの置き換えは避けて最初に値を代入するようにした．
-
-	_DoLayoutとは違ってレイアウト情報がリスト中間に挿入されるため，
-	挿入後に m_colorIndexPrevAtEof へコメントモードを指定してはならない.
-	代わりに最終行のカラーリング情報を終了間際に確認している．
-*/
+ * CLayoutMgr::DoLayout_Range - 指定レイアウト行に対応する論理行の次の論理行から、指定した行数だけ再レイアウトする
+ *
+ * 指定した行数を処理しても、次の行の先頭の色が変わる場合は、色が変わらなくなる行まで続けて更新する。
+ * タブがあるときに折り返し位置がずれないように、pWork->nPosX はインデントを含む幅を保持する。
+ *
+ * _DoLayout() とは違って、レイアウト情報がリストの途中に挿入される。
+ * このため、m_colorIndexPrevAtEof は、最終行まで処理した場合だけ、終了の直前に更新する
+ *
+ *	@return 作成または更新したレイアウト行のうち、_ptDelLogicalFrom より後の文字を含む行の数
+ */
 CLayoutInt CLayoutMgr::DoLayout_Range(
-	CLayout*		pLayoutPrev,
-	CLogicInt		nLineNum,
-	CLogicPoint		_ptDelLogicalFrom,
-	EColorIndexType	nCurrentLineType,
-	ColorStrategyState colorStrategyStatePrev,
-	const CalTextWidthArg*	pctwArg,
-	CLayoutInt*		_pnExtInsLineNum
+	CLayout*		pLayoutPrev,				//!< [in] 再レイアウトする範囲の直前のレイアウト行. NULL: 先頭の行から再レイアウトする
+	CLogicInt		nLineNum,					//!< [in] 再レイアウトする論理行の数
+	CLogicPoint		_ptDelLogicalFrom,			//!< [in] 編集を始めた位置
+	EColorIndexType	colorIndexPrev,				//!< [in] 再レイアウトする範囲の直前の文字の色
+	ColorStrategyState colorStrategyStatePrev,	//!< [in] 再レイアウトする範囲の直前の、色分けの状態
+	const CalTextWidthArg*	pctwArg,			//!< [in] テキストの最大幅の算出に使う、編集範囲の情報
+	CLayoutInt*		_pnExtInsLineNum			//!< [out] 色だけを更新したため、追加で再描画が必要なレイアウト行の数
 )
 {
 	*_pnExtInsLineNum = CLayoutInt(0);
@@ -450,7 +450,7 @@ CLayoutInt CLayoutMgr::DoLayout_Range(
 	SLayoutWork _sWork;
 	SLayoutWork* pWork = &_sWork;
 	pWork->pLayout					= pLayoutPrev;
-	pWork->pcColorStrategy			= CColorStrategyPool::getInstance()->GetStrategyByColor(nCurrentLineType);
+	pWork->pcColorStrategy			= CColorStrategyPool::getInstance()->GetStrategyByColor(colorIndexPrev);
 	pWork->pcColorStrategy_Prev		= pWork->pcColorStrategy;
 	pWork->colorStrategyState		= colorStrategyStatePrev;
 	pWork->colorStrategyStatePrev	= colorStrategyStatePrev;
@@ -499,7 +499,7 @@ CLayoutInt CLayoutMgr::DoLayout_Range(
 			if( pWork->pLayout->m_pNext == NULL ){
 				break;	//	while( NULL != pWork->pcDocLine ) 終了
 			}
-			if( pWork->pcColorStrategy_Prev->GetStrategyColorSafe() == pWork->pLayout->m_pNext->GetColorTypePrev() ){
+			if( pWork->pcColorStrategy_Prev->GetStrategyColorSafe() == pWork->pLayout->m_pNext->GetColorIndexPrev() ){
 				if( (pWork->colorStrategyStatePrev.cppPreprocessorIf0NestLevel == 0)
 				 && (pWork->colorStrategyStatePrev.cppPreprocessorIf1NestLevel == 0)
 				 && (pWork->pLayout->m_pNext->colorStrategyState.cppPreprocessorIf0NestLevel == 0)

@@ -236,9 +236,9 @@ public:
 		CColor_Found**		ppStrategyFound = NULL
 	);
 	void SetCurrentColor( CGraphics& gr, EColorIndexType );							/* 現在の色を指定 */
-	void SetCurrentColor3( CGraphics& gr, EColorIndexType, EColorIndexType, EColorIndexType);
-	COLORREF GetTextColorByColorInfo2(const ColorInfo& info, const ColorInfo& info2);
-	COLORREF GetBackColorByColorInfo2(const ColorInfo& info, const ColorInfo& info2);
+	void SetCurrentBlendedColor( CGraphics& gr, EColorIndexType, EColorIndexType, EColorIndexType);
+	COLORREF GetBlendedTextColor(const ColorInfo& rTopPriorityColorInfo, const ColorInfo& rUnselectedColorInfo);
+	COLORREF GetBlendedBackColor(const ColorInfo& rTopPriorityColorInfo, const ColorInfo& rUnselectedColorInfo);
 
 	//画面バッファ
 protected:
@@ -607,8 +607,8 @@ public:
 public:
 	//描画
 	bool			m_bDrawSWITCH;
-	COLORREF		m_crBack;				/* テキストの背景色 */			// 2006.12.07 ryoji
-	COLORREF		m_crBack2;				// テキストの背景(キャレット用)
+	COLORREF		m_textBackColor;		/* テキストの背景色 */			// 2006.12.07 ryoji
+	COLORREF		m_caretBackColor;		// テキストの背景(キャレット用)
 	CLayoutInt		m_nOldUnderLineY;		// 前回作画したカーソルアンダーラインの位置 0未満=非表示
 	CLayoutInt		m_nOldUnderLineYBg;
 	int				m_nOldUnderLineYMargin;

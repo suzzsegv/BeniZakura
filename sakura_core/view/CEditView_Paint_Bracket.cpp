@@ -156,23 +156,23 @@ void CEditView::DrawBracketPair( bool bDraw )
 			const wchar_t*	pLine = m_pcEditDoc->m_cLayoutMgr.GetLineStr( ptColLine.GetY2(), &nLineLen, &pcLayout );
 			if( pLine )
 			{
-				EColorIndexType		nColorIndex;
+				EColorIndexType		bracketColorIndex;
 				CLogicInt	OutputX = LineColumnToIndex( pcLayout, ptColLine.GetX2() );
 				if( bDraw )	{
-					nColorIndex = COLORIDX_BRACKET_PAIR;
+					bracketColorIndex = COLORIDX_BRACKET_PAIR;
 				}
 				else{
 					if( IsBracket( pLine, OutputX, CLogicInt(1) ) ){
 						ColorStrategyState colorStrategyState;
-						nColorIndex = GetColorIndex( pcLayout, OutputX, colorStrategyState );
+						bracketColorIndex = GetColorIndex( pcLayout, OutputX, colorStrategyState );
 					}
 					else{
 						SetBracketPairPos( false );
 						break;
 					}
 				}
-				CTypeSupport    cCuretLineBg(this,COLORIDX_CARETLINEBG);
-				EColorIndexType nColorIndexBg = (IsCaretLineBackgroundVisible() && ptColLine.GetY2() == GetCaret().GetCaretLayoutPos().GetY2() ? COLORIDX_CARETLINEBG :  COLORIDX_TEXT);
+				CTypeSupport    caretLineBackType(this,COLORIDX_CARETLINEBG);
+				EColorIndexType lineBackColorIndex = (IsCaretLineBackgroundVisible() && ptColLine.GetY2() == GetCaret().GetCaretLayoutPos().GetY2() ? COLORIDX_CARETLINEBG :  COLORIDX_TEXT);
 
 				// 03/03/03 ai カーソルの左に括弧があり括弧が強調表示されている状態でShift+←で選択開始すると
 				//             選択範囲内に反転表示されない部分がある問題の修正
@@ -193,17 +193,17 @@ void CEditView::DrawBracketPair( bool bDraw )
 					CTypeSupport cTextType(this,COLORIDX_TEXT);
 					cTextType.SetGraphicsState_WhileThisObj(gr);
 					// 2013.05.24 背景色がテキストの背景色と同じならカーソル行の背景色を適用
-					CTypeSupport cColorIndexType(this,nColorIndex);
-					CTypeSupport* pcColorBack = &cColorIndexType;
-					if( cColorIndexType.GetBackColor() == cTextType.GetBackColor() && nColorIndexBg == COLORIDX_CARETLINEBG ){
-						pcColorBack = &cCuretLineBg;
+					CTypeSupport bracketType(this,bracketColorIndex);
+					CTypeSupport* pBracketBackType = &bracketType;
+					if( bracketType.GetBackColor() == cTextType.GetBackColor() && lineBackColorIndex == COLORIDX_CARETLINEBG ){
+						pBracketBackType = &caretLineBackType;
 					}
 
-					SetCurrentColor3( gr, nColorIndex, nColorIndex, nColorIndexBg );
+					SetCurrentBlendedColor( gr, bracketColorIndex, bracketColorIndex, lineBackColorIndex );
 					bool bTrans = false;
 					// DEBUG_TRACE( L"DrawBracket %d %d " , ptColLine.y, ptColLine.x );
 					if( IsBkBitmap() &&
-							cTextType.GetBackColor() == pcColorBack->GetBackColor() ){
+							cTextType.GetBackColor() == pBracketBackType->GetBackColor() ){
 						bTrans = true;
 						RECT rcChar;
 						rcChar.left  = nLeft;

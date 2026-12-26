@@ -198,8 +198,8 @@ BOOL CEditView::Create(
 	m_bDrawBracketPairFlag = FALSE;	/* 03/02/18 ai */
 	GetSelectionInfo().m_bDrawSelectArea = false;	/* 選択範囲を描画したか */	// 02/12/13 ai
 
-	m_crBack = -1;				/* テキストの背景色 */			// 2006.12.16 ryoji
-	m_crBack2 = -1;
+	m_textBackColor = -1;		/* テキストの背景色 */			// 2006.12.16 ryoji
+	m_caretBackColor = -1;
 	
 	m_szComposition[0] = L'\0';
 
@@ -352,7 +352,7 @@ BOOL CEditView::Create(
 	}
 
 	CTypeSupport cTextType(this, COLORIDX_TEXT);
-	m_crBack = cTextType.GetBackColor();
+	m_textBackColor = cTextType.GetBackColor();
 
 	return TRUE;
 }
@@ -1138,14 +1138,14 @@ bool CEditView::IsCurrentPositionURL(
 	const wchar_t*	pLine = m_pcEditDoc->m_cDocLineMgr.GetLine(ptXY.GetY2())->GetDocLineStrWithEOL(&nLineLen); //2007.10.09 kobake レイアウト・ロジック混在バグ修正
 
 	bool		bMatch;
-	int			nMatchColor;
+	int			matchedColorInfoIndex;
 	int			nUrlLen = 0;
 	CLogicInt	i = CLogicInt(t_max(CLogicInt(0), ptXY.GetX2() - _MAX_PATH));	// 2009.05.22 ryoji 200->_MAX_PATH
 	//nLineLen = CLogicInt(__min(nLineLen, ptXY.GetX2() + _MAX_PATH));
 	while( i <= ptXY.GetX2() && i < nLineLen ){
 		bMatch = ( bUseRegexKeyword
-					&& m_cRegexKeyword->RegexIsKeyword( CStringRef(pLine, nLineLen), i, &nUrlLen, &nMatchColor )
-					&& nMatchColor == COLORIDX_URL );
+					&& m_cRegexKeyword->RegexIsKeyword( CStringRef(pLine, nLineLen), i, &nUrlLen, &matchedColorInfoIndex )
+					&& matchedColorInfoIndex == COLORIDX_URL );
 		if( !bMatch ){
 			bMatch = ( bDispUrl
 						&& (i == 0 || !IS_KEYWORD_CHAR(pLine[i - 1]))	// 2009.05.22 ryoji CColor_Url::BeginColor()と同条件に
@@ -1499,7 +1499,7 @@ void CEditView::OnChangeSetting()
 	::InvalidateRect( GetHwnd(), NULL, TRUE );
 
 	CTypeSupport cTextType(this, COLORIDX_TEXT);
-	m_crBack = cTextType.GetBackColor();
+	m_textBackColor = cTextType.GetBackColor();
 }
 
 

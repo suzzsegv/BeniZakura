@@ -111,7 +111,7 @@ CCaret::CCaret(CEditView* pEditView, const CEditDoc* pEditDoc)
 {
 	m_nCaretPosX_Prev = CLayoutInt(0);		/* ビュー左端からのカーソル桁直前の位置(０オリジン) */
 
-	m_crCaret = -1;				/* キャレットの色 */			// 2006.12.16 ryoji
+	m_caretColor = -1;			/* キャレットの色 */			// 2006.12.16 ryoji
 	m_hbmpCaret = NULL;			/* キャレット用ビットマップ */	// 2006.11.28 ryoji
 	m_bClearStatus = true;
 }
@@ -594,24 +594,24 @@ void CCaret::ShowEditCaret()
 
 	//	キャレット色の取得
 	const ColorInfo* ColorInfoArr = pTypes->m_ColorInfoArr;
-	int nCaretColor = ( ColorInfoArr[COLORIDX_CARET_IME].m_bDisp && m_pEditView->IsImeON() )? COLORIDX_CARET_IME: COLORIDX_CARET;
-	COLORREF crCaret = ColorInfoArr[nCaretColor].m_colTEXT;
-	COLORREF crBack = ColorInfoArr[COLORIDX_TEXT].m_colBACK;
+	int caretColorInfoIndex = ( ColorInfoArr[COLORIDX_CARET_IME].m_bDisp && m_pEditView->IsImeON() )? COLORIDX_CARET_IME: COLORIDX_CARET;
+	COLORREF caretColor = ColorInfoArr[caretColorInfoIndex].m_colTEXT;
+	COLORREF caretBackColor = ColorInfoArr[COLORIDX_TEXT].m_colBACK;
 
 	if( !ExistCaretFocus() ){
 		/* キャレットがなかった場合 */
 		/* キャレットの作成 */
-		CreateEditCaret( crCaret, crBack, nCaretWidth, nCaretHeight );	// 2006.12.07 ryoji
+		CreateEditCaret( caretColor, caretBackColor, nCaretWidth, nCaretHeight );	// 2006.12.07 ryoji
 		m_bCaretShowFlag = false; // 2002/07/22 novice
 	}
 	else{
-		if( GetCaretSize() != CMySize(nCaretWidth,nCaretHeight) || m_crCaret != crCaret || m_pEditView->m_crBack2 != crBack ){
+		if( GetCaretSize() != CMySize(nCaretWidth,nCaretHeight) || m_caretColor != caretColor || m_pEditView->m_caretBackColor != caretBackColor ){
 			/* キャレットはあるが、大きさや色が変わった場合 */
 			/* 現在のキャレットを削除 */
 			::DestroyCaret();
 
 			/* キャレットの作成 */
-			CreateEditCaret( crCaret, crBack, nCaretWidth, nCaretHeight );	// 2006.12.07 ryoji
+			CreateEditCaret( caretColor, caretBackColor, nCaretWidth, nCaretHeight );	// 2006.12.07 ryoji
 			m_bCaretShowFlag = false; // 2002/07/22 novice
 		}
 		else{
@@ -632,8 +632,8 @@ void CCaret::ShowEditCaret()
 		ShowCaret_( m_pEditView->GetHwnd() ); // 2002/07/22 novice
 	}
 
-	m_crCaret = crCaret;	//	2006.12.07 ryoji
-	m_pEditView->m_crBack2 = crBack;		//	2006.12.07 ryoji
+	m_caretColor = caretColor;	//	2006.12.07 ryoji
+	m_pEditView->m_caretBackColor = caretBackColor;		//	2006.12.07 ryoji
 	m_pEditView->SetIMECompFormPos();
 }
 
@@ -930,15 +930,18 @@ CLayoutInt CCaret::Cursor_UPDOWN( CLayoutInt nMoveLines, bool bSelect )
 }
 
 
-/*!	キャレットの作成
-
-	@param nCaretColor [in]	キャレットの色種別 (0:通常, 1:IME ON)
-	@param nWidth [in]		キャレット幅
-	@param nHeight [in]		キャレット高
-
-	@date 2006.12.07 ryoji 新規作成
-*/
-void CCaret::CreateEditCaret( COLORREF crCaret, COLORREF crBack, int nWidth, int nHeight )
+/*!
+ * CCaret::CreateEditCaret - 指定した色と大きさのキャレットを作成する
+ *
+ * キャレットは、画面の色と XOR 演算で合成して表示される。
+ * このため、背景色と合成したときに指定した色になるビットマップを作成し、キャレットに設定する
+ */
+void CCaret::CreateEditCaret(
+	COLORREF caretColor,		//!< [in] キャレットの色
+	COLORREF caretBackColor,	//!< [in] キャレットを表示する位置の背景色 (通常のテキストの背景色)
+	int nWidth,					//!< [in] キャレットの幅 (ピクセル)
+	int nHeight					//!< [in] キャレットの高さ (ピクセル)
+)
 {
 	//
 	// キャレット用のビットマップを作成する
@@ -958,8 +961,8 @@ void CCaret::CreateEditCaret( COLORREF crCaret, COLORREF crBack, int nWidth, int
 	hbmpCaret = ::CreateCompatibleBitmap( hdc, nWidth, nHeight );
 	HDC hdcMem = ::CreateCompatibleDC( hdc );
 	HBITMAP hbmpOld = (HBITMAP)::SelectObject( hdcMem, hbmpCaret );
-	HBRUSH hbrCaret = ::CreateSolidBrush( crCaret );
-	HBRUSH hbrBack = ::CreateSolidBrush( crBack );
+	HBRUSH hbrCaret = ::CreateSolidBrush( caretColor );
+	HBRUSH hbrBack = ::CreateSolidBrush( caretBackColor );
 	HBRUSH hbrOld = (HBRUSH)::SelectObject( hdcMem, hbrCaret );
 	::PatBlt( hdcMem, 0, 0, nWidth, nHeight, PATCOPY );
 	::SelectObject( hdcMem, hbrBack );

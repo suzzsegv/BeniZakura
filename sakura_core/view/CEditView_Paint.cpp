@@ -334,7 +334,7 @@ EColorIndexType CEditView::GetColorIndex(
 			pcLayoutLineFirst = pcLayoutLineFirst->GetPrevLayout();
 		}
 
-		eColor = pcLayoutLineFirst->GetColorTypePrev();	/* 現在の色を指定 */
+		eColor = pcLayoutLineFirst->GetColorIndexPrev();	/* 現在の色を指定 */
 		pInfo->colorStrategyState = pcLayoutLineFirst->GetColorStrategyStatePrev();
 		pInfo->nPosInLogic = pcLayoutLineFirst->GetLogicOffset();
 
@@ -354,14 +354,14 @@ EColorIndexType CEditView::GetColorIndex(
 	if(pInfo->pStrategy)pInfo->pStrategy->InitStrategyStatus();
 
 	int nPosTo = pcLayout->GetLogicOffset() + t_min(nIndex, (int)pcLayout->GetLengthWithEOL() - 1);
-	CColor3Setting cColor;
+	CurrentColorIndexes currentColorIndexes;
 	while( pInfo->nPosInLogic <= nPosTo ){
 		if( bPrev && pInfo->nPosInLogic == nPosTo ){
 			break;
 		}
 
 		//色切替
-		pInfo->DoChangeColor(cLineStr, &cColor, pInfo->colorStrategyState);
+		pInfo->DoChangeColor(cLineStr, &currentColorIndexes, pInfo->colorStrategyState);
 
 		//1文字進む
 		pInfo->nPosInLogic += CNativeW::GetSizeOfChar(
@@ -406,41 +406,55 @@ void CEditView::SetCurrentColor( CGraphics& gr, EColorIndexType eColorIndex )
 	);
 }
 
-/*! 現在の色を指定
-	@param eColorIndex   選択を含む現在の色
-	@param eColorIndex2  選択以外の現在の色
-	@param eColorIndexBg 背景色
-
-	@date 2013.05.08 novice 範囲外チェック削除
-*/
-void CEditView::SetCurrentColor3( CGraphics& gr, EColorIndexType eColorIndex,  EColorIndexType eColorIndex2, EColorIndexType eColorIndexBg)
+/*!
+ * CEditView::SetCurrentBlendedColor - 3 つの色から求めた混合色とフォントを、描画に使う色とフォントに設定する
+ *
+ * 文字色と背景色は、GetBlendedTextColor() と GetBlendedBackColor() で求める。
+ * 非選択時の背景色が通常のテキストの背景色と同じ場合は、代わりに行の背景色を使う。
+ * 太字と下線は、最優先の色の設定で文字色と背景色が異なれば最優先の色、同じなら非選択時の色の設定に従う
+ */
+void CEditView::SetCurrentBlendedColor(
+	CGraphics& gr,								//!< [in, out] 色とフォントを設定する描画先
+	EColorIndexType topPriorityColorIndex,		//!< [in] 最優先の色 (選択範囲の色を含む)
+	EColorIndexType unselectedColorIndex,		//!< [in] 文字が選択されていないときの色
+	EColorIndexType lineBackColorIndex			//!< [in] 行の背景色
+)
 {
 	//インデックス決定
-	int		nColorIdx = ToColorInfoArrIndex(eColorIndex);
-	int		nColorIdx2 = ToColorInfoArrIndex(eColorIndex2);
-	int		nColorIdxBg = ToColorInfoArrIndex(eColorIndexBg);
+	int		topPriorityColorInfoIndex = ToColorInfoArrIndex(topPriorityColorIndex);
+	int		unselectedColorInfoIndex = ToColorInfoArrIndex(unselectedColorIndex);
+	int		lineBackColorInfoIndex = ToColorInfoArrIndex(lineBackColorIndex);
 
 	//実際に色を設定
-	const ColorInfo& info  = m_pTypeData->m_ColorInfoArr[nColorIdx];
-	const ColorInfo& info2 = m_pTypeData->m_ColorInfoArr[nColorIdx2];
-	const ColorInfo& infoBg = m_pTypeData->m_ColorInfoArr[nColorIdxBg];
-	gr.SetTextForeColor(GetTextColorByColorInfo2(info, info2));
+	const ColorInfo& rTopPriorityColorInfo = m_pTypeData->m_ColorInfoArr[topPriorityColorInfoIndex];
+	const ColorInfo& rUnselectedColorInfo = m_pTypeData->m_ColorInfoArr[unselectedColorInfoIndex];
+	const ColorInfo& rLineBackColorInfo = m_pTypeData->m_ColorInfoArr[lineBackColorInfoIndex];
+	gr.SetTextForeColor(GetBlendedTextColor(rTopPriorityColorInfo, rUnselectedColorInfo));
 	// 2012.11.21 背景色がテキストとおなじなら背景色はカーソル行背景
-	const ColorInfo& info3 = (info2.m_colBACK == m_crBack ? infoBg : info2);
-	if( nColorIdx == nColorIdx2 ){
-		gr.SetTextBackColor(info3.m_colBACK);
+	const ColorInfo& rUnselectedBackColorInfo = (rUnselectedColorInfo.m_colBACK == m_textBackColor ? rLineBackColorInfo : rUnselectedColorInfo);
+	if( topPriorityColorInfoIndex == unselectedColorInfoIndex ){
+		gr.SetTextBackColor(rUnselectedBackColorInfo.m_colBACK);
 	}else{
-		gr.SetTextBackColor(GetBackColorByColorInfo2(info, info3));
+		gr.SetTextBackColor(GetBlendedBackColor(rTopPriorityColorInfo, rUnselectedBackColorInfo));
 	}
 	gr.SetMyFont(
 		GetFontset().ChooseFontHandle(
-			info.m_colTEXT != info.m_colBACK ? info.m_bBoldFont  : info2.m_bBoldFont,
-			info.m_colTEXT != info.m_colBACK ? info.m_bUnderLine : info2.m_bUnderLine
+			rTopPriorityColorInfo.m_colTEXT != rTopPriorityColorInfo.m_colBACK ? rTopPriorityColorInfo.m_bBoldFont  : rUnselectedColorInfo.m_bBoldFont,
+			rTopPriorityColorInfo.m_colTEXT != rTopPriorityColorInfo.m_colBACK ? rTopPriorityColorInfo.m_bUnderLine : rUnselectedColorInfo.m_bUnderLine
 		)
 	);
 }
 
-inline COLORREF MakeColor2(COLORREF a, COLORREF b, int alpha)
+/*!
+ * BlendColor - 2 つの色を、指定した割合で混ぜた色を返す
+ *
+ *	@return 混ぜた色
+ */
+inline COLORREF BlendColor(
+	COLORREF a,		//!< [in] 1 つ目の色
+	COLORREF b,		//!< [in] 2 つ目の色
+	int alpha		//!< [in] 1 つ目の色の割合 (0〜256)
+)
 {
 #ifdef USE_SSE
 //	COLORREF result_mmx;
@@ -478,29 +492,53 @@ inline COLORREF MakeColor2(COLORREF a, COLORREF b, int alpha)
 #endif
 }
 
-COLORREF CEditView::GetTextColorByColorInfo2(const ColorInfo& info, const ColorInfo& info2)
+/*!
+ * CEditView::GetBlendedTextColor - 最優先の色と非選択時の色から求めた、混合色の文字色を返す
+ *
+ * 最優先の色の設定で文字色と背景色が異なる場合は、混ぜずに、最優先の色の文字色をそのまま返す。
+ * 同じ場合は、非選択時の文字色を返す。ただし、最優先の色が通常のテキストの背景色と同じ場合は、
+ * 反転した非選択時の文字色を返す
+ *
+ *	@return 文字色
+ */
+COLORREF CEditView::GetBlendedTextColor(
+	const ColorInfo& rTopPriorityColorInfo,	//!< [in] 最優先の色の設定 (選択範囲の色など)
+	const ColorInfo& rUnselectedColorInfo	//!< [in] 非選択時の色の設定
+)
 {
-	if( info.m_colTEXT != info.m_colBACK ){
-		return info.m_colTEXT;
+	if( rTopPriorityColorInfo.m_colTEXT != rTopPriorityColorInfo.m_colBACK ){
+		return rTopPriorityColorInfo.m_colTEXT;
 	}
 	// 反転表示
-	if( info.m_colBACK == m_crBack ){
-		return  info2.m_colTEXT ^ 0x00FFFFFF;
+	if( rTopPriorityColorInfo.m_colBACK == m_textBackColor ){
+		return  rUnselectedColorInfo.m_colTEXT ^ 0x00FFFFFF;
 	}
-	return  info2.m_colTEXT;
+	return  rUnselectedColorInfo.m_colTEXT;
 }
 
-COLORREF CEditView::GetBackColorByColorInfo2(const ColorInfo& info, const ColorInfo& info2)
+/*!
+ * CEditView::GetBlendedBackColor - 最優先の色と非選択時の色から求めた、混合色の背景色を返す
+ *
+ * 最優先の色の設定で文字色と背景色が異なる場合は、混ぜずに、最優先の色の背景色をそのまま返す。
+ * 同じ場合は、2 つの背景色を半分ずつ混ぜた色を返す。ただし、最優先の色が通常のテキストの背景色と同じ場合は、
+ * 反転した非選択時の背景色を返す
+ *
+ *	@return 背景色
+ */
+COLORREF CEditView::GetBlendedBackColor(
+	const ColorInfo& rTopPriorityColorInfo,	//!< [in] 最優先の色の設定 (選択範囲の色など)
+	const ColorInfo& rUnselectedColorInfo	//!< [in] 非選択時の色の設定
+)
 {
-	if( info.m_colTEXT != info.m_colBACK ){
-		return info.m_colBACK;
+	if( rTopPriorityColorInfo.m_colTEXT != rTopPriorityColorInfo.m_colBACK ){
+		return rTopPriorityColorInfo.m_colBACK;
 	}
 	// 反転表示
-	if( info.m_colBACK == m_crBack ){
-		return  info2.m_colBACK ^ 0x00FFFFFF;
+	if( rTopPriorityColorInfo.m_colBACK == m_textBackColor ){
+		return  rUnselectedColorInfo.m_colBACK ^ 0x00FFFFFF;
 	}
 	int alpha = 255 * 50 / 100; // 50%
-	return MakeColor2(info.m_colBACK, info2.m_colBACK, alpha);
+	return BlendColor(rTopPriorityColorInfo.m_colBACK, rUnselectedColorInfo.m_colBACK, alpha);
 }
 
 
@@ -919,19 +957,19 @@ bool CEditView::DrawLayoutLine(SColorStrategyInfo* pInfo)
 	// レイアウト先頭行の場合には、 color を初期化する.
 	if(pcLayout && pcLayout->GetLogicOffset()==0){			/* */
 		CColorStrategyPool* pool = CColorStrategyPool::getInstance();
-		pInfo->pStrategy = pool->GetStrategyByColor(pcLayout->GetColorTypePrev());
+		pInfo->pStrategy = pool->GetStrategyByColor(pcLayout->GetColorIndexPrev());
 		if(pInfo->pStrategy)pInfo->pStrategy->InitStrategyStatus();
-		SetCurrentColor(pInfo->gr, pcLayout->GetColorTypePrev());
+		SetCurrentColor(pInfo->gr, pcLayout->GetColorIndexPrev());
 	}
 
 	// 描画範囲外の場合は色切替だけで抜ける
 	if(pInfo->pDispPos->GetDrawPos().y < GetTextArea().GetAreaTop()){
 		if(pcLayout){
 			bool bChange = false;
-			CColor3Setting cColor;
+			CurrentColorIndexes currentColorIndexes;
 			while(pInfo->nPosInLogic < pcLayout->GetLogicOffset() + pcLayout->GetLengthWithEOL()){
 				//色切替
-				bChange |= pInfo->DoChangeColor(cLineStr, &cColor, pInfo->colorStrategyState);
+				bChange |= pInfo->DoChangeColor(cLineStr, &currentColorIndexes, pInfo->colorStrategyState);
 
 				//1文字進む
 				pInfo->nPosInLogic += CNativeW::GetSizeOfChar(
@@ -941,7 +979,7 @@ bool CEditView::DrawLayoutLine(SColorStrategyInfo* pInfo)
 										);
 			}
 			if( bChange ){
-				SetCurrentColor3(pInfo->gr, cColor.eColorIndex, cColor.eColorIndex2, cColor.eColorIndexBg);
+				SetCurrentBlendedColor(pInfo->gr, currentColorIndexes.topPriorityColorIndex, currentColorIndexes.unselectedColorIndex, currentColorIndexes.lineBackColorIndex);
 			}
 		}
 		return false;
@@ -949,12 +987,12 @@ bool CEditView::DrawLayoutLine(SColorStrategyInfo* pInfo)
 
 	// コンフィグ
 	int nLineHeight = GetTextMetrics().GetHankakuDy();  //行の縦幅？
-	CTypeSupport	cCaretLineBg(this, COLORIDX_CARETLINEBG);
-	CTypeSupport&	cBackType = (IsCaretLineBackgroundVisible() &&
-		GetCaret().GetCaretLayoutPos().GetY() == pInfo->pDispPos->GetLayoutLineRef() ?  cCaretLineBg : cTextType);
+	CTypeSupport	caretLineBackType(this, COLORIDX_CARETLINEBG);
+	CTypeSupport&	rLineBackType = (IsCaretLineBackgroundVisible() &&
+		GetCaret().GetCaretLayoutPos().GetY() == pInfo->pDispPos->GetLayoutLineRef() ?  caretLineBackType : cTextType);
 	bool bTransText = IsBkBitmap();
 	if( bTransText ){
-		bTransText = cBackType.GetBackColor() == cTextType.GetBackColor();
+		bTransText = rLineBackType.GetBackColor() == cTextType.GetBackColor();
 	}
 
 	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
@@ -980,7 +1018,7 @@ bool CEditView::DrawLayoutLine(SColorStrategyInfo* pInfo)
 	{
 		RECT rcClip;
 		if(!bTransText && GetTextArea().GenerateClipRect(&rcClip,*pInfo->pDispPos,(Int)pcLayout->GetIndent())){
-			cBackType.FillBack(pInfo->gr,rcClip);
+			rLineBackType.FillBack(pInfo->gr,rcClip);
 		}
 		//描画位置進める
 		pInfo->pDispPos->ForwardDrawCol((Int)pcLayout->GetIndent());
@@ -994,9 +1032,9 @@ bool CEditView::DrawLayoutLine(SColorStrategyInfo* pInfo)
 	if(pcLayout){
 		while(pInfo->nPosInLogic < pcLayout->GetLogicOffset() + pcLayout->GetLengthWithEOL()){
 			//色切替
-			CColor3Setting cColor;
-			if( pInfo->DoChangeColor(cLineStr, &cColor, pInfo->colorStrategyState) ){
-				SetCurrentColor3(pInfo->gr, cColor.eColorIndex, cColor.eColorIndex2, cColor.eColorIndexBg);
+			CurrentColorIndexes currentColorIndexes;
+			if( pInfo->DoChangeColor(cLineStr, &currentColorIndexes, pInfo->colorStrategyState) ){
+				SetCurrentBlendedColor(pInfo->gr, currentColorIndexes.topPriorityColorIndex, currentColorIndexes.unselectedColorIndex, currentColorIndexes.lineBackColorIndex);
 			}
 
 			//1文字情報取得 $$高速化可能
@@ -1033,7 +1071,7 @@ bool CEditView::DrawLayoutLine(SColorStrategyInfo* pInfo)
 	bool rcClipRet = GetTextArea().GenerateClipRectRight(&rcClip,*pInfo->pDispPos);
 	if(rcClipRet){
 		if( !bTransText ){
-			cBackType.FillBack(pInfo->gr,rcClip);
+			rLineBackType.FillBack(pInfo->gr,rcClip);
 		}
 		CTypeSupport cSelectType(this, COLORIDX_SELECT);
 		if( GetSelectionInfo().IsTextSelected() && cSelectType.IsDisp() ){
@@ -1050,8 +1088,8 @@ bool CEditView::DrawLayoutLine(SColorStrategyInfo* pInfo)
 				rcSelect.right  = GetTextArea().GetAreaLeft() + nSelectToPx;
 				RECT rcDraw;
 				if( ::IntersectRect(&rcDraw, &rcClip, &rcSelect) ){
-					COLORREF color = GetBackColorByColorInfo2(cSelectType.GetColorInfo(), cBackType.GetColorInfo());
-					if( color != cBackType.GetBackColor() ){
+					COLORREF color = GetBlendedBackColor(cSelectType.GetColorInfo(), rLineBackType.GetColorInfo());
+					if( color != rLineBackType.GetBackColor() ){
 						pInfo->gr.FillSolidMyRect(rcDraw, color);
 					}
 				}
@@ -1155,7 +1193,7 @@ void CEditView::DispZeroWidthSelected(
 	// αブレンドあり
 	CTypeSupport cTextType(this, COLORIDX_TEXT);
 	CTypeSupport cSelectType(this, COLORIDX_SELECT);
-	COLORREF crSelect = GetBackColorByColorInfo2(cSelectType.GetColorInfo(), cTextType.GetColorInfo());
+	COLORREF crSelect = GetBlendedBackColor(cSelectType.GetColorInfo(), cTextType.GetColorInfo());
 #else
 	// αブレンドなし
 	CTypeSupport cSelectType(this, COLORIDX_SELECT);

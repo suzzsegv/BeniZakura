@@ -251,7 +251,7 @@ protected:
 		CLayout*				pLayoutPrev,
 		CLogicInt				nLineNum,
 		CLogicPoint				_ptDelLogicalFrom,
-		EColorIndexType			nCurrentLineType,
+		EColorIndexType			colorIndexPrev,
 		ColorStrategyState		colorStrategyStatePrev,
 		const CalTextWidthArg*	pctwArg,
 		CLayoutInt*				_pnExtInsLineNum

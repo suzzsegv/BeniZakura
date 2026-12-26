@@ -369,23 +369,21 @@ BOOL CRegexKeyword::RegexKeyLineStart( void )
 	return TRUE;
 }
 
-//!	正規表現検索処理
-/*!	@brief 正規表現検索
-
-	正規表現キーワードを検索する。
-
-	@retval TRUE 一致
-	@retval FALSE 不一致
-
-	@note RegexKeyLineStart関数によって初期化されていること。
-*/
+/*!
+ * CRegexKeyword::RegexIsKeyword - 指定位置から始まる文字列が、正規表現キーワードに一致するかを返す
+ *
+ * 行ごとに検索結果を保持し、同じ行の次の呼び出しで再利用する。
+ * このため、行の検索を始める前に RegexKeyLineStart() を呼び出しておく必要がある
+ *
+ *	@return TRUE: 一致した / FALSE: 一致しない, または正規表現キーワードを使わない設定
+ */
 BOOL CRegexKeyword::RegexIsKeyword(
 	const CStringRef&	cStr,		//!< [in] 検索対象文字列
 //	const wchar_t*		pLine,		//!< [in] １行のデータ
 	int					nPos,		//!< [in] 検索開始オフセット
 //	int					nLineLen,	//!< [in] １行の長さ
-	int*				nMatchLen,	//!< [out] マッチした長さ
-	int*				nMatchColor	//!< [out] マッチした色番号
+	int*				nMatchLen,	//!< [out] 一致した文字列の長さ (文字数). 一致した場合だけ格納する
+	int*				pMatchedColorInfoIndex	//!< [out] 一致したキーワードの、色の設定の配列の添字. 一致した場合だけ格納する
 )
 {
 	int	i, matched;
@@ -410,9 +408,9 @@ BOOL CRegexKeyword::RegexIsKeyword(
 			{
 				*nMatchLen   = m_sInfo[i].nLength;
 #ifdef USE_PARENT
-				*nMatchColor = m_pTypes->m_RegexKeywordArr[i].m_nColorIndex;
+				*pMatchedColorInfoIndex = m_pTypes->m_RegexKeywordArr[i].m_nColorIndex;
 #else
-				*nMatchColor = m_sInfo[i].sRegexKey.m_nColorIndex;
+				*pMatchedColorInfoIndex = m_sInfo[i].sRegexKey.m_nColorIndex;
 #endif
 				return TRUE;  /* マッチした */
 			}
@@ -442,9 +440,9 @@ BOOL CRegexKeyword::RegexIsKeyword(
 						{
 							*nMatchLen   = m_sInfo[i].nLength;
 #ifdef USE_PARENT
-							*nMatchColor = m_pTypes->m_RegexKeywordArr[i].m_nColorIndex;
+							*pMatchedColorInfoIndex = m_pTypes->m_RegexKeywordArr[i].m_nColorIndex;
 #else
-							*nMatchColor = m_sInfo[i].sRegexKey.m_nColorIndex;
+							*pMatchedColorInfoIndex = m_sInfo[i].sRegexKey.m_nColorIndex;
 #endif
 							return TRUE;  /* マッチした */
 						}

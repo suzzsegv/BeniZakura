@@ -46,35 +46,35 @@ bool CFigure_Eol::DrawImp(SColorStrategyInfo* pInfo)
 	CEol cEol = pcLayout2->GetLayoutEol();
 	if(cEol.GetLen()){
 		// CFigureSpace::DrawImp_StyleSelectもどき。選択・検索色を優先する
-		CTypeSupport cCurrentType(pcView, pInfo->GetCurrentTopPriorityColor());	// 周辺の色（現在の指定色/選択色）
-		CTypeSupport cCurrentType2(pcView, pInfo->GetCurrentUnselectedColor());	// 周辺の色（現在の指定色）
+		CTypeSupport topPriorityType(pcView, pInfo->GetCurrentTopPriorityColor());	// 周辺の色（現在の指定色/選択色）
+		CTypeSupport unselectedType(pcView, pInfo->GetCurrentUnselectedColor());	// 周辺の色（現在の指定色）
 		CTypeSupport cTextType(pcView, COLORIDX_TEXT);				// テキストの指定色
-		CTypeSupport cSpaceType(pcView, pcView->GetTextDrawer()._GetColorIdx(GetColorIdx()));	// 空白の指定色
+		CTypeSupport cSpaceType(pcView, pcView->GetTextDrawer().GetDisplayColorIndex(GetFigureColorIndex()));	// 空白の指定色
 		CTypeSupport cSearchType(pcView, COLORIDX_SEARCH);	// 検索色(EOL固有)
-		CTypeSupport cCurrentTypeBg(pcView, pInfo->GetCurrentColorBg());
-		CTypeSupport& cCurrentType3 = (cCurrentType2.GetBackColor() == cTextType.GetBackColor() ? cCurrentTypeBg: cCurrentType2);
+		CTypeSupport lineBackType(pcView, pInfo->GetCurrentLineBackColor());
+		CTypeSupport& rUnselectedBackType = (unselectedType.GetBackColor() == cTextType.GetBackColor() ? lineBackType: unselectedType);
 		COLORREF crText;
 		COLORREF crBack;
 		bool bSelecting = pInfo->GetCurrentTopPriorityColor() != pInfo->GetCurrentUnselectedColor();
-		bool blendColor = bSelecting && cCurrentType.GetTextColor() == cCurrentType.GetBackColor(); // 選択混合色
-		CTypeSupport& currentStyle = blendColor ? cCurrentType2 : cCurrentType;
+		bool isBlended = bSelecting && topPriorityType.GetTextColor() == topPriorityType.GetBackColor(); // 選択混合色
+		CTypeSupport& rFontStyleType = isBlended ? unselectedType : topPriorityType;
 		CTypeSupport *pcText, *pcBack;
-		if( bSelecting && !blendColor ){
+		if( bSelecting && !isBlended ){
 			// 選択文字色固定指定
-			pcText = &cCurrentType;
-			pcBack = &cCurrentType;
+			pcText = &topPriorityType;
+			pcBack = &topPriorityType;
 		}else if( pInfo->GetCurrentUnselectedColor() == COLORIDX_SEARCH ){
 			// 検索色優先
 			pcText = &cSearchType;
 			pcBack = &cSearchType;
 		}else{
-			pcText = cSpaceType.GetTextColor() == cTextType.GetTextColor() ? &cCurrentType2 : &cSpaceType;
-			pcBack = cSpaceType.GetBackColor() == cTextType.GetBackColor() ? &cCurrentType3 : &cSpaceType;
+			pcText = cSpaceType.GetTextColor() == cTextType.GetTextColor() ? &unselectedType : &cSpaceType;
+			pcBack = cSpaceType.GetBackColor() == cTextType.GetBackColor() ? &rUnselectedBackType : &cSpaceType;
 		}
-		if( blendColor ){
+		if( isBlended ){
 			// 混合色(検索色を優先しつつ)
-			crText = pcView->GetTextColorByColorInfo2(cCurrentType.GetColorInfo(), pcText->GetColorInfo());
-			crBack = pcView->GetBackColorByColorInfo2(cCurrentType.GetColorInfo(), pcBack->GetColorInfo());
+			crText = pcView->GetBlendedTextColor(topPriorityType.GetColorInfo(), pcText->GetColorInfo());
+			crBack = pcView->GetBlendedBackColor(topPriorityType.GetColorInfo(), pcBack->GetColorInfo());
 		}else{
 			crText = pcText->GetTextColor();
 			crBack = pcBack->GetBackColor();
@@ -83,7 +83,7 @@ bool CFigure_Eol::DrawImp(SColorStrategyInfo* pInfo)
 		pInfo->gr.PushTextBackColor(crBack);
 		bool bTrans = pcView->IsBkBitmap() && cTextType.GetBackColor() == crBack;
 		pInfo->gr.PushMyFont(
-			pInfo->pcView->GetFontset().ChooseFontHandle(cSpaceType.IsBoldFont() || currentStyle.IsBoldFont(), cSpaceType.HasUnderLine())
+			pInfo->pcView->GetFontset().ChooseFontHandle(cSpaceType.IsBoldFont() || rFontStyleType.IsBoldFont(), cSpaceType.HasUnderLine())
 		);
 		
 		DispPos sPos(*pInfo->pDispPos);	// 現在位置を覚えておく
@@ -205,7 +205,7 @@ void _DrawEOL(
 	const CMyRect&	rcEol,
 	CEol			cEol,
 	bool			bBold,
-	COLORREF		pColor
+	COLORREF		color
 );
 
 //2007.08.30 kobake 追加
@@ -257,27 +257,21 @@ void _DispEOL(CGraphics& gr, DispPos* pDispPos, CEol cEol, const CEditView* pcVi
 }
 
 
-//	May 23, 2000 genta
 /*!
-画面描画補助関数:
-行末の改行マークを改行コードによって書き分ける（メイン）
-
-@note bBoldがTRUEの時は横に1ドットずらして重ね書きを行うが、
-あまり太く見えない。
-
-@date 2001.12.21 YAZAKI 改行記号の描きかたを変更。ペンはこの関数内で作るようにした。
-						矢印の先頭を、sx, syにして描画ルーチン書き直し。
-*/
+ * _DrawEOL - 改行コードの種類に応じた改行記号を描画する
+ *
+ * 太字の場合は、1 ドットずらして重ね書きする。ただし、あまり太く見えない
+ */
 void _DrawEOL(
-	CGraphics&		gr,		//!< Device Context Handle
-	const CMyRect&	rcEol,		//!< 描画領域
-	CEol			cEol,		//!< 行末コード種別
-	bool			bBold,		//!< TRUE: 太字
-	COLORREF		pColor		//!< 色
+	CGraphics&		gr,			//!< [in, out] 描画先
+	const CMyRect&	rcEol,		//!< [in] 描画領域
+	CEol			cEol,		//!< [in] 改行コードの種類
+	bool			bBold,		//!< [in] true: 太字 / false: 通常
+	COLORREF		color		//!< [in] 改行記号の色
 )
 {
 	int sx, sy;	//	矢印の先頭
-	gr.SetPen( pColor );
+	gr.SetPen( color );
 
 	switch( cEol.GetType() ){
 	case EOL_CRLF:	//	下左矢印

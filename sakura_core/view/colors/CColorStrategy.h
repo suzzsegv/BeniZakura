@@ -82,15 +82,15 @@ class CColor_Found;
 class CColor_Select;
 class Color_PreprocessorConditional;
 
-//! 色設定
-struct CColor3Setting {
-	EColorIndexType eColorIndex;    //!< 選択を含む現在の色
-	EColorIndexType eColorIndex2;   //!< 選択以外の現在の色
-	EColorIndexType eColorIndexBg;  //!< 背景色
+//! 現在の文字の色
+struct CurrentColorIndexes {
+	EColorIndexType topPriorityColorIndex;		//!< 優先順位が最も高い色。選択範囲の色を含む
+	EColorIndexType unselectedColorIndex;		//!< 文字が選択されていないときの色
+	EColorIndexType lineBackColorIndex;			//!< 行の背景色
 };
 
 struct SColorStrategyInfo{
-	SColorStrategyInfo() : sDispPosBegin(0,0), pStrategy(NULL), pStrategyFound(NULL), pStrategySelect(NULL), pStrategyPreprocessorConditional(NULL), m_colorIdxBackLine(COLORIDX_TEXT) {}
+	SColorStrategyInfo() : sDispPosBegin(0,0), pStrategy(NULL), pStrategyFound(NULL), pStrategySelect(NULL), pStrategyPreprocessorConditional(NULL), m_lineBackColorIndex(COLORIDX_TEXT) {}
 
 	//参照
 	CEditView*	pcView;
@@ -110,15 +110,21 @@ struct SColorStrategyInfo{
 	CColor_Found*		pStrategyFound;
 	CColor_Select*		pStrategySelect;
 	Color_PreprocessorConditional*	pStrategyPreprocessorConditional;
-	EColorIndexType		m_colorIdxBackLine;
+	EColorIndexType		m_lineBackColorIndex;
 	ColorStrategyState	colorStrategyState;
 
 	//! 色の切り替え
-	bool DoChangeColor(const CStringRef& cLineStr, CColor3Setting *pcColor, ColorStrategyState& rColorStrategyState);
+	bool DoChangeColor(const CStringRef& cLineStr, CurrentColorIndexes *pCurrentColorIndexes, ColorStrategyState& rColorStrategyState);
 	EColorIndexType GetCurrentTopPriorityColor() const;
 	EColorIndexType GetCurrentUnselectedColor() const;
 	EColorIndexType GetCurrentColorByLineContent() const;
-	EColorIndexType GetCurrentColorBg() const{ return m_colorIdxBackLine; }
+
+	/*!
+	 * SColorStrategyInfo::GetCurrentLineBackColor - 現在の行の背景色を返す
+	 *
+	 *	@return カーソル行の背景色 (COLORIDX_CARETLINEBG), または通常のテキストの色 (COLORIDX_TEXT)
+	 */
+	EColorIndexType GetCurrentLineBackColor() const{ return m_lineBackColorIndex; }
 
 	//! 現在のスキャン位置
 	CLogicInt GetPosInLogic() const
@@ -203,7 +209,7 @@ public:
 	*/
 	//@@@ 2002.09.22 YAZAKI
 	// 2005.11.21 Moca 引用符の色分け情報を引数から除去
-	bool CheckColorMODE(
+	bool UpdateColorStrategy(
 			CColorStrategy** ppcColorStrategy,
 			int nPos,
 			const CStringRef& cLineStr,

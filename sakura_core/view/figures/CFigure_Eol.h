@@ -35,7 +35,13 @@ public:
 	//action
 	bool DrawImp(SColorStrategyInfo* pInfo);
 	void DispSpace(CGraphics& gr, DispPos* pDispPos, CEditView* pcView, bool bTrans) const {};
-	EColorIndexType GetColorIdx(void) const{ return COLORIDX_EOL; }
+
+	/*!
+	 * CFigure_Eol::GetFigureColorIndex - 改行記号の描画に使う色を返す
+	 *
+	 *	@return 改行記号の色
+	 */
+	EColorIndexType GetFigureColorIndex(void) const{ return COLORIDX_EOL; }
 };
 
 #endif /* SAKURA_CFIGURE_EOL_F6A22B9F_DDED_4BE9_9A2C_62931DB224F6_H_ */

@@ -34,7 +34,13 @@ public:
 
 	//action
 	void DispSpace(CGraphics& gr, DispPos* pDispPos, CEditView* pcView, bool trans) const;
-	EColorIndexType GetColorIdx(void) const{ return COLORIDX_SPACE; }
+
+	/*!
+	 * CFigure_HanSpace::GetFigureColorIndex - 半角空白の描画に使う色を返す
+	 *
+	 *	@return 半角空白の色
+	 */
+	EColorIndexType GetFigureColorIndex(void) const{ return COLORIDX_SPACE; }
 };
 
 #endif /* SAKURA_CFIGURE_HANSPACE_5C46367B_9CE4_47DF_A1A1_7AF7BB1D5C92_H_ */

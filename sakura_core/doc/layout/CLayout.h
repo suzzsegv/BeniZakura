@@ -71,13 +71,27 @@ public:
 	CLogicInt GetLogicLineNo() const{ if(this)return m_ptLogicPos.GetY2(); else return CLogicInt(-1); } //$$$高速化
 	CLogicInt GetLogicOffset() const{ return m_ptLogicPos.GetX2(); }
 	CLogicPoint GetLogicPos() const{ return m_ptLogicPos; }
-	EColorIndexType GetColorTypePrev() const{ return m_colorIndexPrev; }
+
+	/*!
+	 * CLayout::GetColorIndexPrev - 前の行の最後の文字の色を返す
+	 *
+	 * コメントなど, 前の行から続く色分けを, この行の先頭で再開するために使う
+	 *
+	 *	@return 前の行の最後の文字の色
+	 */
+	EColorIndexType GetColorIndexPrev() const{ return m_colorIndexPrev; }
 	ColorStrategyState GetColorStrategyStatePrev() const{ return colorStrategyState; }
 	CLayoutInt GetLayoutWidth() const{ return m_nLayoutWidth; }		// 2009.08.28 nasukoji	このレイアウト行の改行を含むレイアウト長を返す
 
 	//変更インターフェース
 	void OffsetLogicLineNo(CLogicInt n){ m_ptLogicPos.y+=n; }
-	void SetColorTypePrev(EColorIndexType colorIndexPrev)
+
+	/*!
+	 * CLayout::SetColorIndexPrev - 前の行の最後の文字の色を設定する
+	 */
+	void SetColorIndexPrev(
+		EColorIndexType colorIndexPrev	//!< [in] 前の行の最後の文字の色
+	)
 	{
 		m_colorIndexPrev = colorIndexPrev;
 	}

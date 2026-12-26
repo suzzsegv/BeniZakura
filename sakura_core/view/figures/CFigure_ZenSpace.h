@@ -34,7 +34,13 @@ public:
 
 	//action
 	void DispSpace(CGraphics& gr, DispPos* pDispPos, CEditView* pcView, bool bTrans) const;
-	EColorIndexType GetColorIdx(void) const{ return COLORIDX_ZENSPACE; }
+
+	/*!
+	 * CFigure_ZenSpace::GetFigureColorIndex - 全角空白の描画に使う色を返す
+	 *
+	 *	@return 全角空白の色
+	 */
+	EColorIndexType GetFigureColorIndex(void) const{ return COLORIDX_ZENSPACE; }
 };
 
 #endif /* SAKURA_CFIGURE_ZENSPACE_DFBCDF91_0C96_4195_86C4_D0A3D480E1EB_H_ */

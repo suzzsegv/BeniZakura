@@ -34,7 +34,13 @@ public:
 
 	//action
 	void DispSpace(CGraphics& gr, DispPos* pDispPos, CEditView* pcView, bool bTrans) const;
-	EColorIndexType GetColorIdx(void) const{ return COLORIDX_TAB; }
+
+	/*!
+	 * CFigure_Tab::GetFigureColorIndex - タブ記号の描画に使う色を返す
+	 *
+	 *	@return タブ記号の色
+	 */
+	EColorIndexType GetFigureColorIndex(void) const{ return COLORIDX_TAB; }
 };
 
 #endif /* SAKURA_CFIGURE_TAB_BE7B2FF5_E07E_4DEC_BE66_C90F628C1ED1_H_ */

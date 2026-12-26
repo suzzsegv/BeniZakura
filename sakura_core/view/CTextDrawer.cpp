@@ -44,7 +44,14 @@ const CTextArea* CTextDrawer::GetTextArea() const
 
 using namespace std;
 
-EColorIndexType CTextDrawer::_GetColorIdx(EColorIndexType nColorIdx) const
+/*!
+ * CTextDrawer::GetDisplayColorIndex - 表示の設定に従って、実際の表示に使う色を返す
+ *
+ *	@return 指定した色。指定した色が表示しない設定の場合は、通常のテキストの色 (COLORIDX_TEXT)
+ */
+EColorIndexType CTextDrawer::GetDisplayColorIndex(
+	EColorIndexType nColorIdx	//!< [in] 調べる色
+) const
 {
 	if(CTypeSupport(m_pEditView,nColorIdx).IsDisp())return nColorIdx;	//特殊色
 	return COLORIDX_TEXT;												//通常色
@@ -349,16 +356,16 @@ void CTextDrawer::DispLineNumber(
 
 
 	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
-	//                     nColorIndexを決定                       //
+	//                 lineNumberColorIndexを決定                  //
 	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
-	EColorIndexType nColorIndex = COLORIDX_GYOU;	/* 行番号 */
+	EColorIndexType lineNumberColorIndex = COLORIDX_GYOU;	/* 行番号 */
 	const CDocLine*	pCDocLine = NULL;
 	if( pcLayout ){
 		pCDocLine = pcLayout->GetDocLineRef();
 
 		if( pView->m_pcEditDoc->m_cDocEditor.IsModified() && CModifyVisitor().IsLineModified(pCDocLine) ){		/* 変更フラグ */
 			if( CTypeSupport(pView,COLORIDX_GYOU_MOD).IsDisp() )	// 2006.12.12 ryoji
-				nColorIndex = COLORIDX_GYOU_MOD;	/* 行番号（変更行） */
+				lineNumberColorIndex = COLORIDX_GYOU_MOD;	/* 行番号（変更行） */
 		}
 	}
 
@@ -367,16 +374,16 @@ void CTextDrawer::DispLineNumber(
 		// ブックマークの表示
 		if(CBookmarkGetter(pCDocLine).IsBookmarked()){
 			if( CTypeSupport(pView,COLORIDX_MARK).IsDisp() ) {
-				nColorIndex = COLORIDX_MARK;
+				lineNumberColorIndex = COLORIDX_MARK;
 			}
 		}
 	}
 
 	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
-	//             決定されたnColorIndexを使って描画               //
+	//         決定されたlineNumberColorIndexを使って描画          //
 	// -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 
-	CTypeSupport cColorType(pView,nColorIndex);
+	CTypeSupport lineNumberType(pView,lineNumberColorIndex);
 	CTypeSupport cMarkType(pView,COLORIDX_MARK);
 
 	//該当行の行番号エリア矩形
@@ -386,7 +393,7 @@ void CTextDrawer::DispLineNumber(
 	rcLineNum.top = y;
 	rcLineNum.bottom = y + nLineHeight;
 	
-	bool bTrans = pView->IsBkBitmap() && cTextType.GetBackColor() == cColorType.GetBackColor();
+	bool bTrans = pView->IsBkBitmap() && cTextType.GetBackColor() == lineNumberType.GetBackColor();
 	bool bTransText = pView->IsBkBitmap();
 
 	if(!pcLayout){
@@ -396,9 +403,9 @@ void CTextDrawer::DispLineNumber(
 		}
 	}
 	else if( CTypeSupport(pView,COLORIDX_GYOU).IsDisp() ){ /* 行番号表示／非表示 */
-		gr.PushTextForeColor(cColorType.GetTextColor());	//テキスト：行番号の色
-		gr.PushTextBackColor( cColorType.GetBackColor() );	//テキスト：行番号背景の色
-		gr.PushMyFont(cColorType.GetTypeFont());			//フォント：行番号のフォント
+		gr.PushTextForeColor(lineNumberType.GetTextColor());	//テキスト：行番号の色
+		gr.PushTextBackColor( lineNumberType.GetBackColor() );	//テキスト：行番号背景の色
+		gr.PushMyFont(lineNumberType.GetTypeFont());			//フォント：行番号のフォント
 
 		//描画文字列
 		wchar_t szLineNum[18];
@@ -447,7 +454,7 @@ void CTextDrawer::DispLineNumber(
 			rc.top = y;
 			rc.right = nLineNumAreaWidth - 1;
 			rc.bottom = y + nLineHeight;
-			gr.FillSolidMyRect(rc, cColorType.GetTextColor());
+			gr.FillSolidMyRect(rc, lineNumberType.GetTextColor());
 		}
 
 		gr.PopTextForeColor();
@@ -457,7 +464,7 @@ void CTextDrawer::DispLineNumber(
 	else{
 		// 行番号エリアの背景描画
 		if( !bTrans ){
-			cColorType.FillBack(gr,rcLineNum);
+			lineNumberType.FillBack(gr,rcLineNum);
 		}
 	}
 
@@ -468,7 +475,7 @@ void CTextDrawer::DispLineNumber(
 		/* とりあえずブックマークに縦線 */
 		if(CBookmarkGetter(pCDocLine).IsBookmarked() && !cMarkType.IsDisp() )
 		{
-			gr.PushPen(cColorType.GetTextColor(),2);
+			gr.PushPen(lineNumberType.GetTextColor(),2);
 			::MoveToEx( gr, 1, y, NULL );
 			::LineTo( gr, 1, y + nLineHeight );
 			gr.PopPen();

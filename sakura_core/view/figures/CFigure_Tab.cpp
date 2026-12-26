@@ -9,7 +9,7 @@
 //2007.08.28 kobake 追加
 void _DispTab( CGraphics& gr, DispPos* pDispPos, const CEditView* pcView );
 //タブ矢印描画関数	//@@@ 2003.03.26 MIK
-void _DrawTabArrow( CGraphics& gr, int nPosX, int nPosY, int nWidth, int nHeight, bool bBold, COLORREF pColor );
+void _DrawTabArrow( CGraphics& gr, int nPosX, int nPosY, int nWidth, int nHeight, bool bBold, COLORREF color );
 
 // -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- //
 //                         CFigure_Tab                           //
@@ -113,24 +113,26 @@ void CFigure_Tab::DispSpace(CGraphics& gr, DispPos* pDispPos, CEditView* pcView,
 
 
 
-/*
-	タブ矢印描画関数
-*/
+/*!
+ * _DrawTabArrow - タブ記号の矢印を描画する
+ *
+ * 太字の場合は、下に 1 ドットずらして重ね書きする
+ */
 void _DrawTabArrow(
-	CGraphics&	_gr,
-	int			nPosX,   //ピクセルX
-	int			nPosY,   //ピクセルY
-	int			nWidth,  //ピクセルW
-	int			nHeight, //ピクセルH
-	bool		bBold,
-	COLORREF	pColor
+	CGraphics&	_gr,		//!< [in] 描画先
+	int			nPosX,		//!< [in] 描画領域の左端の X 座標 (ピクセル)
+	int			nPosY,		//!< [in] 描画領域の上端の Y 座標 (ピクセル)
+	int			nWidth,		//!< [in] 描画領域の幅 (ピクセル)
+	int			nHeight,	//!< [in] 描画領域の高さ (ピクセル)
+	bool		bBold,		//!< [in] true: 太字 / false: 通常
+	COLORREF	color		//!< [in] 矢印の色
 )
 {
 	// 一時的なペンを使用するため、新しく CGraphics オブジェクトを作成。
 	CGraphics gr(_gr);
 
 	// ペン設定
-	gr.SetPen( pColor );
+	gr.SetPen( color );
 
 	// 幅調整
 	nWidth--;

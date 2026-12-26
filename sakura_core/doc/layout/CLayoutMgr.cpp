@@ -551,7 +551,7 @@ void CLayoutMgr::DeleteData_CLayoutMgr(
 		pLayoutWork = pLayoutWork->GetPrevLayout();
 		--nLineWork;
 	}
-	colorIndexPrev = pLayoutWork->GetColorTypePrev();
+	colorIndexPrev = pLayoutWork->GetColorIndexPrev();
 	colorStrategyStatePrev = pLayoutWork->GetColorStrategyStatePrev();
 
 	/* テキストのデータを削除 */
@@ -706,7 +706,7 @@ void CLayoutMgr::InsertData_CLayoutMgr(
 
 				nInsStartLogicalLine = pLayout->GetLogicLineNo();
 				nInsStartLogicalPos  = nInsPos + pLayout->GetLogicOffset();
-				colorIndexPrev = pLayout->GetColorTypePrev();
+				colorIndexPrev = pLayout->GetColorIndexPrev();
 				colorStrategyStatePrev = pLayout->GetColorStrategyStatePrev();
 			}
 		}
@@ -717,7 +717,7 @@ void CLayoutMgr::InsertData_CLayoutMgr(
 
 		nInsStartLogicalLine = pLayout->GetLogicLineNo();
 		nInsStartLogicalPos  = nInsPos + pLayout->GetLogicOffset();
-		colorIndexPrev = pLayout->GetColorTypePrev();
+		colorIndexPrev = pLayout->GetColorIndexPrev();
 		colorStrategyStatePrev = pLayout->GetColorStrategyStatePrev();
 	}
 
@@ -728,7 +728,7 @@ void CLayoutMgr::InsertData_CLayoutMgr(
 			nLineWork--;
 		}
 		if( NULL != pLayoutWork ){
-			colorIndexPrev = pLayoutWork->GetColorTypePrev();
+			colorIndexPrev = pLayoutWork->GetColorIndexPrev();
 			colorStrategyStatePrev = pLayout->GetColorStrategyStatePrev();
 		}else{
 			colorIndexPrev = COLORIDX_DEFAULT;
@@ -1392,7 +1392,7 @@ void CLayoutMgr::DUMP()
 		MYTRACE( L"\tm_nLength=%d\n",		pLayout->GetLengthWithEOL() );
 		MYTRACE( L"\tm_enumEOLType =%ls\n",	pLayout->GetLayoutEol().GetName() );
 		MYTRACE( L"\tm_nEOLLen =%d\n",		pLayout->GetLayoutEol().GetLen() );
-		MYTRACE( L"\tm_nTypePrev=%d\n",		pLayout->GetColorTypePrev() );
+		MYTRACE( L"\tm_nTypePrev=%d\n",		pLayout->GetColorIndexPrev() );
 		pData = CDocReader(*m_pcDocLineMgr).GetLineStr( pLayout->GetLogicLineNo(), &nDataLen );
 		MYTRACE( L"\t[%ls]\n", pData );
 		pLayout = pLayoutNext;

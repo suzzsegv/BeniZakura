@@ -40,13 +40,19 @@ const CLayout* SColorStrategyInfo::GetLayout() const
 	return pDispPos->GetLayoutRef();
 }
 
-/*! 色の切り替え
-	@retval true 色の変更あり
-	@retval false 色の変更/なし
-
-	@date 2013.05.11 novice 実際の変更は呼び出し側で行う
-*/
-bool SColorStrategyInfo::DoChangeColor(const CStringRef& cLineStr, CColor3Setting *pcColor, ColorStrategyState& rColorStrategyState)
+/*!
+ * SColorStrategyInfo::DoChangeColor - 現在の位置で色が変わるかを調べ、変わる場合は現在の色を返す
+ *
+ * 選択範囲、検索文字列、プリプロセッサの条件分岐の強調表示、その他の色分け、行の背景色を調べ、
+ * それぞれの状態を更新する。描画に使う色は変更しないため、呼び出し元で設定する
+ *
+ *	@return true: 色が変わる / false: 色は変わらない (pCurrentColorIndexes は変更しない)
+ */
+bool SColorStrategyInfo::DoChangeColor(
+	const CStringRef& cLineStr,					//!< [in] 論理行の文字列
+	CurrentColorIndexes *pCurrentColorIndexes,	//!< [out] 現在の色
+	ColorStrategyState& rColorStrategyState		//!< [in, out] 色分けの状態
+)
 {
 	CColorStrategyPool* pool = CColorStrategyPool::getInstance();
 	pool->SetCurrentView(this->pcView);
@@ -124,14 +130,14 @@ bool SColorStrategyInfo::DoChangeColor(const CStringRef& cLineStr, CColor3Settin
 
 	//カーソル行背景色
 	if( this->pcView->IsCaretLineBackgroundVisible() ){
-		if(m_colorIdxBackLine==COLORIDX_CARETLINEBG){
+		if(m_lineBackColorIndex==COLORIDX_CARETLINEBG){
 			if( this->pDispPos->GetLayoutLineRef() != this->pcView->GetCaret().GetCaretLayoutPos().GetY2() ){
-				m_colorIdxBackLine = COLORIDX_TEXT;
+				m_lineBackColorIndex = COLORIDX_TEXT;
 				bChange = true;
 			}
 		}else{
 			if( this->pDispPos->GetLayoutLineRef() == this->pcView->GetCaret().GetCaretLayoutPos().GetY2() ){
-				m_colorIdxBackLine = COLORIDX_CARETLINEBG;
+				m_lineBackColorIndex = COLORIDX_CARETLINEBG;
 				bChange = true;
 			}
 		}
@@ -139,9 +145,9 @@ bool SColorStrategyInfo::DoChangeColor(const CStringRef& cLineStr, CColor3Settin
 
 	// 色決定
 	if( bChange ){
-		pcColor->eColorIndex = GetCurrentTopPriorityColor();
-		pcColor->eColorIndex2 = GetCurrentUnselectedColor();
-		pcColor->eColorIndexBg = m_colorIdxBackLine;
+		pCurrentColorIndexes->topPriorityColorIndex = GetCurrentTopPriorityColor();
+		pCurrentColorIndexes->unselectedColorIndex = GetCurrentUnselectedColor();
+		pCurrentColorIndexes->lineBackColorIndex = m_lineBackColorIndex;
 	}
 
 	return bChange;
@@ -228,7 +234,7 @@ CColorStrategyPool::CColorStrategyPool()
 	// 設定更新
 	OnChangeSetting();
 
-	// CheckColorMODE 用
+	// UpdateColorStrategy 用
 	m_pcLineComment = (CColor_LineComment*)GetStrategyByColor(COLORIDX_COMMENT);	// 行コメント
 	m_pcBlockComment1 = (CColor_BlockComment*)GetStrategyByColor(COLORIDX_BLOCK1);	// ブロックコメント
 	m_pcBlockComment2 = (CColor_BlockComment*)GetStrategyByColor(COLORIDX_BLOCK2);	// ブロックコメント2
@@ -276,12 +282,19 @@ void CColorStrategyPool::NotifyOnStartScanLogic()
 }
 
 
-// 2005.11.20 Mocaコメントの色分けがON/OFF関係なく行われていたバグを修正
-bool CColorStrategyPool::CheckColorMODE(
-	CColorStrategy**	ppcColorStrategy,	//!< [in/out]
-	int					nPos,
-	const CStringRef&	cLineStr,
-	ColorStrategyState& rColorStrategyState
+/*!
+ * CColorStrategyPool::UpdateColorStrategy - 指定位置で始まる、または終わる色分けに合わせて、現在の色分けを切り替える
+ *
+ * レイアウト処理で、次の行へ引き継ぐ色を求めるために使う。
+ * 調べる色分けは、コメント、#if 0 などで無効になる範囲、引用符で囲まれた文字列である
+ *
+ *	@return true: 現在の色分けが終わった (次の色分けの始まりは調べていない) / false: それ以外
+ */
+bool CColorStrategyPool::UpdateColorStrategy(
+	CColorStrategy**	ppcColorStrategy,	//!< [in, out] 現在の色分け. NULL: 色分けなし
+	int					nPos,				//!< [in] 調べる位置 (cLineStr の先頭からの文字数)
+	const CStringRef&	cLineStr,			//!< [in] 論理行の文字列
+	ColorStrategyState& rColorStrategyState	//!< [in, out] 色分けの状態
 )
 {
 	//色終了
@@ -294,7 +307,7 @@ bool CColorStrategyPool::CheckColorMODE(
 
 	//色開始
 	if(!*ppcColorStrategy){
-		// CheckColorMODE はレイアウト処理全体のボトルネックになるくらい頻繁に呼び出される
+		// UpdateColorStrategy はレイアウト処理全体のボトルネックになるくらい頻繁に呼び出される
 		// 基本クラスからの動的仮想関数呼び出しを使用すると無視できないほどのオーバヘッドになる模様
 		// ここはエレガントさよりも性能優先で個々の派生クラスから BeginColor() を呼び出す
 		if(m_pcLineComment->BeginColor(cLineStr,nPos)){ *ppcColorStrategy = m_pcLineComment; return false; }

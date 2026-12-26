@@ -34,7 +34,13 @@ public:
 
 	//action
 	void DispSpace(CGraphics& gr, DispPos* pDispPos, CEditView* pcView, bool bTrans) const;
-	EColorIndexType GetColorIdx(void) const{ return COLORIDX_CTRLCODE; }
+
+	/*!
+	 * CFigure_CtrlCode::GetFigureColorIndex - コントロールコードの描画に使う色を返す
+	 *
+	 *	@return コントロールコードの色
+	 */
+	EColorIndexType GetFigureColorIndex(void) const{ return COLORIDX_CTRLCODE; }
 };
 
 //! バイナリ半角描画
@@ -45,7 +51,13 @@ public:
 
 	//action
 	void DispSpace(CGraphics& gr, DispPos* pDispPos, CEditView* pcView, bool bTrans) const;
-	EColorIndexType GetColorIdx(void) const{ return COLORIDX_CTRLCODE; }
+
+	/*!
+	 * CFigure_HanBinary::GetFigureColorIndex - 半角のバイナリ文字の描画に使う色を返す
+	 *
+	 *	@return 半角のバイナリ文字の色
+	 */
+	EColorIndexType GetFigureColorIndex(void) const{ return COLORIDX_CTRLCODE; }
 };
 
 //! バイナリ全角描画
@@ -56,7 +68,13 @@ public:
 
 	//action
 	void DispSpace(CGraphics& gr, DispPos* pDispPos, CEditView* pcView, bool bTrans) const;
-	EColorIndexType GetColorIdx(void) const{ return COLORIDX_CTRLCODE; }
+
+	/*!
+	 * CFigure_ZenBinary::GetFigureColorIndex - 全角のバイナリ文字の描画に使う色を返す
+	 *
+	 *	@return 全角のバイナリ文字の色
+	 */
+	EColorIndexType GetFigureColorIndex(void) const{ return COLORIDX_CTRLCODE; }
 };
 
 #endif /* SAKURA_CFIGURE_CTRLCODE_9CEA1624_5811_4A1D_8607_1FA8A8439D15_H_ */

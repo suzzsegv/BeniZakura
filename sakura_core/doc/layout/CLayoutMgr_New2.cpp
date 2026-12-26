@@ -42,7 +42,7 @@ void CLayoutMgr::ReplaceData_CLayoutMgr(
 			pLayoutWork = pLayoutWork->GetPrevLayout();
 			nLineWork--;
 		}
-		colorIndexPrev = pLayoutWork->GetColorTypePrev();
+		colorIndexPrev = pLayoutWork->GetColorIndexPrev();
 		colorStrategyStatePrev = pLayoutWork->GetColorStrategyStatePrev();
 	}else if( GetLineCount() == pArg->sDelRange.GetFrom().GetY2() ){
 		// 2012.01.05 最終行のRedo/Undoでの色分けが正しくないのを修正

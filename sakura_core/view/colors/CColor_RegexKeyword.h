@@ -30,15 +30,15 @@
 
 class CColor_RegexKeyword : public CColorStrategy{
 public:
-	CColor_RegexKeyword() : m_nCOMMENTEND(0), m_nCOMMENTMODE(ToColorIndexType_RegularExpression(0)) { }
-	virtual EColorIndexType GetStrategyColor() const{ return m_nCOMMENTMODE; }
-	virtual void InitStrategyStatus(){ m_nCOMMENTEND = 0; m_nCOMMENTMODE = ToColorIndexType_RegularExpression(0); }
+	CColor_RegexKeyword() : m_nCOMMENTEND(0), m_matchedColorIndex(ToColorIndexType_RegularExpression(0)) { }
+	virtual EColorIndexType GetStrategyColor() const{ return m_matchedColorIndex; }
+	virtual void InitStrategyStatus(){ m_nCOMMENTEND = 0; m_matchedColorIndex = ToColorIndexType_RegularExpression(0); }
 	virtual bool BeginColor(const CStringRef& cStr, int nPos);
 	virtual bool EndColor(const CStringRef& cStr, int nPos);
 	virtual void OnStartScanLogic();
 private:
 	int m_nCOMMENTEND;
-	EColorIndexType m_nCOMMENTMODE;
+	EColorIndexType m_matchedColorIndex;
 };
 
 #endif /* SAKURA_CCOLOR_REGEXKEYWORD_70C5BFF3_FC04_450E_BC07_F5E777B205C29_H_ */

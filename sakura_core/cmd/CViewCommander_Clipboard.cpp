@@ -664,54 +664,71 @@ void CViewCommander::Command_COPYLINESWITHLINENUMBER( void )
 
 
 
-static bool AppendHTMLColor(
-	COLORREF cTEXTLast, COLORREF& cTEXTLast2, COLORREF cBACKLast, COLORREF& cBACKLast2,
-	bool bBoldLast, bool& bBoldLast2, bool bUnderLineLast, bool& bUnderLineLast2,
-	const WCHAR* pAppendStr, int nLen,
-	CNativeW& cmemClip)
+/*!
+ * AppendColoredHtml - 文字列を、色、太字、下線の HTML タグを付けて追加する
+ *
+ * 色、太字、下線が、最後に出力した文字列と異なる場合だけ、前のタグを閉じて新しいタグを出力する。
+ * 出力した色、太字、下線は、次の呼び出しで比べるために引数へ格納する。
+ * 文字列に含まれる &, <, > は、HTML の文字参照に置き換える
+ *
+ *	@return true: 追加した文字列の最後の文字が改行 / false: 改行ではない, または文字列の長さが 0
+ */
+static bool AppendColoredHtml(
+	COLORREF pendingTextColor,		//!< [in] 追加する文字列の文字色. (COLORREF)-1: 色なし
+	COLORREF& rOutputTextColor,		//!< [in, out] 最後に出力した文字列の文字色. (COLORREF)-1: 色なし
+	COLORREF pendingBackColor,		//!< [in] 追加する文字列の背景色
+	COLORREF& rOutputBackColor,		//!< [in, out] 最後に出力した文字列の背景色
+	bool isPendingBold,				//!< [in] 追加する文字列が太字か
+	bool& rIsOutputBold,			//!< [in, out] 最後に出力した文字列が太字か
+	bool isPendingUnderline,		//!< [in] 追加する文字列に下線を付けるか
+	bool& rIsOutputUnderline,		//!< [in, out] 最後に出力した文字列に下線を付けたか
+	const WCHAR* pAppendStr,		//!< [in] 追加する文字列
+	int nLen,						//!< [in] 追加する文字列の長さ (文字数)
+	CNativeW& rMemClip				//!< [in, out] 追加先の HTML
+)
 {
-	if( bBoldLast != bBoldLast2 || bUnderLineLast != bUnderLineLast2
-	  || cTEXTLast != cTEXTLast2 || cBACKLast != cBACKLast2 ){
-		if( bBoldLast2 ){
-			cmemClip.AppendString( L"</b>", 4 );
+	if( isPendingBold != rIsOutputBold || isPendingUnderline != rIsOutputUnderline
+	  || pendingTextColor != rOutputTextColor || pendingBackColor != rOutputBackColor ){
+		if( rIsOutputBold ){
+			rMemClip.AppendString( L"</b>", 4 );
 		}
-		if( bUnderLineLast2 ){
-			if( cTEXTLast != cTEXTLast2 || cBACKLast != cBACKLast2 || bUnderLineLast != bUnderLineLast2 ){
-				cmemClip.AppendString( L"</u>", 4 );
+		if( rIsOutputUnderline ){
+			if( pendingTextColor != rOutputTextColor || pendingBackColor != rOutputBackColor || isPendingUnderline != rIsOutputUnderline ){
+				rMemClip.AppendString( L"</u>", 4 );
 			}
 		}
-		if( cTEXTLast != cTEXTLast2 || cBACKLast != cBACKLast2 ){
-			if( cTEXTLast2 != (COLORREF)-1 ){
-					cmemClip.AppendString( L"</span>", 7 );
+		if( pendingTextColor != rOutputTextColor || pendingBackColor != rOutputBackColor ){
+			if( rOutputTextColor != (COLORREF)-1 ){
+					rMemClip.AppendString( L"</span>", 7 );
 				}
-			if( cTEXTLast != (COLORREF)-1 ){
-				if( cTEXTLast != cTEXTLast2 || cBACKLast != cBACKLast2 ){
+			if( pendingTextColor != (COLORREF)-1 ){
+				if( pendingTextColor != rOutputTextColor || pendingBackColor != rOutputBackColor ){
 					WCHAR szColor[60];
-					DWORD dwTEXTColor = (GetRValue(cTEXTLast) << 16) + (GetGValue(cTEXTLast) << 8) + GetBValue(cTEXTLast);
-					DWORD dwBACKColor = (GetRValue(cBACKLast) << 16) + (GetGValue(cBACKLast) << 8) + GetBValue(cBACKLast);
+					DWORD dwTEXTColor = (GetRValue(pendingTextColor) << 16) + (GetGValue(pendingTextColor) << 8) + GetBValue(pendingTextColor);
+					DWORD dwBACKColor = (GetRValue(pendingBackColor) << 16) + (GetGValue(pendingBackColor) << 8) + GetBValue(pendingBackColor);
 					swprintf( szColor, L"<span style=\"color:#%06x;background-color:#%06x\">", dwTEXTColor, dwBACKColor);
-					cmemClip.AppendString( szColor );
+					rMemClip.AppendString( szColor );
 				}
 			}
 		}
-		if( bUnderLineLast ){
-			if( cTEXTLast != cTEXTLast2 || cBACKLast != cBACKLast2 || bUnderLineLast != bUnderLineLast2 ){
-				cmemClip.AppendString( L"<u>", 3 );
+		if( isPendingUnderline ){
+			if( pendingTextColor != rOutputTextColor || pendingBackColor != rOutputBackColor || isPendingUnderline != rIsOutputUnderline ){
+				rMemClip.AppendString( L"<u>", 3 );
 			}
 		}
-		if( bBoldLast ){
-			cmemClip.AppendString( L"<b>", 3 );
+		if( isPendingBold ){
+			rMemClip.AppendString( L"<b>", 3 );
 		}
-		cTEXTLast2 = cTEXTLast;
-		cBACKLast2 = cBACKLast;
-		bUnderLineLast2 = bUnderLineLast;
-		bBoldLast2 = bBoldLast;
+		rOutputTextColor = pendingTextColor;
+		rOutputBackColor = pendingBackColor;
+		rIsOutputUnderline = isPendingUnderline;
+		rIsOutputBold = isPendingBold;
 	}
 	CNativeW cmemBuf(pAppendStr, nLen);
 	cmemBuf.Replace(L"&", L"&amp;");
 	cmemBuf.Replace(L"<", L"&lt;");
 	cmemBuf.Replace(L">", L"&gt;");
-	cmemClip.AppendNativeData(cmemBuf);
+	rMemClip.AppendNativeData(cmemBuf);
 	if( 0 < nLen ){
 		return WCODE::IsLineDelimiter(pAppendStr[nLen-1]);
 	}
@@ -834,8 +851,8 @@ void CViewCommander::Command_COPY_COLOR_HTML(bool bLineNumber)
 	CNativeW cmemClip;
 	cmemClip.AllocStringBuffer(nBuffSize + 11);
 	{
-		COLORREF cBACK = type.m_ColorInfoArr[COLORIDX_TEXT].m_colBACK;
-		DWORD dwBACKColor = (GetRValue(cBACK) << 16) + (GetGValue(cBACK) << 8) + GetBValue(cBACK);
+		COLORREF textBackColor = type.m_ColorInfoArr[COLORIDX_TEXT].m_colBACK;
+		DWORD dwBACKColor = (GetRValue(textBackColor) << 16) + (GetGValue(textBackColor) << 8) + GetBValue(textBackColor);
 		WCHAR szBuf[50];
 		swprintf(szBuf, L"<pre style=\"background-color:#%06x\">", dwBACKColor);
 		cmemClip.AppendString( szBuf );
@@ -847,14 +864,14 @@ void CViewCommander::Command_COPY_COLOR_HTML(bool bLineNumber)
 	while( pcLayout && pcLayout->GetLogicOffset() ){
 		pcLayout = pcLayout->GetPrevLayout();
 	}
-	COLORREF cTEXT = (COLORREF)-1, cBACK = (COLORREF)-1;
-	COLORREF cTEXTNext = (COLORREF)-1, cBACKNext = (COLORREF)-1;
-	COLORREF cTEXTLast = (COLORREF)-1, cBACKLast = (COLORREF)-1;
-	COLORREF cTEXTLast2 = (COLORREF)-1, cBACKLast2 = (COLORREF)-1;
-	bool bBold = false, bUnderLine = false;
-	bool bBoldNext = false, bUnderLineNext = false;
-	bool bBoldLast = false, bUnderLineLast = false;
-	bool bBoldLast2 = false, bUnderLineLast2 = false;
+	COLORREF previousTextColor = (COLORREF)-1, previousBackColor = (COLORREF)-1;
+	COLORREF currentTextColor = (COLORREF)-1, currentBackColor = (COLORREF)-1;
+	COLORREF pendingTextColor = (COLORREF)-1, pendingBackColor = (COLORREF)-1;
+	COLORREF outputTextColor = (COLORREF)-1, outputBackColor = (COLORREF)-1;
+	bool isPreviousBold = false, isPreviousUnderline = false;
+	bool isCurrentBold = false, isCurrentUnderline = false;
+	bool isPendingBold = false, isPendingUnderline = false;
+	bool isOutputBold = false, isOutputUnderline = false;
 	CColorStrategyPool* pool = CColorStrategyPool::getInstance();
 	pool->SetCurrentView(m_pCommanderView);
 	for(CLogicInt nLineNum = sSelectLogic.GetFrom().y; nLineNum <= nLineNumLast; nLineNum++, pcDocLine = pcDocLine->GetNextLine()){
@@ -868,17 +885,17 @@ void CViewCommander::Command_COPY_COLOR_HTML(bool bLineNumber)
 		CColorStrategy*	pStrategyLast = (CColorStrategy*)-1;
 		CStringRef cStringLine(pcDocLine->GetPtr(), pcDocLine->GetLengthWithEOL());
 		{
-			pStrategy = pStrategyNormal = pool->GetStrategyByColor(pcLayout->GetColorTypePrev());
+			pStrategy = pStrategyNormal = pool->GetStrategyByColor(pcLayout->GetColorIndexPrev());
 			if( pStrategy ){
 				pStrategy->InitStrategyStatus();
 			}
-			int nColorIdx = ToColorInfoArrIndex(pcLayout->GetColorTypePrev());
+			int nColorIdx = ToColorInfoArrIndex(pcLayout->GetColorIndexPrev());
 			if (-1 != nColorIdx) {
 				const ColorInfo& info = type.m_ColorInfoArr[nColorIdx];
-				bBold      = info.m_bBoldFont;
-				bUnderLine = info.m_bUnderLine;
-				cTEXT      = info.m_colTEXT;
-				cBACK      = info.m_colBACK;
+				isPreviousBold      = info.m_bBoldFont;
+				isPreviousUnderline = info.m_bUnderLine;
+				previousTextColor   = info.m_colTEXT;
+				previousBackColor   = info.m_colBACK;
 			}
 		}
 		const WCHAR* pLine = pcDocLine->GetPtr();
@@ -945,43 +962,43 @@ void CViewCommander::Command_COPY_COLOR_HTML(bool bLineNumber)
 					int nColorIdx = ToColorInfoArrIndex( pStrategy ? pStrategy->GetStrategyColor() : COLORIDX_TEXT );
 					if (-1 != nColorIdx) {
 						const ColorInfo& info = type.m_ColorInfoArr[nColorIdx];
-						cTEXTNext      = info.m_colTEXT;
-						cBACKNext      = info.m_colBACK;
-						bBoldNext      = info.m_bBoldFont;
-						bUnderLineNext = info.m_bUnderLine;
+						currentTextColor   = info.m_colTEXT;
+						currentBackColor   = info.m_colBACK;
+						isCurrentBold      = info.m_bBoldFont;
+						isCurrentUnderline = info.m_bUnderLine;
 					}
 					pStrategyLast = pStrategy;
 				}
 				if( nIdxFrom != -1 && nIdxFrom + nLineStart <= iLogic && iLogic <= nIdxTo + nLineStart ){
 					if( nIdxFrom + nLineStart == iLogic ){
-						cTEXTLast      = cTEXTNext;
-						cBACKLast      = cBACKNext;
-						bBoldLast      = bBoldNext;
-						bUnderLineLast = bUnderLineNext;
+						pendingTextColor   = currentTextColor;
+						pendingBackColor   = currentBackColor;
+						isPendingBold      = isCurrentBold;
+						isPendingUnderline = isCurrentUnderline;
 					}else if( nIdxFrom + nLineStart < iLogic
-					  && (bBold != bBoldNext || bUnderLine != bUnderLineNext
-					  || cTEXT != cTEXTNext || cBACK != cBACKNext) ){
-						bAddCRLF = AppendHTMLColor(cTEXTLast, cTEXTLast2, cBACKLast, cBACKLast2, bBoldLast, bBoldLast2,
-							bUnderLineLast, bUnderLineLast2, pLine + nBgnLogic, iLogic - nBgnLogic, cmemClip);
-						cTEXTLast      = cTEXTNext;
-						cBACKLast      = cBACKNext;
-						bBoldLast      = bBoldNext;
-						bUnderLineLast = bUnderLineNext;
+					  && (isPreviousBold != isCurrentBold || isPreviousUnderline != isCurrentUnderline
+					  || previousTextColor != currentTextColor || previousBackColor != currentBackColor) ){
+						bAddCRLF = AppendColoredHtml(pendingTextColor, outputTextColor, pendingBackColor, outputBackColor, isPendingBold, isOutputBold,
+							isPendingUnderline, isOutputUnderline, pLine + nBgnLogic, iLogic - nBgnLogic, cmemClip);
+						pendingTextColor   = currentTextColor;
+						pendingBackColor   = currentBackColor;
+						isPendingBold      = isCurrentBold;
+						isPendingUnderline = isCurrentUnderline;
 						nBgnLogic = iLogic;
 					}else if( nIdxTo + nLineStart == iLogic ){
-						bAddCRLF = AppendHTMLColor(cTEXTLast, cTEXTLast2, cBACKLast, cBACKLast2, bBoldLast, bBoldLast2,
-							bUnderLineLast, bUnderLineLast2, pLine + nBgnLogic, iLogic - nBgnLogic, cmemClip);
+						bAddCRLF = AppendColoredHtml(pendingTextColor, outputTextColor, pendingBackColor, outputBackColor, isPendingBold, isOutputBold,
+							isPendingUnderline, isOutputUnderline, pLine + nBgnLogic, iLogic - nBgnLogic, cmemClip);
 						nBgnLogic = iLogic;
 					}
 				}
-				cTEXT = cTEXTNext;
-				cBACK = cBACKNext;
-				bBold = bBoldNext;
-				bUnderLine = bUnderLineNext;
+				previousTextColor   = currentTextColor;
+				previousBackColor   = currentBackColor;
+				isPreviousBold      = isCurrentBold;
+				isPreviousUnderline = isCurrentUnderline;
 			}
 			if( nIdxFrom != -1 && nIdxTo + nLineStart == iLogic ){
-				bAddCRLF = AppendHTMLColor(cTEXTLast, cTEXTLast2, cBACKLast, cBACKLast2, bBoldLast, bBoldLast2,
-					bUnderLineLast, bUnderLineLast2, pLine + nBgnLogic, iLogic - nBgnLogic, cmemClip);
+				bAddCRLF = AppendColoredHtml(pendingTextColor, outputTextColor, pendingBackColor, outputBackColor, isPendingBold, isOutputBold,
+					isPendingUnderline, isOutputUnderline, pLine + nBgnLogic, iLogic - nBgnLogic, cmemClip);
 			}
 			if( bLineNumber ){
 				bool bAddLineNum = true;
@@ -1000,19 +1017,19 @@ void CViewCommander::Command_COPY_COLOR_HTML(bool bLineNumber)
 					}
 				}
 				if( bAddLineNum ){
-					if( bBoldLast2 ){
+					if( isOutputBold ){
 						cmemClip.AppendString(L"</b>", 4);
 					}
-					if( bUnderLineLast2 ){
+					if( isOutputUnderline ){
 						cmemClip.AppendString(L"</u>", 4);
 					}
-					if( cTEXTLast2 != (COLORREF)-1 ){
+					if( outputTextColor != (COLORREF)-1 ){
 						cmemClip.AppendString(L"</span>", 7);
 					}
-					bBoldLast = bBoldLast2 = false;
-					bUnderLineLast = bUnderLineLast2 = false;
-					cTEXTLast = cTEXTLast2 = (COLORREF)-1;
-					cBACKLast = cBACKLast2 = (COLORREF)-1;
+					isPendingBold = isOutputBold = false;
+					isPendingUnderline = isOutputUnderline = false;
+					pendingTextColor = outputTextColor = (COLORREF)-1;
+					pendingBackColor = outputBackColor = (COLORREF)-1;
 				}
 			}
 			if( bLineNumLayout && !bAddCRLF ){
@@ -1020,13 +1037,13 @@ void CViewCommander::Command_COPY_COLOR_HTML(bool bLineNumber)
 			}
 		}
 	}
-	if( bBoldLast2 ){
+	if( isOutputBold ){
 		cmemClip.AppendString(L"</b>", 4);
 	}
-	if( bUnderLineLast2 ){
+	if( isOutputUnderline ){
 		cmemClip.AppendString(L"</u>", 4);
 	}
-	if( cTEXTLast2 != (COLORREF)-1 ){
+	if( outputTextColor != (COLORREF)-1 ){
 		cmemClip.AppendString(L"</span>", 7);
 	}
 	cmemClip.AppendString(L"</pre>", 6);
