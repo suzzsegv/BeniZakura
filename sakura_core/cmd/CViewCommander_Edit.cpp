@@ -26,6 +26,7 @@
 #include "debug/CRunningTimer.h"
 #include "docplus/CModifyManager.h"
 #include "util/UndoLineModified.h"
+#include "util/AutoIndent.h"
 
 
 /* wchar_t1個分の文字を入力 */
@@ -36,11 +37,6 @@ void CViewCommander::Command_WCHAR( wchar_t wcChar )
 		return;
 	}
 
-	CLogicInt		nPos;
-	CLogicInt		nCharChars;
-	CLogicInt		nIdxTo;
-	CLayoutInt		nPosX;
-
 	GetDocument()->m_cDocEditor.SetModified(true,true);	//	Jan. 22, 2002 genta
 
 	if( m_pCommanderView->m_bHideMouse && 0 <= m_pCommanderView->m_nMousePouse ){
@@ -49,7 +45,6 @@ void CViewCommander::Command_WCHAR( wchar_t wcChar )
 	}
 
 	/* 現在位置にデータを挿入 */
-	nPosX = CLayoutInt(-1);
 	CNativeW cmemDataW2;
 	cmemDataW2 = wcChar;
 	if( WCODE::IsLineDelimiter(wcChar) ){ 
@@ -83,51 +78,13 @@ void CViewCommander::Command_WCHAR( wchar_t wcChar )
 						&ptXY
 					);
 
-					/* 指定された桁に対応する行のデータ内の位置を調べる */
-					nIdxTo = m_pCommanderView->LineColumnToIndex( pcDocLine, GetCaret().GetCaretLayoutPos().GetX2() );
-					for( nPos = CLogicInt(0); nPos < nLineLen && nPos < ptXY.GetX2(); ){
-						// 2005-09-02 D.S.Koba GetSizeOfChar
-						nCharChars = CNativeW::GetSizeOfChar( pLine, nLineLen, nPos );
-
-						/* その他のインデント文字 */
-						if( 0 < nCharChars
-						 && pLine[nPos] != L'\0'	// その他のインデント文字に L'\0' は含まれない	// 2009.02.04 ryoji L'\0'がインデントされてしまう問題修正
-						 && GetDocument()->m_cDocType.GetDocumentAttribute().m_szIndentChars[0] != L'\0'
-						){
-							wchar_t szCurrent[10];
-							wmemcpy( szCurrent, &pLine[nPos], nCharChars );
-							szCurrent[nCharChars] = L'\0';
-							/* その他のインデント対象文字 */
-							if( NULL != wcsstr(
-								GetDocument()->m_cDocType.GetDocumentAttribute().m_szIndentChars,
-								szCurrent
-							) ){
-								goto end_of_for;
-							}
-						}
-						
-						{
-							bool bZenSpace=GetDocument()->m_cDocType.GetDocumentAttribute().m_bAutoIndent_ZENSPACE;
-							if(nCharChars==1 && WCODE::IsIndentChar(pLine[nPos],bZenSpace))
-							{
-								//下へ進む
-							}
-							else break;
-						}
-
-end_of_for:;
-						nPos += nCharChars;
-					}
-					if( nPos > 0 ){
-						nPosX = m_pCommanderView->LineIndexToColumn( pcDocLine, nPos );
-					}
-
-					//インデント取得
-					//CNativeW cmemIndent;
-					//cmemIndent.SetString( pLine, nPos );
+					// カーソルより前の部分から、インデントを調べる
+					const STypeConfig& rTypeConfig = GetDocument()->m_cDocType.GetDocumentAttribute();
+					const std::wstring textBeforeCaret( pLine, t_min( (Int)nLineLen, (Int)ptXY.GetX2() ) );
+					const int indentLength = (int)GetAutoIndentLength( textBeforeCaret, rTypeConfig.m_szIndentChars, rTypeConfig.m_bAutoIndent_ZENSPACE );
 
 					//インデント付加
-					cmemDataW2.AppendString(pLine, nPos);
+					cmemDataW2.AppendString(pLine, indentLength);
 				}
 			}
 		}
@@ -184,6 +141,95 @@ end_of_for:;
 	}
 
 	m_pCommanderView->PostprocessCommand_hokan();	//	Jan. 10, 2005 genta 関数化
+}
+
+
+
+/*!
+ * CViewCommander::Command_InsertLineBelow - カーソル行の下に新しい行を挿入し、カーソルを移す
+ *
+ * カーソル行の行末で Enter キーを押した場合と同じ処理をする。
+ * 選択範囲は解除し、選択した文字列は削除しない
+ */
+void CViewCommander::Command_InsertLineBelow()
+{
+	CViewSelect& rSelection = m_pCommanderView->GetSelectionInfo();
+	if( rSelection.IsMouseSelecting() ){
+		ErrorBeep();
+		return;
+	}
+	const CLogicPoint caretPosition = GetCaret().GetCaretLogicPos();
+	if( !m_pCommanderView->m_bDoing_UndoRedo ){
+		// アンドゥで、実行前の位置にカーソルを戻すための記録
+		GetOpeBlk()->AppendOpe( new CMoveCaretOpe( caretPosition, caretPosition ) );
+	}
+	rSelection.DisableSelectArea( true );	// 選択した文字列が、改行の入力で削除されないようにする
+
+	// カーソルを行末に移し、改行を入力する (EOF だけの行では、カーソルを動かさない)
+	const CDocLine* pLine = GetDocument()->m_cDocLineMgr.GetLine( caretPosition.GetY2() );
+	if( NULL != pLine ){
+		CLayoutPoint lineEnd;
+		GetDocument()->m_cLayoutMgr.LogicToLayout( CLogicPoint( pLine->GetLengthWithoutEOL(), caretPosition.y ), &lineEnd );
+		GetCaret().MoveCursor( lineEnd, true );
+	}
+	Command_WCHAR( WCODE::CR );
+}
+
+
+
+/*!
+ * CViewCommander::Command_InsertLineAbove - カーソル行の上に新しい行を挿入し、カーソルを移す
+ *
+ * 自動インデントが有効な場合は、カーソル行と同じインデントを付ける。
+ * 選択範囲は解除し、選択した文字列は削除しない
+ */
+void CViewCommander::Command_InsertLineAbove()
+{
+	CEditDoc* pDoc = GetDocument();
+	CViewSelect& rSelection = m_pCommanderView->GetSelectionInfo();
+	if( rSelection.IsMouseSelecting() ){
+		ErrorBeep();
+		return;
+	}
+	const CLogicPoint caretPosition = GetCaret().GetCaretLogicPos();
+	if( !m_pCommanderView->m_bDoing_UndoRedo ){
+		// アンドゥで、実行前の位置にカーソルを戻すための記録
+		GetOpeBlk()->AppendOpe( new CMoveCaretOpe( caretPosition, caretPosition ) );
+	}
+	rSelection.DisableSelectArea( true );	// 選択した文字列が、挿入で削除されないようにする
+
+	// カーソル行のインデントを求める (EOF だけの行では、インデントなし)
+	const STypeConfig& rTypeConfig = pDoc->m_cDocType.GetDocumentAttribute();
+	const CDocLine* pLine = pDoc->m_cDocLineMgr.GetLine( caretPosition.GetY2() );
+	std::wstring indentText;
+	if( rTypeConfig.m_bAutoIndent && NULL != pLine ){
+		indentText.assign( pLine->GetPtr(), (Int)pLine->GetLengthWithoutEOL() );
+		indentText.resize( GetAutoIndentLength( indentText, rTypeConfig.m_szIndentChars, rTypeConfig.m_bAutoIndent_ZENSPACE ) );
+	}
+
+	// カーソル行の先頭に、インデントと改行を挿入する
+	const CEol newLineCode = pDoc->m_cDocEditor.GetNewLineCode();
+	const std::wstring insertedText = indentText + std::wstring( newLineCode.GetValue2(), newLineCode.GetLen() );
+	CLayoutPoint lineTop;
+	pDoc->m_cLayoutMgr.LogicToLayout( CLogicPoint( CLogicInt(0), caretPosition.y ), &lineTop );
+	CLayoutPoint insertedTextEnd;
+	m_pCommanderView->InsertData_CEditView( lineTop, insertedText.c_str(), (int)insertedText.size(), &insertedTextEnd, true );
+
+	// カーソルを、新しい行のインデントの直後に移す
+	CLayoutPoint newCaretPosition;
+	pDoc->m_cLayoutMgr.LogicToLayout( CLogicPoint( CLogicInt( (int)indentText.size() ), caretPosition.y ), &newCaretPosition );
+	GetCaret().MoveCursor( newCaretPosition, true );
+	GetCaret().m_nCaretPosX_Prev = GetCaret().GetCaretLayoutPos().GetX2();
+
+	if( SMARTINDENT_CPP == rTypeConfig.m_eSmartIndent ){
+		m_pCommanderView->SmartIndent_CPP( WCODE::CR );
+	}
+	if( !m_pCommanderView->m_bDoing_UndoRedo ){
+		// リドゥの後に、カーソルを新しい行に置くための記録
+		GetOpeBlk()->AppendOpe( new CMoveCaretOpe( GetCaret().GetCaretLogicPos(), GetCaret().GetCaretLogicPos() ) );
+	}
+
+	m_pCommanderView->PostprocessCommand_hokan();
 }
 
 

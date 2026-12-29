@@ -230,6 +230,7 @@
     <ClInclude Include="..\sakura_core\util\MarkdownTable.h" />
     <ClInclude Include="..\sakura_core\util\LineCommentToggle.h" />
     <ClInclude Include="..\sakura_core\util\LineMove.h" />
+    <ClInclude Include="..\sakura_core\util\AutoIndent.h" />
     <ClInclude Include="..\sakura_core\util\PreprocessorConditional.h" />
     <ClInclude Include="..\sakura_core\util\UndoLineModified.h" />
     <ClInclude Include="..\sakura_core\util\ProcessRunner.h" />
@@ -562,6 +563,9 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\sakura_core\util\LineMove.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\sakura_core\util\AutoIndent.cpp">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\sakura_core\util\PreprocessorConditional.cpp">

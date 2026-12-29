@@ -512,6 +512,8 @@ bool CEditDoc::IsModificationForbidden( EFunctionCode nCommand )
 	case F_TOGGLE_LINE_COMMENT:
 	case F_MOVE_LINES_UP:
 	case F_MOVE_LINES_DOWN:
+	case F_INSERT_LINE_BELOW:
+	case F_INSERT_LINE_ABOVE:
 		return true;
 	}
 	return false;	//	デフォルトで書き換え許可
