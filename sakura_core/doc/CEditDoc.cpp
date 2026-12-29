@@ -510,6 +510,8 @@ bool CEditDoc::IsModificationForbidden( EFunctionCode nCommand )
 	case F_REDO:		// 2007.10.12 genta
 	case F_CLANG_FORMAT:
 	case F_TOGGLE_LINE_COMMENT:
+	case F_MOVE_LINES_UP:
+	case F_MOVE_LINES_DOWN:
 		return true;
 	}
 	return false;	//	デフォルトで書き換え許可

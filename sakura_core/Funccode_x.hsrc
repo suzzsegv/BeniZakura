@@ -132,6 +132,8 @@ F_RECONVERT			= 30285,	//再変換									なし
 F_INSERT_NEWLINE	= 30286,	//改行										なし
 F_WordCopy			= 30287,	//単語コピー								なし
 F_TOGGLE_LINE_COMMENT	= 30288,	//行コメントの切り替え					なし
+F_MOVE_LINES_UP		= 30289,	//行を上に移動								なし
+F_MOVE_LINES_DOWN	= 30290,	//行を下に移動								なし
 
 // カーソル移動系
 F_UP				= 30311,	//カーソル上移動							なし

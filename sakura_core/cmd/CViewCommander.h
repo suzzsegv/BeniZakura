@@ -36,6 +36,17 @@ class CEditWnd;
 class CColorStrategy;
 class CColorStrategyPool;
 #include "CEol.h"
+#include "util/LineMove.h"
+
+//! カーソルと選択範囲の記録 (行を対象とする機能で、書き換えの後に戻すために使う)
+struct SelectionSnapshot {
+	bool			hasSelection;				//!< 長さが 1 以上の選択範囲があるか
+	bool			isBoxSelection;				//!< 矩形選択か
+	bool			isCaretAtSelectionStart;	//!< カーソルが選択範囲の始点にあるか
+	CLogicPoint		caretPosition;				//!< カーソルの論理位置
+	CLogicRange		selectionRange;				//!< 選択範囲の論理位置 (通常の選択で使う)
+	CLayoutRange	boxRange;					//!< 選択範囲のレイアウト位置 (矩形選択で、左右の桁を戻すために使う)
+};
 
 class CViewCommander{
 public:
@@ -154,6 +165,7 @@ public:
 	void Command_MERGE(void);				// 2001.12.06 hor
 	void Command_Reconvert(void);			/* メニューからの再変換対応 minfu 2002.04.09 */
 	void Command_ToggleLineComment();		/* 行コメントの切り替え */
+	void Command_MoveLines( LineMoveDirection direction );	/* 行を 1 行上または 1 行下に移動 */
 	void Command_CtrlCode_Dialog(void);		/* コントロールコードの入力(ダイアログ) */	//@@@ 2002.06.02 MIK
 
 
@@ -404,6 +416,8 @@ private:
 	CLogicInt ConvertEol(const wchar_t* pszText, CLogicInt nTextLen, wchar_t* pszConvertedText);
 	bool Sub_PreProcTagJumpByTagsFile( WCHAR* szCurrentPath, int count ); // タグジャンプの前処理
 	bool GetSelectedLogicLineRange( int* pFirstLine, int* pLastLine );	// 選択範囲に含まれる行の範囲を、改行で区切った行の番号で返す
+	SelectionSnapshot GetSelectionSnapshot();	// 現在のカーソルと選択範囲の記録を返す
+	void RestoreSelectionSnapshot( const SelectionSnapshot& rSnapshot, int firstLine, int lastLine );	// 記録したカーソルと選択範囲を戻す
 
 };
 

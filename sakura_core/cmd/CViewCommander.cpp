@@ -212,6 +212,8 @@ BOOL CViewCommander::HandleCommand(
 	/* 編集系 */
 	case F_INSERT_NEWLINE:		Command_WCHAR( WCODE::CR );break;	//改行
 	case F_TOGGLE_LINE_COMMENT:	Command_ToggleLineComment();break;	//行コメントの切り替え
+	case F_MOVE_LINES_UP:		Command_MoveLines( LINE_MOVE_DIRECTION__UP );break;		//行を上に移動
+	case F_MOVE_LINES_DOWN:		Command_MoveLines( LINE_MOVE_DIRECTION__DOWN );break;	//行を下に移動
 	case F_UNDO:				Command_UNDO();break;				/* 元に戻す(Undo) */
 	case F_REDO:				Command_REDO();break;				/* やり直し(Redo) */
 	case F_DELETE:				Command_DELETE(); break;			//削除
