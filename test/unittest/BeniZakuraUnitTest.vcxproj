@@ -93,6 +93,7 @@
     <ClCompile Include="..\..\sakura_core\util\TabEolDispCycle.cpp" />
     <ClCompile Include="..\..\sakura_core\util\TagFileText.cpp" />
     <ClCompile Include="..\..\sakura_core\util\MarkdownTable.cpp" />
+    <ClCompile Include="..\..\sakura_core\util\LineCommentToggle.cpp" />
     <ClCompile Include="..\..\sakura_core\util\PreprocessorConditional.cpp" />
     <ClCompile Include="CColorThemeTest.cpp" />
     <ClCompile Include="DarkModeColorTest.cpp" />
@@ -108,6 +109,7 @@
     <ClCompile Include="TabEolDispCycleTest.cpp" />
     <ClCompile Include="TagFileTextTest.cpp" />
     <ClCompile Include="MarkdownTableTest.cpp" />
+    <ClCompile Include="LineCommentToggleTest.cpp" />
     <ClCompile Include="PreprocessorConditionalTest.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -125,6 +127,7 @@
     <ClInclude Include="..\..\sakura_core\util\TabEolDispCycle.h" />
     <ClInclude Include="..\..\sakura_core\util\TagFileText.h" />
     <ClInclude Include="..\..\sakura_core\util\MarkdownTable.h" />
+    <ClInclude Include="..\..\sakura_core\util\LineCommentToggle.h" />
     <ClInclude Include="..\..\sakura_core\util\PreprocessorConditional.h" />
     <ClInclude Include="TestTempDir.h" />
   </ItemGroup>

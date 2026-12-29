@@ -11,8 +11,8 @@ void CType_Ini::InitTypeConfigImp(STypeConfig* pType)
 	wcscpy( pType->m_szTypeExts, L"ini,inf,cnf,kwd,col" );
 	
 	//設定
-	pType->m_cLineComment.CopyTo( 0, L"//", -1 );				/* 行コメントデリミタ */
-	pType->m_cLineComment.CopyTo( 1, L";", -1 );				/* 行コメントデリミタ2 */
+	pType->m_cLineComment.CopyTo( 0, L";", -1 );				/* 行コメントデリミタ */
+	pType->m_cLineComment.CopyTo( 1, L"//", -1 );				/* 行コメントデリミタ2 */
 	pType->m_eDefaultOutline = OUTLINE_TEXT;					/* アウトライン解析方法 */
 }
 

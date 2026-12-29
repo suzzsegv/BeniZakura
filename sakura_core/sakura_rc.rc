@@ -1838,6 +1838,7 @@ BEGIN
     F_RECONVERT             "再変換"
     F_INSERT_NEWLINE        "改行"
     F_WordCopy              "単語コピー"
+    F_TOGGLE_LINE_COMMENT   "行コメントの切り替え"
 END
 
 STRINGTABLE

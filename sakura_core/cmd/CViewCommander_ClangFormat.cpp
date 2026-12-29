@@ -248,42 +248,9 @@ void CViewCommander::Command_ClangFormat(void)
 	}
 
 	// 整形する行の範囲 (改行で区切った行。0 から数える)
-	CViewSelect& rSelection = m_pCommanderView->GetSelectionInfo();
-	if( !rSelection.IsTextSelected() ){
-		ErrorBeep();
-		return;
-	}
-	const int lineCount = (Int)pDoc->m_cDocLineMgr.GetLineCount();
-	if( 0 == lineCount ){
-		ErrorBeep();
-		return;
-	}
 	int firstLine;
 	int lastLine;
-	if( rSelection.IsBoxSelecting() ){
-		// 矩形選択: 矩形の上端の行から下端の行まで
-		const CLayoutInt top = t_min( rSelection.m_sSelect.GetFrom().GetY2(), rSelection.m_sSelect.GetTo().GetY2() );
-		const CLayoutInt bottom = t_max( rSelection.m_sSelect.GetFrom().GetY2(), rSelection.m_sSelect.GetTo().GetY2() );
-		CLogicPoint topPosition;
-		CLogicPoint bottomPosition;
-		pDoc->m_cLayoutMgr.LayoutToLogic( CLayoutPoint( CLayoutInt(0), top ), &topPosition );
-		pDoc->m_cLayoutMgr.LayoutToLogic( CLayoutPoint( CLayoutInt(0), bottom ), &bottomPosition );
-		firstLine = (Int)topPosition.y;
-		lastLine = (Int)bottomPosition.y;
-	}else{
-		// 選択範囲を含む行。選択の終了が行頭の場合、その行は含めない
-		CLogicRange selectionRange;
-		pDoc->m_cLayoutMgr.LayoutToLogic( rSelection.m_sSelect, &selectionRange );
-		firstLine = (Int)selectionRange.GetFrom().y;
-		lastLine = (Int)selectionRange.GetTo().y;
-		if( 0 == selectionRange.GetTo().x && firstLine < lastLine ){
-			lastLine--;
-		}
-	}
-	if( lineCount <= lastLine ){
-		lastLine = lineCount - 1;
-	}
-	if( lastLine < firstLine ){
+	if( !GetSelectedLogicLineRange( &firstLine, &lastLine ) ){
 		ErrorBeep();
 		return;
 	}

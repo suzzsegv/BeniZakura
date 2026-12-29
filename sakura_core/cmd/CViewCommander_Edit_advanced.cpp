@@ -29,6 +29,7 @@
 
 #include "uiparts/CWaitCursor.h"
 #include "mem/CMemoryIterator.h"	// @@@ 2002.09.28 YAZAKI
+#include "util/LineCommentToggle.h"
 
 
 using namespace std; // 2002/2/3 aroka to here
@@ -901,4 +902,209 @@ void CViewCommander::Command_Reconvert(void)
 	//領域解放
 	::HeapFree(GetProcessHeap(),0,(LPVOID)pReconv);
 	::ImmReleaseContext( m_pCommanderView->GetHwnd(), hIMC);
+}
+
+
+
+/*!
+ * CViewCommander::GetSelectedLogicLineRange - 選択範囲に含まれる行の範囲を、改行で区切った行の番号で返す
+ *
+ * 矩形選択の場合は、矩形の上端の行から下端の行までとする。
+ * 通常の選択が行の先頭で終わる場合、その行は含めない
+ *
+ *	@return true: 範囲を返却 / false: 選択範囲がない、または選択範囲に行がない
+ */
+bool CViewCommander::GetSelectedLogicLineRange(
+	int* pFirstLine,	//!< [out] 最初の行 (0 から数える)
+	int* pLastLine		//!< [out] 最後の行 (0 から数える)
+)
+{
+	CEditDoc* pDoc = GetDocument();
+	CViewSelect& rSelection = m_pCommanderView->GetSelectionInfo();
+	const int lineCount = (Int)pDoc->m_cDocLineMgr.GetLineCount();
+	if( !rSelection.IsTextSelected() || 0 == lineCount ){
+		return false;
+	}
+	if( rSelection.IsBoxSelecting() ){
+		// 矩形選択: 矩形の上端の行から下端の行まで
+		const CLayoutInt top = t_min( rSelection.m_sSelect.GetFrom().GetY2(), rSelection.m_sSelect.GetTo().GetY2() );
+		const CLayoutInt bottom = t_max( rSelection.m_sSelect.GetFrom().GetY2(), rSelection.m_sSelect.GetTo().GetY2() );
+		CLogicPoint topPosition;
+		CLogicPoint bottomPosition;
+		pDoc->m_cLayoutMgr.LayoutToLogic( CLayoutPoint( CLayoutInt(0), top ), &topPosition );
+		pDoc->m_cLayoutMgr.LayoutToLogic( CLayoutPoint( CLayoutInt(0), bottom ), &bottomPosition );
+		*pFirstLine = (Int)topPosition.y;
+		*pLastLine = (Int)bottomPosition.y;
+	}else{
+		// 選択範囲を含む行。選択の終了が行頭の場合、その行は含めない
+		CLogicRange selectionRange;
+		pDoc->m_cLayoutMgr.LayoutToLogic( rSelection.m_sSelect, &selectionRange );
+		*pFirstLine = (Int)selectionRange.GetFrom().y;
+		*pLastLine = (Int)selectionRange.GetTo().y;
+		if( 0 == selectionRange.GetTo().x && *pFirstLine < *pLastLine ){
+			(*pLastLine)--;
+		}
+	}
+	if( lineCount <= *pLastLine ){
+		*pLastLine = lineCount - 1;
+	}
+	return *pFirstLine <= *pLastLine;
+}
+
+
+
+/*!
+ * GetLogicPositionAfterEdits - 行コメントの切り替えの後の、同じ文字の論理位置を返す
+ *
+ *	@return 書き換えの後の論理位置 (書き換えていない行の場合は、そのままの位置)
+ */
+static CLogicPoint GetLogicPositionAfterEdits(
+	const CLogicPoint&					rPosition,				//!< [in] 書き換えの前の論理位置
+	const std::vector<LineCommentEdit>&	rEdits,					//!< [in] 書き換えの内容
+	int									firstLine,				//!< [in] 対象の最初の行 (0 から数える)
+	bool								isInsertedTextBefore	//!< [in] 挿入する位置と同じ場合に、挿入した文字列の後ろの位置にするか
+)
+{
+	for( const LineCommentEdit& rEdit : rEdits ){
+		if( firstLine + (int)rEdit.lineIndex == (Int)rPosition.y ){
+			const size_t position = GetPositionAfterEdit( (size_t)(Int)rPosition.x, rEdit, isInsertedTextBefore );
+			return CLogicPoint( CLogicInt( (int)position ), rPosition.y );
+		}
+	}
+	return rPosition;
+}
+
+
+
+/*!
+ * CViewCommander::Command_ToggleLineComment - カーソル行または選択範囲の行の、行コメントを切り替える
+ *
+ * コメント記号はタイプ別設定から取得する。書き換えは 1 回のアンドゥで戻る。
+ * 選択範囲は、実行後も残す
+ */
+void CViewCommander::Command_ToggleLineComment()
+{
+	CEditDoc* pDoc = GetDocument();
+	CViewSelect& rSelection = m_pCommanderView->GetSelectionInfo();
+	if( !pDoc->IsEditable() || rSelection.IsMouseSelecting() ){
+		ErrorBeep();
+		return;
+	}
+
+	// 位置の指定がないコメント記号を集める (位置の指定がある言語は、挿入で後ろの桁がずれるため対象外)
+	std::vector<std::wstring> commentMarkers;
+	CLineComment& rLineComment = pDoc->m_cDocType.GetDocumentAttribute().m_cLineComment;
+	for( int i = 0; i < COMMENT_DELIMITER_NUM; i++ ){
+		if( L'\0' != rLineComment.getLineComment( i )[0] && rLineComment.getLineCommentPos( i ) < 0 ){
+			commentMarkers.push_back( rLineComment.getLineComment( i ) );
+		}
+	}
+	if( commentMarkers.empty() ){
+		m_pCommanderView->SendStatusMessage( L"行コメントの記号が設定されていません。" );
+		return;
+	}
+
+	// 対象の行の範囲
+	const bool hasSelection = rSelection.HasNonEmptySelection();
+	int firstLine = (Int)GetCaret().GetCaretLogicPos().y;
+	int lastLine = firstLine;
+	if( hasSelection ){
+		if( !GetSelectedLogicLineRange( &firstLine, &lastLine ) ){
+			ErrorBeep();
+			return;
+		}
+	}else if( (Int)pDoc->m_cDocLineMgr.GetLineCount() <= firstLine ){
+		ErrorBeep();	// EOF だけの行
+		return;
+	}
+
+	// カーソルと選択範囲を記録する (折り返しの位置が変わるため、通常の選択は論理位置で記録する)
+	const bool isBoxSelection = hasSelection && rSelection.IsBoxSelecting();
+	const CLayoutRange boxRange = rSelection.m_sSelect;
+	const bool isCaretAtSelectionStart = hasSelection && GetCaret().GetCaretLayoutPos() == rSelection.m_sSelect.GetFrom();
+	const CLogicPoint caretPosition = GetCaret().GetCaretLogicPos();
+	CLogicRange selectionRange;
+	if( hasSelection ){
+		pDoc->m_cLayoutMgr.LayoutToLogic( rSelection.m_sSelect, &selectionRange );
+	}
+
+	// 書き換えの内容を求める
+	std::vector<std::wstring> lines;
+	const CDocLine* pLine = pDoc->m_cDocLineMgr.GetLine( CLogicInt( firstLine ) );
+	for( int line = firstLine; line <= lastLine && NULL != pLine; line++ ){
+		lines.push_back( std::wstring( pLine->GetPtr(), (Int)pLine->GetLengthWithoutEOL() ) );
+		pLine = pLine->GetNextLine();
+	}
+	const std::vector<LineCommentEdit> edits = CreateLineCommentEdits( lines, commentMarkers );
+
+	// 文書を書き換える (選択範囲は、置き換えで解除される)
+	CWaitCursor waitCursor( m_pCommanderView->GetHwnd() );
+	m_pCommanderView->SetDrawSwitch( false );
+	for( const LineCommentEdit& rEdit : edits ){
+		const CLogicInt line( firstLine + (int)rEdit.lineIndex );
+		CLogicRange replaceRange;
+		replaceRange.SetFrom( CLogicPoint( CLogicInt( (int)rEdit.position ), line ) );
+		replaceRange.SetTo( CLogicPoint( CLogicInt( (int)( rEdit.position + rEdit.deletedLength ) ), line ) );
+		m_pCommanderView->ReplaceData_CEditView2(
+			replaceRange,
+			NULL,
+			rEdit.insertedText.c_str(),
+			CLogicInt( (int)rEdit.insertedText.size() ),
+			false,
+			m_pCommanderView->m_bDoing_UndoRedo ? NULL : GetOpeBlk()
+		);
+	}
+
+	// カーソルと選択範囲を戻す
+	CLayoutPoint newCaretPosition;
+	if( hasSelection ){
+		CLayoutRange newSelection;
+		bool isCaretAtNewSelectionStart = isCaretAtSelectionStart;
+		if( isBoxSelection ){
+			// 左右の桁を変えずに、対象の行を囲む矩形にする
+			const CLogicInt lastLineLength = pDoc->m_cDocLineMgr.GetLine( CLogicInt( lastLine ) )->GetLengthWithoutEOL();
+			CLayoutPoint top;
+			CLayoutPoint bottom;
+			pDoc->m_cLayoutMgr.LogicToLayout( CLogicPoint( CLogicInt(0), CLogicInt( firstLine ) ), &top );
+			pDoc->m_cLayoutMgr.LogicToLayout( CLogicPoint( lastLineLength, CLogicInt( lastLine ) ), &bottom );
+			CLayoutPoint start( boxRange.GetFrom().x, top.y );
+			CLayoutPoint end( boxRange.GetTo().x, bottom.y );
+			if( start.y == end.y && end.x < start.x ){
+				// 矩形が 1 行になった場合も、始点が終点より前になるようにする
+				std::swap( start, end );
+				isCaretAtNewSelectionStart = !isCaretAtNewSelectionStart;
+			}
+			newSelection.SetFrom( start );
+			newSelection.SetTo( end );
+		}else{
+			const CLogicPoint start = GetLogicPositionAfterEdits( selectionRange.GetFrom(), edits, firstLine, false );
+			const CLogicPoint end = GetLogicPositionAfterEdits( selectionRange.GetTo(), edits, firstLine, true );
+			pDoc->m_cLayoutMgr.LogicToLayout( start, newSelection.GetFromPointer() );
+			pDoc->m_cLayoutMgr.LogicToLayout( end, newSelection.GetToPointer() );
+		}
+		newCaretPosition = isCaretAtNewSelectionStart ? newSelection.GetFrom() : newSelection.GetTo();
+		if( !newSelection.IsOne() || isBoxSelection ){
+			// 選択の原点を、カーソルの反対側の端にする (続けて選択範囲を伸縮できるようにするため)
+			rSelection.m_sSelectBgn.Set( isCaretAtNewSelectionStart ? newSelection.GetTo() : newSelection.GetFrom() );
+			rSelection.m_sSelect = newSelection;
+			rSelection.SetBoxSelect( isBoxSelection );
+		}
+	}else{
+		const CLogicPoint position = GetLogicPositionAfterEdits( caretPosition, edits, firstLine, true );
+		pDoc->m_cLayoutMgr.LogicToLayout( position, &newCaretPosition );
+	}
+	GetCaret().MoveCursor( newCaretPosition, true );
+	GetCaret().m_nCaretPosX_Prev = GetCaret().GetCaretLayoutPos().GetX2();
+	if( !m_pCommanderView->m_bDoing_UndoRedo ){
+		// リドゥの後に、カーソルを同じ位置に置くための記録
+		GetOpeBlk()->AppendOpe(
+			new CMoveCaretOpe(
+				GetCaret().GetCaretLogicPos(),	// 操作前のキャレット位置
+				GetCaret().GetCaretLogicPos()	// 操作後のキャレット位置
+			)
+		);
+	}
+
+	m_pCommanderView->SetDrawSwitch( true );
+	m_pCommanderView->RedrawAll();
 }

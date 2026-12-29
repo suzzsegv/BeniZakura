@@ -153,6 +153,7 @@ public:
 	void Command_SORT(BOOL);				// 2001.12.06 hor
 	void Command_MERGE(void);				// 2001.12.06 hor
 	void Command_Reconvert(void);			/* メニューからの再変換対応 minfu 2002.04.09 */
+	void Command_ToggleLineComment();		/* 行コメントの切り替え */
 	void Command_CtrlCode_Dialog(void);		/* コントロールコードの入力(ダイアログ) */	//@@@ 2002.06.02 MIK
 
 
@@ -402,6 +403,7 @@ private:
 	void DelCharForOverwrite(const wchar_t* pszInput, int nLen);	// 上書き用の一文字削除	// 2009.04.11 ryoji
 	CLogicInt ConvertEol(const wchar_t* pszText, CLogicInt nTextLen, wchar_t* pszConvertedText);
 	bool Sub_PreProcTagJumpByTagsFile( WCHAR* szCurrentPath, int count ); // タグジャンプの前処理
+	bool GetSelectedLogicLineRange( int* pFirstLine, int* pLastLine );	// 選択範囲に含まれる行の範囲を、改行で区切った行の番号で返す
 
 };
 
