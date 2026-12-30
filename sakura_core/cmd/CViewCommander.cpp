@@ -216,6 +216,8 @@ BOOL CViewCommander::HandleCommand(
 	case F_MOVE_LINES_DOWN:		Command_MoveLines( LINE_MOVE_DIRECTION__DOWN );break;	//行を下に移動
 	case F_INSERT_LINE_BELOW:	Command_InsertLineBelow();break;	//下に行を挿入
 	case F_INSERT_LINE_ABOVE:	Command_InsertLineAbove();break;	//上に行を挿入
+	case F_INDENT_LINES:		Command_IndentLines();break;		//行のインデント
+	case F_UNINDENT_LINES:		Command_UnindentLines();break;		//行の逆インデント
 	case F_UNDO:				Command_UNDO();break;				/* 元に戻す(Undo) */
 	case F_REDO:				Command_REDO();break;				/* やり直し(Redo) */
 	case F_DELETE:				Command_DELETE(); break;			//削除

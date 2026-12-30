@@ -95,6 +95,8 @@ MacroFuncInfo CSMacroMgr::m_MacroFuncInfoCommandArr[] =
 	{F_MOVE_LINES_DOWN,		LTEXT("MoveLinesDown"),			{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_EMPTY,	NULL}, //行を下に移動
 	{F_INSERT_LINE_BELOW,	LTEXT("InsertLineBelow"),		{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_EMPTY,	NULL}, //下に行を挿入
 	{F_INSERT_LINE_ABOVE,	LTEXT("InsertLineAbove"),		{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_EMPTY,	NULL}, //上に行を挿入
+	{F_INDENT_LINES,		LTEXT("IndentLines"),			{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_EMPTY,	NULL}, //行のインデント
+	{F_UNINDENT_LINES,		LTEXT("UnindentLines"),			{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_EMPTY,	NULL}, //行の逆インデント
 
 	/* カーソル移動系 */
 	{F_UP,					LTEXT("Up"),				{VT_EMPTY, VT_EMPTY, VT_EMPTY, VT_EMPTY},	VT_EMPTY,	NULL}, //カーソル上移動
@@ -705,6 +707,8 @@ BOOL CSMacroMgr::CanFuncIsKeyMacro( int nFuncID )
 	case F_MOVE_LINES_DOWN			://行を下に移動
 	case F_INSERT_LINE_BELOW		://下に行を挿入
 	case F_INSERT_LINE_ABOVE		://上に行を挿入
+	case F_INDENT_LINES				://行のインデント
+	case F_UNINDENT_LINES			://行の逆インデント
 
 	/* カーソル移動系 */
 	case F_UP						://カーソル上移動

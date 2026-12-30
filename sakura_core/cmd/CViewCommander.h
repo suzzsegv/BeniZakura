@@ -36,6 +36,7 @@ class CEditWnd;
 class CColorStrategy;
 class CColorStrategyPool;
 #include "CEol.h"
+#include "util/LineEdit.h"
 #include "util/LineMove.h"
 
 //! カーソルと選択範囲の記録 (行を対象とする機能で、書き換えの後に戻すために使う)
@@ -167,6 +168,8 @@ public:
 	void Command_MERGE(void);				// 2001.12.06 hor
 	void Command_Reconvert(void);			/* メニューからの再変換対応 minfu 2002.04.09 */
 	void Command_ToggleLineComment();		/* 行コメントの切り替え */
+	void Command_IndentLines();				/* 行のインデント */
+	void Command_UnindentLines();			/* 行の逆インデント */
 	void Command_MoveLines( LineMoveDirection direction );	/* 行を 1 行上または 1 行下に移動 */
 	void Command_CtrlCode_Dialog(void);		/* コントロールコードの入力(ダイアログ) */	//@@@ 2002.06.02 MIK
 
@@ -418,6 +421,9 @@ private:
 	CLogicInt ConvertEol(const wchar_t* pszText, CLogicInt nTextLen, wchar_t* pszConvertedText);
 	bool Sub_PreProcTagJumpByTagsFile( WCHAR* szCurrentPath, int count ); // タグジャンプの前処理
 	bool GetSelectedLogicLineRange( int* pFirstLine, int* pLastLine );	// 選択範囲に含まれる行の範囲を、改行で区切った行の番号で返す
+	bool GetCaretOrSelectedLogicLineRange( int* pFirstLine, int* pLastLine );	// カーソル行または選択範囲の行の範囲を、改行で区切った行の番号で返す
+	std::vector<std::wstring> GetLineTexts( int firstLine, int lastLine );	// 指定した範囲の行の文字列を返す
+	void ApplyLineEdits( const std::vector<LineEdit>& rEdits, int firstLine, int lastLine );	// 各行を書き換え、カーソルと選択範囲を同じ文字の位置に戻す
 	SelectionSnapshot GetSelectionSnapshot();	// 現在のカーソルと選択範囲の記録を返す
 	void RestoreSelectionSnapshot( const SelectionSnapshot& rSnapshot, int firstLine, int lastLine );	// 記録したカーソルと選択範囲を戻す
 

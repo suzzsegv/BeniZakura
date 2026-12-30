@@ -152,7 +152,9 @@ const EFunctionCode pnFuncList_Edit[] = {	//Oct. 16, 2000 JEPRO 変数名変更(
 	F_MOVE_LINES_UP		,	//行を上に移動
 	F_MOVE_LINES_DOWN	,	//行を下に移動
 	F_INSERT_LINE_BELOW	,	//下に行を挿入
-	F_INSERT_LINE_ABOVE		//上に行を挿入
+	F_INSERT_LINE_ABOVE	,	//上に行を挿入
+	F_INDENT_LINES		,	//行のインデント
+	F_UNINDENT_LINES		//行の逆インデント
 //		F_WORDSREFERENCE		//単語リファレンス
 };
 const int nFincList_Edit_Num = _countof( pnFuncList_Edit );	//Oct. 16, 2000 JEPRO 変数名変更(List3→List_Edit)

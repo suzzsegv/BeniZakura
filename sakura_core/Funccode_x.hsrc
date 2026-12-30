@@ -136,6 +136,8 @@ F_MOVE_LINES_UP		= 30289,	//行を上に移動								なし
 F_MOVE_LINES_DOWN	= 30290,	//行を下に移動								なし
 F_INSERT_LINE_BELOW	= 30291,	//下に行を挿入								なし
 F_INSERT_LINE_ABOVE	= 30292,	//上に行を挿入								なし
+F_INDENT_LINES		= 30293,	//行のインデント							なし
+F_UNINDENT_LINES	= 30294,	//行の逆インデント							なし
 
 // カーソル移動系
 F_UP				= 30311,	//カーソル上移動							なし

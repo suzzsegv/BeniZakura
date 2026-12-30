@@ -35,6 +35,7 @@
 #include <Windows.h>
 #include "CppUnitTest.h"
 #include "util/LineCommentToggle.h"
+#include "util/LineEdit.h"
 #include <string>
 #include <vector>
 
@@ -53,7 +54,7 @@ namespace BeniZakuraUnitTest
 	)
 	{
 		std::vector<std::wstring> lines = rLines;
-		for( const LineCommentEdit& rEdit : CreateLineCommentEdits( rLines, rCommentMarkers ) ){
+		for( const LineEdit& rEdit : CreateLineCommentEdits( rLines, rCommentMarkers ) ){
 			lines[rEdit.lineIndex].replace( rEdit.position, rEdit.deletedLength, rEdit.insertedText );
 		}
 		return lines;
@@ -152,7 +153,7 @@ namespace BeniZakuraUnitTest
 		// 挿入の後の位置
 		TEST_METHOD( Position_AfterInsertion )
 		{
-			const LineCommentEdit edit = { 0, 2, 0, L"// " };
+			const LineEdit edit = { 0, 2, 0, L"// " };
 			Assert::AreEqual( (size_t)1, GetPositionAfterEdit( 1, edit, true ) );
 			Assert::AreEqual( (size_t)2, GetPositionAfterEdit( 2, edit, false ) );
 			Assert::AreEqual( (size_t)5, GetPositionAfterEdit( 2, edit, true ) );
@@ -162,7 +163,7 @@ namespace BeniZakuraUnitTest
 		// 削除の後の位置
 		TEST_METHOD( Position_AfterDeletion )
 		{
-			const LineCommentEdit edit = { 0, 2, 3, L"" };
+			const LineEdit edit = { 0, 2, 3, L"" };
 			Assert::AreEqual( (size_t)1, GetPositionAfterEdit( 1, edit, true ) );
 			Assert::AreEqual( (size_t)2, GetPositionAfterEdit( 2, edit, false ) );
 			Assert::AreEqual( (size_t)2, GetPositionAfterEdit( 2, edit, true ) );

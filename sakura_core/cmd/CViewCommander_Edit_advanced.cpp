@@ -30,6 +30,7 @@
 #include "uiparts/CWaitCursor.h"
 #include "mem/CMemoryIterator.h"	// @@@ 2002.09.28 YAZAKI
 #include "util/LineCommentToggle.h"
+#include "util/LineIndent.h"
 #include "util/LineMove.h"
 #include "docplus/CBookmarkManager.h"
 
@@ -956,6 +957,28 @@ bool CViewCommander::GetSelectedLogicLineRange(
 
 
 /*!
+ * CViewCommander::GetCaretOrSelectedLogicLineRange - カーソル行または選択範囲の行の範囲を、改行で区切った行の番号で返す
+ *
+ * 長さが 1 以上の選択範囲があれば、選択範囲に含まれる行とし、なければカーソルがある行とする
+ *
+ *	@return true: 範囲を返却 / false: 行がない (カーソルが EOF だけの行にある場合など)
+ */
+bool CViewCommander::GetCaretOrSelectedLogicLineRange(
+	int* pFirstLine,	//!< [out] 最初の行 (0 から数える)
+	int* pLastLine		//!< [out] 最後の行 (0 から数える)
+)
+{
+	if( m_pCommanderView->GetSelectionInfo().HasNonEmptySelection() ){
+		return GetSelectedLogicLineRange( pFirstLine, pLastLine );
+	}
+	*pFirstLine = (Int)GetCaret().GetCaretLogicPos().y;
+	*pLastLine = *pFirstLine;
+	return *pFirstLine < (Int)GetDocument()->m_cDocLineMgr.GetLineCount();
+}
+
+
+
+/*!
  * CViewCommander::GetSelectionSnapshot - 現在のカーソルと選択範囲の記録を返す
  *
  * 書き換えで折り返しの位置が変わるため、矩形選択以外は論理位置で記録する
@@ -1044,24 +1067,89 @@ void CViewCommander::RestoreSelectionSnapshot(
 
 
 /*!
- * GetLogicPositionAfterEdits - 行コメントの切り替えの後の、同じ文字の論理位置を返す
+ * GetLogicPositionAfterEdits - 行ごとの書き換えの後の、同じ文字の論理位置を返す
  *
  *	@return 書き換えの後の論理位置 (書き換えていない行の場合は、そのままの位置)
  */
 static CLogicPoint GetLogicPositionAfterEdits(
-	const CLogicPoint&					rPosition,				//!< [in] 書き換えの前の論理位置
-	const std::vector<LineCommentEdit>&	rEdits,					//!< [in] 書き換えの内容
-	int									firstLine,				//!< [in] 対象の最初の行 (0 から数える)
-	bool								isInsertedTextBefore	//!< [in] 挿入する位置と同じ場合に、挿入した文字列の後ろの位置にするか
+	const CLogicPoint&				rPosition,				//!< [in] 書き換えの前の論理位置
+	const std::vector<LineEdit>&	rEdits,					//!< [in] 書き換えの内容
+	int								firstLine,				//!< [in] 対象の最初の行 (0 から数える)
+	bool							isInsertedTextBefore	//!< [in] 挿入する位置と同じ場合に、挿入した文字列の後ろの位置にするか
 )
 {
-	for( const LineCommentEdit& rEdit : rEdits ){
+	for( const LineEdit& rEdit : rEdits ){
 		if( firstLine + (int)rEdit.lineIndex == (Int)rPosition.y ){
 			const size_t position = GetPositionAfterEdit( (size_t)(Int)rPosition.x, rEdit, isInsertedTextBefore );
 			return CLogicPoint( CLogicInt( (int)position ), rPosition.y );
 		}
 	}
 	return rPosition;
+}
+
+
+
+/*!
+ * CViewCommander::GetLineTexts - 指定した範囲の行の文字列を返す
+ *
+ *	@return 行の文字列 (改行を除く)
+ */
+std::vector<std::wstring> CViewCommander::GetLineTexts(
+	int firstLine,		//!< [in] 最初の行 (0 から数える)
+	int lastLine		//!< [in] 最後の行 (0 から数える)
+)
+{
+	std::vector<std::wstring> lines;
+	const CDocLine* pLine = GetDocument()->m_cDocLineMgr.GetLine( CLogicInt( firstLine ) );
+	for( int line = firstLine; line <= lastLine && NULL != pLine; line++ ){
+		lines.push_back( std::wstring( pLine->GetPtr(), (Int)pLine->GetLengthWithoutEOL() ) );
+		pLine = pLine->GetNextLine();
+	}
+	return lines;
+}
+
+
+
+/*!
+ * CViewCommander::ApplyLineEdits - 各行を書き換え、カーソルと選択範囲を同じ文字の位置に戻す
+ *
+ * 行の数が変わらない書き換えに使う。書き換えは 1 回のアンドゥで戻る。
+ * 書き換えの後に、画面全体を 1 回描画する
+ */
+void CViewCommander::ApplyLineEdits(
+	const std::vector<LineEdit>& rEdits,	//!< [in] 書き換えの内容 (1 つ以上)
+	int firstLine,							//!< [in] 対象の最初の行 (0 から数える)
+	int lastLine							//!< [in] 対象の最後の行 (0 から数える)
+)
+{
+	SelectionSnapshot snapshot = GetSelectionSnapshot();
+
+	// 文書を書き換える (選択範囲は、置き換えで解除される)
+	CWaitCursor waitCursor( m_pCommanderView->GetHwnd() );
+	m_pCommanderView->SetDrawSwitch( false );
+	for( const LineEdit& rEdit : rEdits ){
+		const CLogicInt line( firstLine + (int)rEdit.lineIndex );
+		CLogicRange replaceRange;
+		replaceRange.SetFrom( CLogicPoint( CLogicInt( (int)rEdit.position ), line ) );
+		replaceRange.SetTo( CLogicPoint( CLogicInt( (int)( rEdit.position + rEdit.deletedLength ) ), line ) );
+		m_pCommanderView->ReplaceData_CEditView2(
+			replaceRange,
+			NULL,
+			rEdit.insertedText.c_str(),
+			CLogicInt( (int)rEdit.insertedText.size() ),
+			false,
+			m_pCommanderView->m_bDoing_UndoRedo ? NULL : GetOpeBlk()
+		);
+	}
+
+	// カーソルと選択範囲を戻す
+	snapshot.caretPosition = GetLogicPositionAfterEdits( snapshot.caretPosition, rEdits, firstLine, true );
+	snapshot.selectionRange.SetFrom( GetLogicPositionAfterEdits( snapshot.selectionRange.GetFrom(), rEdits, firstLine, false ) );
+	snapshot.selectionRange.SetTo( GetLogicPositionAfterEdits( snapshot.selectionRange.GetTo(), rEdits, firstLine, true ) );
+	RestoreSelectionSnapshot( snapshot, firstLine, lastLine );
+
+	m_pCommanderView->SetDrawSwitch( true );
+	m_pCommanderView->RedrawAll();
 }
 
 
@@ -1095,55 +1183,73 @@ void CViewCommander::Command_ToggleLineComment()
 	}
 
 	// 対象の行の範囲
-	int firstLine = (Int)GetCaret().GetCaretLogicPos().y;
-	int lastLine = firstLine;
-	if( rSelection.HasNonEmptySelection() ){
-		if( !GetSelectedLogicLineRange( &firstLine, &lastLine ) ){
-			ErrorBeep();
-			return;
-		}
-	}else if( (Int)pDoc->m_cDocLineMgr.GetLineCount() <= firstLine ){
-		ErrorBeep();	// EOF だけの行
+	int firstLine;
+	int lastLine;
+	if( !GetCaretOrSelectedLogicLineRange( &firstLine, &lastLine ) ){
+		ErrorBeep();
 		return;
 	}
 
-	SelectionSnapshot snapshot = GetSelectionSnapshot();
+	const std::vector<LineEdit> edits = CreateLineCommentEdits( GetLineTexts( firstLine, lastLine ), commentMarkers );
+	ApplyLineEdits( edits, firstLine, lastLine );
+}
 
-	// 書き換えの内容を求める
-	std::vector<std::wstring> lines;
-	const CDocLine* pLine = pDoc->m_cDocLineMgr.GetLine( CLogicInt( firstLine ) );
-	for( int line = firstLine; line <= lastLine && NULL != pLine; line++ ){
-		lines.push_back( std::wstring( pLine->GetPtr(), (Int)pLine->GetLengthWithoutEOL() ) );
-		pLine = pLine->GetNextLine();
-	}
-	const std::vector<LineCommentEdit> edits = CreateLineCommentEdits( lines, commentMarkers );
 
-	// 文書を書き換える (選択範囲は、置き換えで解除される)
-	CWaitCursor waitCursor( m_pCommanderView->GetHwnd() );
-	m_pCommanderView->SetDrawSwitch( false );
-	for( const LineCommentEdit& rEdit : edits ){
-		const CLogicInt line( firstLine + (int)rEdit.lineIndex );
-		CLogicRange replaceRange;
-		replaceRange.SetFrom( CLogicPoint( CLogicInt( (int)rEdit.position ), line ) );
-		replaceRange.SetTo( CLogicPoint( CLogicInt( (int)( rEdit.position + rEdit.deletedLength ) ), line ) );
-		m_pCommanderView->ReplaceData_CEditView2(
-			replaceRange,
-			NULL,
-			rEdit.insertedText.c_str(),
-			CLogicInt( (int)rEdit.insertedText.size() ),
-			false,
-			m_pCommanderView->m_bDoing_UndoRedo ? NULL : GetOpeBlk()
-		);
+
+/*!
+ * CViewCommander::Command_IndentLines - カーソル行または選択範囲の行の、インデントを 1 段深くする
+ *
+ * 選択した文字列は置き換えない。カーソルと選択範囲は、同じ文字の位置に残す
+ */
+void CViewCommander::Command_IndentLines()
+{
+	const CEditDoc* pDoc = GetDocument();
+	if( !pDoc->IsEditable() || m_pCommanderView->GetSelectionInfo().IsMouseSelecting() ){
+		ErrorBeep();
+		return;
 	}
 
-	// カーソルと選択範囲を戻す
-	snapshot.caretPosition = GetLogicPositionAfterEdits( snapshot.caretPosition, edits, firstLine, true );
-	snapshot.selectionRange.SetFrom( GetLogicPositionAfterEdits( snapshot.selectionRange.GetFrom(), edits, firstLine, false ) );
-	snapshot.selectionRange.SetTo( GetLogicPositionAfterEdits( snapshot.selectionRange.GetTo(), edits, firstLine, true ) );
-	RestoreSelectionSnapshot( snapshot, firstLine, lastLine );
+	int firstLine;
+	int lastLine;
+	if( !GetCaretOrSelectedLogicLineRange( &firstLine, &lastLine ) ){
+		ErrorBeep();
+		return;
+	}
 
-	m_pCommanderView->SetDrawSwitch( true );
-	m_pCommanderView->RedrawAll();
+	const size_t tabWidth = (size_t)(Int)pDoc->m_cLayoutMgr.GetTabSpace();
+	const std::wstring indentText = pDoc->m_cDocType.GetDocumentAttribute().m_bInsSpace ? std::wstring( tabWidth, L' ' ) : L"\t";
+	ApplyLineEdits( CreateLineIndentEdits( GetLineTexts( firstLine, lastLine ), indentText ), firstLine, lastLine );
+}
+
+
+
+/*!
+ * CViewCommander::Command_UnindentLines - カーソル行または選択範囲の行の、インデントを 1 段浅くする
+ *
+ * カーソルと選択範囲は、同じ文字の位置に残す。
+ * 削除できる空白がない場合は、何もしない
+ */
+void CViewCommander::Command_UnindentLines()
+{
+	const CEditDoc* pDoc = GetDocument();
+	if( !pDoc->IsEditable() || m_pCommanderView->GetSelectionInfo().IsMouseSelecting() ){
+		ErrorBeep();
+		return;
+	}
+
+	int firstLine;
+	int lastLine;
+	if( !GetCaretOrSelectedLogicLineRange( &firstLine, &lastLine ) ){
+		ErrorBeep();
+		return;
+	}
+
+	const size_t tabWidth = (size_t)(Int)pDoc->m_cLayoutMgr.GetTabSpace();
+	const std::vector<LineEdit> edits = CreateLineUnindentEdits( GetLineTexts( firstLine, lastLine ), tabWidth );
+	if( edits.empty() ){
+		return;		// 削除できる空白がない
+	}
+	ApplyLineEdits( edits, firstLine, lastLine );
 }
 
 
@@ -1166,16 +1272,10 @@ void CViewCommander::Command_MoveLines(
 	}
 
 	// 対象の行の範囲
-	const int documentLineCount = (Int)pDoc->m_cDocLineMgr.GetLineCount();
-	int firstLine = (Int)GetCaret().GetCaretLogicPos().y;
-	int lastLine = firstLine;
-	if( rSelection.HasNonEmptySelection() ){
-		if( !GetSelectedLogicLineRange( &firstLine, &lastLine ) ){
-			ErrorBeep();
-			return;
-		}
-	}else if( documentLineCount <= firstLine ){
-		ErrorBeep();	// EOF だけの行
+	int firstLine;
+	int lastLine;
+	if( !GetCaretOrSelectedLogicLineRange( &firstLine, &lastLine ) ){
+		ErrorBeep();
 		return;
 	}
 
@@ -1183,6 +1283,7 @@ void CViewCommander::Command_MoveLines(
 	const int lineOffset = ( LINE_MOVE_DIRECTION__UP == direction ) ? -1 : 1;
 	const int firstReplacedLine = t_min( firstLine, firstLine + lineOffset );
 	const int lastReplacedLine = t_max( lastLine, lastLine + lineOffset );
+	const int documentLineCount = (Int)pDoc->m_cDocLineMgr.GetLineCount();
 	if( firstReplacedLine < 0 || documentLineCount <= lastReplacedLine ){
 		return;		// 移動先の行がない
 	}

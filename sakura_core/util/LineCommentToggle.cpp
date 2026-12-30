@@ -138,12 +138,12 @@ static size_t GetCommonIndentLength(
  *
  *	@return 書き換えの内容 (行の順。書き換えない行は含まない)
  */
-std::vector<LineCommentEdit> CreateLineCommentEdits(
+std::vector<LineEdit> CreateLineCommentEdits(
 	const std::vector<std::wstring>& rLines,			//!< [in] 対象の行 (改行を除く)
 	const std::vector<std::wstring>& rCommentMarkers	//!< [in] コメント記号 (1 つ以上。最初のものを挿入に使う)
 )
 {
-	std::vector<LineCommentEdit> deletions;
+	std::vector<LineEdit> deletions;
 	std::vector<size_t> nonBlankLineIndexes;
 	for( size_t i = 0; i < rLines.size(); i++ ){
 		const std::wstring& rLine = rLines[i];
@@ -156,7 +156,7 @@ std::vector<LineCommentEdit> CreateLineCommentEdits(
 		if( 0 < markerLength ){
 			const size_t markerEnd = indentLength + markerLength;
 			const bool hasSpace = markerEnd < rLine.size() && L' ' == rLine[markerEnd];
-			const LineCommentEdit deletion = { i, indentLength, markerLength + ( hasSpace ? 1 : 0 ), L"" };
+			const LineEdit deletion = { i, indentLength, markerLength + ( hasSpace ? 1 : 0 ), L"" };
 			deletions.push_back( deletion );
 		}
 	}
@@ -171,36 +171,14 @@ std::vector<LineCommentEdit> CreateLineCommentEdits(
 			targetLineIndexes.push_back( i );
 		}
 	}
-	std::vector<LineCommentEdit> insertions;
+	std::vector<LineEdit> insertions;
 	if( targetLineIndexes.empty() ){
 		return insertions;
 	}
 	const size_t position = GetCommonIndentLength( rLines, targetLineIndexes );
 	for( size_t lineIndex : targetLineIndexes ){
-		const LineCommentEdit insertion = { lineIndex, position, 0, rCommentMarkers.front() + L" " };
+		const LineEdit insertion = { lineIndex, position, 0, rCommentMarkers.front() + L" " };
 		insertions.push_back( insertion );
 	}
 	return insertions;
-}
-
-/*!
- * GetPositionAfterEdit - 書き換えの後の、同じ文字の位置を返す
- *
- * 削除した文字列の中の位置は、削除した位置にする
- *
- *	@return 書き換えの後の位置 (行の先頭からの文字数)
- */
-size_t GetPositionAfterEdit(
-	size_t position,				//!< [in] 書き換えの前の位置 (行の先頭からの文字数)
-	const LineCommentEdit& rEdit,	//!< [in] その行の書き換えの内容
-	bool isInsertedTextBefore		//!< [in] 挿入する位置と同じ場合に、挿入した文字列の後ろの位置にするか
-)
-{
-	if( position < rEdit.position || ( position == rEdit.position && !isInsertedTextBefore ) ){
-		return position;
-	}
-	if( position < rEdit.position + rEdit.deletedLength ){
-		return rEdit.position + rEdit.insertedText.size();
-	}
-	return position - rEdit.deletedLength + rEdit.insertedText.size();
 }

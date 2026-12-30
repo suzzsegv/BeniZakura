@@ -1843,6 +1843,8 @@ BEGIN
     F_MOVE_LINES_DOWN       "行を下に移動"
     F_INSERT_LINE_BELOW     "下に行を挿入"
     F_INSERT_LINE_ABOVE     "上に行を挿入"
+    F_INDENT_LINES          "行のインデント"
+    F_UNINDENT_LINES        "行の逆インデント"
 END
 
 STRINGTABLE
