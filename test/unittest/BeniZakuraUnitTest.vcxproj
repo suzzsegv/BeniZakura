@@ -96,6 +96,7 @@
     <ClCompile Include="..\..\sakura_core\util\LineCommentToggle.cpp" />
     <ClCompile Include="..\..\sakura_core\util\LineEdit.cpp" />
     <ClCompile Include="..\..\sakura_core\util\LineIndent.cpp" />
+    <ClCompile Include="..\..\sakura_core\util\LetterCase.cpp" />
     <ClCompile Include="..\..\sakura_core\util\LineMove.cpp" />
     <ClCompile Include="..\..\sakura_core\util\AutoIndent.cpp" />
     <ClCompile Include="..\..\sakura_core\util\PreprocessorConditional.cpp" />
@@ -115,6 +116,7 @@
     <ClCompile Include="MarkdownTableTest.cpp" />
     <ClCompile Include="LineCommentToggleTest.cpp" />
     <ClCompile Include="LineIndentTest.cpp" />
+    <ClCompile Include="LetterCaseTest.cpp" />
     <ClCompile Include="LineMoveTest.cpp" />
     <ClCompile Include="AutoIndentTest.cpp" />
     <ClCompile Include="PreprocessorConditionalTest.cpp" />
@@ -137,6 +139,7 @@
     <ClInclude Include="..\..\sakura_core\util\LineCommentToggle.h" />
     <ClInclude Include="..\..\sakura_core\util\LineEdit.h" />
     <ClInclude Include="..\..\sakura_core\util\LineIndent.h" />
+    <ClInclude Include="..\..\sakura_core\util\LetterCase.h" />
     <ClInclude Include="..\..\sakura_core\util\LineMove.h" />
     <ClInclude Include="..\..\sakura_core\util\AutoIndent.h" />
     <ClInclude Include="..\..\sakura_core\util\PreprocessorConditional.h" />

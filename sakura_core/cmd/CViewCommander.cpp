@@ -355,6 +355,7 @@ BOOL CViewCommander::HandleCommand(
 	/* 変換 */
 	case F_TOLOWER:					Command_TOLOWER();break;				/* 小文字 */
 	case F_TOUPPER:					Command_TOUPPER();break;				/* 大文字 */
+	case F_TOGGLE_LETTER_CASE:		Command_ToggleLetterCase();break;		// 大文字・小文字変換
 	case F_TOHANKAKU:				Command_TOHANKAKU();break;				/* 全角→半角 */
 	case F_TOHANKATA:				Command_TOHANKATA();break;				/* 全角カタカナ→半角カタカナ */	//Aug. 29, 2002 ai
 	case F_TOZENEI:					Command_TOZENEI();break;				/* 全角→半角 */					//July. 30, 2001 Misaka

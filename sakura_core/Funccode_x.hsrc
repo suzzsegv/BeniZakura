@@ -261,6 +261,7 @@ F_INSERT_KEYBIND_LIST	= 30793,	//キー割り当て一覧を挿入						なし
 // 変換系
 F_TOLOWER				= 30800,	//小文字							なし
 F_TOUPPER				= 30801,	//大文字							なし
+F_TOGGLE_LETTER_CASE	= 30802,	//大文字・小文字変換				なし
 F_TOHANKAKU				= 30810,	//全角→半角 						なし
 F_TOHANKATA				= 30817,	//全角カタカナ→半角カタカナ		なし
 F_TOZENKAKUKATA			= 30811,	//半角＋全ひら→全角・カタカナ		なし

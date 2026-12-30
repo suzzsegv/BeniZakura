@@ -489,6 +489,7 @@ bool CEditDoc::IsModificationForbidden( EFunctionCode nCommand )
 	case F_CODECNV_AUTO2SJIS:
 	case F_TOLOWER:
 	case F_TOUPPER:
+	case F_TOGGLE_LETTER_CASE:
 	case F_TOHANKAKU:
 	case F_TOHANKATA:				// 2002/08/29 ai
 	case F_TOZENEI:					// 2001/07/30 Misaka

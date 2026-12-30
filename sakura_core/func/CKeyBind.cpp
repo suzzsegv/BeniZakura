@@ -706,7 +706,7 @@ static const WORD BenizakuraDefaultKeyBindTable[][8] = {
 	{	F_0,				F_0,				F_GREP_DIALOG,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "G"
 	{	F_0,				F_0,				F_OPEN_HfromtoC,			F_0,				F_0,					F_0,				F_0,					F_0				},	// "H"
 	{	F_0,				F_0,				F_0,						F_0,				F_0,					F_0,				F_0,					F_0				},	// "I"
-	{	F_0,				F_0,				F_JUMP_DIALOG,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "J"
+	{	F_0,				F_0,				F_JUMP_DIALOG,				F_TOGGLE_LETTER_CASE,	F_0,				F_0,				F_0,					F_0				},	// "J"
 	{	F_0,				F_0,				F_BRACKETPAIR,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "K"
 	{	F_0,				F_0,				F_SEARCH_WORD,				F_0,				F_SEARCH_WORDEND,		F_0,				F_0,					F_0				},	// "L"
 	{	F_0,				F_0,				F_BOOKMARK_SET,				F_0,				F_0,					F_0,				F_0,					F_0				},	// "M"

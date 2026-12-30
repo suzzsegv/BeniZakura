@@ -17,6 +17,8 @@
 #include "CViewCommander.h"
 #include "CViewCommander_inline.h"
 
+#include "util/LetterCase.h"
+
 
 
 /* 小文字 */
@@ -35,6 +37,51 @@ void CViewCommander::Command_TOUPPER( void )
 	/* 選択エリアのテキストを指定方法で変換 */
 	m_pCommanderView->ConvSelectedArea( F_TOUPPER );
 	return;
+}
+
+
+
+/*!
+ * CViewCommander::Command_ToggleLetterCase - カーソル位置の英字の大文字と小文字を入れ替え、カーソルを 1 文字進める
+ *
+ * 半角英字以外の文字は変換せず、カーソルだけを進める。
+ * 選択範囲がある場合は、ビープを鳴らし、何もしない
+ */
+void CViewCommander::Command_ToggleLetterCase()
+{
+	CEditDoc* pDoc = GetDocument();
+	const CViewSelect& rSelection = m_pCommanderView->GetSelectionInfo();
+	if( !pDoc->IsEditable() || rSelection.IsMouseSelecting() || rSelection.HasNonEmptySelection() ){
+		ErrorBeep();
+		return;
+	}
+	Command_CANCEL_MODE();	// 「範囲選択開始」の状態を解除する
+
+	const CLogicPoint caretPosition = GetCaret().GetCaretLogicPos();
+	const CDocLine* pLine = pDoc->m_cDocLineMgr.GetLine( caretPosition.GetY2() );
+	if( NULL != pLine && caretPosition.x < pLine->GetLengthWithoutEOL() ){
+		const wchar_t character = pLine->GetPtr()[(Int)caretPosition.x];
+		const wchar_t toggledCharacter = ToggleLetterCase( character );
+		if( toggledCharacter != character ){
+			CLogicRange replaceRange;
+			replaceRange.SetFrom( caretPosition );
+			replaceRange.SetTo( CLogicPoint( caretPosition.x + CLogicInt(1), caretPosition.y ) );
+			m_pCommanderView->ReplaceData_CEditView2(
+				replaceRange,
+				NULL,
+				&toggledCharacter,
+				CLogicInt(1),
+				true,
+				m_pCommanderView->m_bDoing_UndoRedo ? NULL : GetOpeBlk()
+			);
+
+			// 変換しない場合と同じ方法で進めるため、カーソルを変換した文字の前に戻す
+			CLayoutPoint characterPosition;
+			pDoc->m_cLayoutMgr.LogicToLayout( caretPosition, &characterPosition );
+			GetCaret().MoveCursor( characterPosition, true );
+		}
+	}
+	Command_RIGHT( false, true, false );
 }
 
 

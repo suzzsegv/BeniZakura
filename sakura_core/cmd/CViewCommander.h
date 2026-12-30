@@ -250,6 +250,7 @@ public:
 	/* 変換系 */
 	void Command_TOLOWER( void );				/* 小文字 */
 	void Command_TOUPPER( void );				/* 大文字 */
+	void Command_ToggleLetterCase();			/* 大文字・小文字変換 */
 	void Command_TOZENKAKUKATA( void );			/* 半角＋全ひら→全角・カタカナ */	//Sept. 17, 2000 jepro 説明を「半角→全角カタカナ」から変更
 	void Command_TOZENKAKUHIRA( void );			/* 半角＋全カタ→全角・ひらがな */	//Sept. 17, 2000 jepro 説明を「半角→全角ひらがな」から変更
 	void Command_TOHANKAKU( void );				/* 全角→半角 */

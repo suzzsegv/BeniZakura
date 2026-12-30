@@ -287,6 +287,7 @@ const int nFincList_Insert_Num = _countof( pnFuncList_Insert );
 const EFunctionCode pnFuncList_Convert[] = {	//Oct. 16, 2000 JEPRO 変数名変更(List6→List_Convert)
 	F_TOLOWER				,	//小文字
 	F_TOUPPER				,	//大文字
+	F_TOGGLE_LETTER_CASE	,	//大文字・小文字変換
 	F_TOHANKAKU				,	/* 全角→半角 */
 	// From Here 2007.01.24 maru 並び順変更
 	F_TOZENKAKUKATA			,	/* 半角＋全ひら→全角・カタカナ */	//Sept. 17, 2000 jepro 説明を「半角→全角カタカナ」から変更

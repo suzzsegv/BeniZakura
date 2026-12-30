@@ -2034,6 +2034,7 @@ STRINGTABLE
 BEGIN
     F_TOLOWER               "小文字"
     F_TOUPPER               "大文字"
+    F_TOGGLE_LETTER_CASE    "大文字・小文字変換"
     F_TOHANKAKU             "全角→半角"
     F_TOZENKAKUKATA         "半角＋全ひら→全角・カタカナ"
     F_TOZENKAKUHIRA         "半角＋全カタ→全角・ひらがな"
